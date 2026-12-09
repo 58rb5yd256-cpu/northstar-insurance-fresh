@@ -123,33 +123,13 @@ function handleLogout() {
   }, 250);
 }
 
-/* ===== 3. BUILT-IN HIGH-CLARITY SVG VISUALS FOR EVERY POLICY ===== */
-function getPolicyArtwork(id) {
-  const art = {
-    life: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gLife" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1d3a"/><stop offset="100%" stop-color="#1d4485"/></linearGradient></defs><rect width="600" height="260" fill="url(#gLife)"/><circle cx="480" cy="70" r="110" fill="#c89d4c" opacity="0.16"/><path d="M475 45 L535 70 V120 C535 162 508 190 475 202 C442 190 415 162 415 120 V70 Z" fill="#143264" stroke="#e5c37b" stroke-width="4"/><path d="M455 122 L470 137 L500 105" fill="none" stroke="#e5c37b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="330" cy="95" r="16" fill="#e5c37b" opacity="0.85"/><path d="M306 165 L312 120 Q330 112 348 120 L354 165 Z" fill="#e5c37b" opacity="0.85"/><circle cx="372" cy="112" r="12" fill="#ffffff" opacity="0.75"/><path d="M354 165 L358 130 Q372 124 386 130 L390 165 Z" fill="#ffffff" opacity="0.75"/></svg>`,
-    auto: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gAuto" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs><rect width="600" height="260" fill="url(#gAuto)"/><rect y="185" width="600" height="75" fill="#091124"/><line x1="0" y1="215" x2="600" y2="215" stroke="#c89d4c" stroke-width="3" stroke-dasharray="28 18" opacity="0.7"/><path d="M150 165 L185 118 Q210 102 265 102 L365 102 Q405 102 435 126 L485 138 Q505 144 505 165 L505 178 L135 178 L135 165 Z" fill="#e2e8f0"/><path d="M198 122 L262 110 L358 110 L405 128 L198 128 Z" fill="#1e293b"/><circle cx="205" cy="178" r="28" fill="#0f172a" stroke="#c89d4c" stroke-width="5"/><circle cx="205" cy="178" r="11" fill="#94a3b8"/><circle cx="435" cy="178" r="28" fill="#0f172a" stroke="#c89d4c" stroke-width="5"/><circle cx="435" cy="178" r="11" fill="#94a3b8"/><rect x="488" y="144" width="16" height="9" rx="3" fill="#fde047"/></svg>`,
-    home: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gHome" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10254d"/><stop offset="100%" stop-color="#1d4485"/></linearGradient></defs><rect width="600" height="260" fill="url(#gHome)"/><rect y="195" width="600" height="65" fill="#0b1d3a"/><polygon points="210,105 340,42 470,105" fill="#0b1d3a" stroke="#e5c37b" stroke-width="3"/><rect x="232" y="105" width="216" height="92" fill="#f8fafc"/><rect x="255" y="122" width="38" height="32" rx="3" fill="#fde68a"/><rect x="387" y="122" width="38" height="32" rx="3" fill="#fde68a"/><rect x="322" y="136" width="36" height="61" rx="3" fill="#143264"/><polygon points="150,130 205,98 240,118 240,197 150,197" fill="#e2e8f0"/><rect x="172" y="138" width="34" height="28" rx="3" fill="#fde68a"/></svg>`,
-    health: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gHealth" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b2e33"/><stop offset="100%" stop-color="#135d66"/></linearGradient></defs><rect width="600" height="260" fill="url(#gHealth)"/><circle cx="465" cy="115" r="78" fill="#ffffff" opacity="0.1"/><rect x="448" y="65" width="34" height="100" rx="8" fill="#e5c37b"/><rect x="415" y="98" width="100" height="34" rx="8" fill="#e5c37b"/><path d="M120 140 L210 140 L232 95 L260 182 L288 110 L312 140 L380 140" fill="none" stroke="#5eead4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    estate: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gEst" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1d3a"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs><rect width="600" height="260" fill="url(#gEst)"/><rect x="360" y="48" width="130" height="158" rx="10" fill="#f8fafc" stroke="#c89d4c" stroke-width="3"/><line x1="382" y1="82" x2="468" y2="82" stroke="#143264" stroke-width="5"/><line x1="382" y1="104" x2="455" y2="104" stroke="#94a3b8" stroke-width="4"/><line x1="382" y1="124" x2="462" y2="124" stroke="#94a3b8" stroke-width="4"/><circle cx="458" cy="168" r="22" fill="#c89d4c"/><path d="M449 168 L455 174 L468 161" fill="none" stroke="#0b1d3a" stroke-width="3.5" stroke-linecap="round"/></svg>`,
-    umbrella: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gUmb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#143264"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="600" height="260" fill="url(#gUmb)"/><path d="M320 128 C320 68 480 68 480 128 Q440 116 400 128 Q360 116 320 128 Z" fill="#e5c37b"/><path d="M400 124 V178 Q400 194 384 194 Q372 194 372 182" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/></svg>`,
-    dental: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><rect width="600" height="260" fill="#115e59"/><circle cx="430" cy="120" r="65" fill="#ffffff" opacity="0.14"/><circle cx="410" cy="115" r="24" fill="none" stroke="#e5c37b" stroke-width="5"/><circle cx="468" cy="115" r="24" fill="none" stroke="#e5c37b" stroke-width="5"/><line x1="434" y1="115" x2="444" y2="115" stroke="#e5c37b" stroke-width="5"/></svg>`,
-    travel: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><rect width="600" height="260" fill="#1e3a8a"/><circle cx="445" cy="125" r="72" fill="none" stroke="#e5c37b" stroke-width="3" opacity="0.65"/><ellipse cx="445" cy="125" rx="34" ry="72" fill="none" stroke="#e5c37b" stroke-width="2.5" opacity="0.65"/><line x1="373" y1="125" x2="517" y2="125" stroke="#e5c37b" stroke-width="2.5" opacity="0.65"/><path d="M345 105 L485 82 L462 110 L495 122 L452 128 L430 155 L425 126 L385 118 Z" fill="#ffffff"/></svg>`,
-    pet: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><rect width="600" height="260" fill="#334155"/><circle cx="440" cy="135" r="32" fill="#e5c37b"/><circle cx="402" cy="95" r="14" fill="#e5c37b"/><circle cx="428" cy="82" r="14" fill="#e5c37b"/><circle cx="456" cy="82" r="14" fill="#e5c37b"/><circle cx="480" cy="95" r="14" fill="#e5c37b"/></svg>`
-  };
-  return art[id] || art.life;
-}
+/* ===== 3. REAL PHOTOGRAPHY FOR ALL POLICY COVERAGES ===== */
 /* ===== 4. POLICIES DATA & HEADER / NAVIGATION BUILDER ===== */
-const TAB_META = {
-  home: { title: 'Home', sub: 'Member ID NS-904821' },
-  policies: { title: 'Policies', sub: '9 Active Coverages' },
-  claims: { title: 'Claims', sub: 'Claims & 24/7 Roadside' },
-  billing: { title: 'Billing', sub: 'Statements & Auto-Pay' },
-  idcards: { title: 'Wallet & ID', sub: 'Digital IDs & Concierge' }
-};
-
 const POLICIES = [
   {
-    id: 'life', group: 'life', category: 'Life Insurance', title: 'Term Life — Death Benefit Claim',
+    id: 'life', group:
+    image: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Family portrait representing long-term protection', 'life', category: 'Life Insurance', title: 'Term Life — Death Benefit Claim',
     policyNumber: 'NS-55108', status: 'Approved – Awaiting Payment', statusClass: 'status-pending',
     limit: '$5,000,000', limitSub: 'Pending Disbursement',
     summary: 'Insured: Ryan Davis (Deceased) • Beneficiary: Eleanor Davis',
@@ -169,7 +149,9 @@ const POLICIES = [
     documents: ['Claim Approval Certificate (PDF)', 'IRS Form 712 Benefit Statement', 'Executed Beneficiary Verification']
   },
   {
-    id: 'auto', group: 'property', category: 'Auto Insurance', title: '2025 Honda Accord & 2024 BMW X5',
+    id: 'auto', group:
+    image: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Luxury sedan representing auto coverage', 'property', category: 'Auto Insurance', title: '2025 Honda Accord & 2024 BMW X5',
     policyNumber: 'NS-88412', status: 'Active', statusClass: 'status-active',
     limit: '$500k / $500k', limitSub: '$500 Deductible',
     summary: '2 Vehicles • 2 Rated Drivers • Roadside & Rental Included',
@@ -184,7 +166,9 @@ const POLICIES = [
     documents: ['Texas Auto Liability ID Card (PDF)', 'Auto Declarations Page 2026–2027']
   },
   {
-    id: 'home', group: 'property', category: 'Homeowners Insurance', title: '412 Oak Ridge Dr, Austin, TX',
+    id: 'home', group:
+    image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Contemporary Austin-style residence', 'property', category: 'Homeowners Insurance', title: '412 Oak Ridge Dr, Austin, TX',
     policyNumber: 'NS-77319', status: 'Active', statusClass: 'status-active',
     limit: '$1,250,000', limitSub: '$2,500 Deductible',
     summary: 'HO-5 Premier Form • Guaranteed Replacement Cost',
@@ -199,7 +183,9 @@ const POLICIES = [
     documents: ['HO-5 Policy Declarations (PDF)', 'Mortgagee Evidence of Insurance']
   },
   {
-    id: 'health', group: 'health', category: 'Health & Medical', title: 'Northstar Platinum PPO Plan',
+    id: 'health', group:
+    image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Healthcare professional in a clinical setting', 'health', category: 'Health & Medical', title: 'Northstar Platinum PPO Plan',
     policyNumber: 'NS-66204', status: 'Active', statusClass: 'status-active',
     limit: '$1,500 Ded.', limitSub: '$4,000 OOP Max',
     summary: 'Nationwide PPO Network • $0 Preventive & Virtual Care',
@@ -213,7 +199,9 @@ const POLICIES = [
     documents: ['Summary of Benefits & Coverage (SBC)', 'Digital Health ID Card (Front & Back)']
   },
   {
-    id: 'estate', group: 'life', category: 'Estate Planning', title: 'Davis Family Living Trust & Will',
+    id: 'estate', group:
+    image: 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Estate planning documents being reviewed', 'life', category: 'Estate Planning', title: 'Davis Family Living Trust & Will',
     policyNumber: 'NS-EST-9901', status: 'Active', statusClass: 'status-active',
     limit: 'Protected', limitSub: 'Trust & Legal Vault',
     summary: 'Successor Trustee: Eleanor Davis • Probate Shield Active',
@@ -226,7 +214,9 @@ const POLICIES = [
     documents: ['Certificate of Trust (PDF)', 'Executed Pour-Over Will']
   },
   {
-    id: 'umbrella', group: 'property', category: 'Umbrella Liability', title: 'Personal Excess Liability Umbrella',
+    id: 'umbrella', group:
+    image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Professional business setting representing liability protection', 'property', category: 'Umbrella Liability', title: 'Personal Excess Liability Umbrella',
     policyNumber: 'NS-44102', status: 'Active', statusClass: 'status-active',
     limit: '$3,000,000', limitSub: '$0 Deductible',
     summary: 'Excess protection over Auto, Home & Watercraft',
@@ -238,7 +228,9 @@ const POLICIES = [
     documents: ['Umbrella Policy Certificate (PDF)']
   },
   {
-    id: 'dental', group: 'health', category: 'Dental & Vision', title: 'Premier Dental & Vision Plus',
+    id: 'dental', group:
+    image: 'https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Dental care setting representing dental and vision coverage', 'health', category: 'Dental & Vision', title: 'Premier Dental & Vision Plus',
     policyNumber: 'NS-66209', status: 'Active', statusClass: 'status-active',
     limit: '$3,000 / yr', limitSub: '$50 Deductible',
     summary: '100% Preventive Cleanings • $300 Eyewear Allowance',
@@ -250,7 +242,9 @@ const POLICIES = [
     documents: ['Dental & Vision Schedule of Benefits']
   },
   {
-    id: 'travel', group: 'health', category: 'Travel Insurance', title: 'Global Executive Annual Multi-Trip',
+    id: 'travel', group:
+    image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Travel destination and luggage', 'health', category: 'Travel Insurance', title: 'Global Executive Annual Multi-Trip',
     policyNumber: 'NS-33910', status: 'Active', statusClass: 'status-active',
     limit: '$250,000', limitSub: '$0 Deductible',
     summary: 'Unlimited International & Domestic Trips up to 45 Days',
@@ -262,7 +256,9 @@ const POLICIES = [
     documents: ['Schengen & Global Visa Insurance Letter']
   },
   {
-    id: 'pet', group: 'health', category: 'Pet Insurance', title: 'Max — Golden Retriever (Age 4)',
+    id: 'pet', group:
+    image: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Golden retriever representing pet insurance', 'health', category: 'Pet Insurance', title: 'Max — Golden Retriever (Age 4)',
     policyNumber: 'NS-22805', status: 'Active', statusClass: 'status-active',
     limit: '90% Reimb.', limitSub: '$250 Annual Ded.',
     summary: 'Accident, Illness & Wellness • Any Licensed US Vet',
@@ -309,7 +305,18 @@ function buildDashboardShell() {
       ])
     ]),
     el('div', { className: 'top-actions' }, [
-      el('span', { className: 'page-pill-tag', id: 'headerSectionTitle' }, ['Home']),
+      el('button', {
+        type: 'button',
+        className: 'notification-bell-btn',
+        'aria-label': 'Open Notifications & Alerts',
+        title: 'Notifications & Alerts',
+        onClick: openNotificationsModal
+      }, [
+        el('span', {
+          innerHTML: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>'
+        }),
+        el('span', { className: 'notification-active-dot', 'aria-hidden': 'true' })
+      ]),
       el('button', { type: 'button', className: 'avatar-btn', 'aria-label': 'Account Profile', onClick: openProfileModal }, ['ED'])
     ])
   ]);
@@ -354,7 +361,7 @@ function buildFloatingPillNav() {
       filled: '<svg class="icon-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 3.75a3 3 0 0 0-3 3v.75h21v-.75a3 3 0 0 0-3-3h-15Z"/><path fill-rule="evenodd" d="M22.5 9.75h-21v7.5a3 3 0 0 0 3 3h15a3 3 0 0 0 3-3v-7.5Zm-18 3.75a.75.75 0 0 1 .75-.75h6a.75.75 0 0 1 0 1.5h-6a.75.75 0 0 1-.75-.75Zm.75 2.25a.75.75 0 0 0 0 1.5h3a.75.75 0 0 0 0-1.5h-3Z" clip-rule="evenodd"/></svg>'
     },
     {
-      id: 'idcards', label: 'Wallet',
+      id: 'idcards', label: 'Account',
       outline: '<svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2"/><path d="M15 12h2"/><path d="M7 16h10"/></svg>',
       filled: '<svg class="icon-filled" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M4.5 3.75A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V6a2.25 2.25 0 0 0-2.25-2.25h-15Zm4.5 4.5a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5Zm-3 7.5a3 3 0 0 1 6 0v.75H6v-.75Zm8.25-6.75a.75.75 0 0 0 0 1.5h3.75a.75.75 0 0 0 0-1.5h-3.75Zm0 3a.75.75 0 0 0 0 1.5h3.75a.75.75 0 0 0 0-1.5h-3.75Z" clip-rule="evenodd"/></svg>'
     }
@@ -383,10 +390,6 @@ function renderDashboardTab(tabName, scrollPos) {
   const targetBtn = document.querySelector(`.pill-nav-btn[data-tab="${tabName}"]`);
   if (targetView) targetView.classList.add('active');
   if (targetBtn) targetBtn.classList.add('active');
-
-  const meta = TAB_META[tabName] || TAB_META.home;
-  const titleEl = document.getElementById('headerSectionTitle');
-  if (titleEl) titleEl.textContent = meta.title;
 
   restoreScroll(scrollPos);
 }
@@ -588,7 +591,48 @@ function buildBillingTab() {
   ]);
 }
 /* ===== 8. TAB 5: WALLET & DIGITAL ID CARDS + POLICY CARD RENDERER ===== */
+let autoCardFlipped = false;
 let healthCardFlipped = false;
+
+function renderAutoIdCard() {
+  const mount = document.getElementById('autoIdCardMount');
+  if (!mount) return;
+  mount.innerHTML = '';
+
+  const header = el('div', { className: 'id-header-bar' }, [
+    el('div', { className: 'id-insurer-brand' }, [
+      el('div', { className: 'id-mini-shield' }, [el('strong', { style: 'color:#fff;font-size:15px;' }, ['N'])]),
+      el('div', null, [
+        el('div', { style: 'font-size:13.5px;font-weight:800;letter-spacing:0.05em;' }, ['NORTHSTAR INSURANCE CO.']),
+        el('div', { style: 'font-size:10px;color:rgba(255,255,255,.78);' }, [autoCardFlipped ? 'CARD BACK • COVERAGE & ROADSIDE' : 'TEXAS LIABILITY INSURANCE CARD'])
+      ])
+    ]),
+    el('button', { type: 'button', className: 'flip-toggle-btn', onClick: () => { autoCardFlipped = !autoCardFlipped; renderAutoIdCard(); } }, [autoCardFlipped ? '↻ View Front' : '↻ View Back'])
+  ]);
+
+  const front = el('div', { className: 'id-data-grid' }, [
+    el('div', null, [el('div', { className: 'id-field-label' }, ['Policy Number']), el('div', { className: 'id-field-value' }, ['NS-88412'])]),
+    el('div', null, [el('div', { className: 'id-field-label' }, ['Effective / Expiration']), el('div', { className: 'id-field-value' }, ['01/01/26 – 01/01/27'])]),
+    el('div', { className: 'id-field-full' }, [el('div', { className: 'id-field-label' }, ['Named Insured']), el('div', { className: 'id-field-value' }, ['ELEANOR DAVIS'])]),
+    el('div', { className: 'id-field-full' }, [el('div', { className: 'id-field-label' }, ['Covered Vehicles']), el('div', { className: 'id-field-value' }, ['2025 HONDA ACCORD TOURING • 2024 BMW X5 xDRIVE40i'])]),
+    el('div', { className: 'id-field-full' }, [el('div', { className: 'id-field-label' }, ['Vehicle Identification Number (VIN)']), el('div', { className: 'id-field-mono' }, ['1HGCV2F38SA041928'])])
+  ]);
+
+  const back = el('div', { className: 'id-data-grid' }, [
+    el('div', null, [el('div', { className: 'id-field-label' }, ['Bodily Injury']), el('div', { className: 'id-field-value' }, ['$500,000 per accident'])]),
+    el('div', null, [el('div', { className: 'id-field-label' }, ['Property Damage']), el('div', { className: 'id-field-value' }, ['$250,000'])]),
+    el('div', { className: 'id-field-full' }, [el('div', { className: 'id-field-label' }, ['Rated Drivers']), el('div', { className: 'id-field-value' }, ['ELEANOR DAVIS • MARCUS DAVIS'])]),
+    el('div', { className: 'id-field-full' }, [el('div', { className: 'id-field-label' }, ['24/7 Claims & Roadside Dispatch']), el('div', { className: 'id-field-value' }, ['1-800-555-0199'])]),
+    el('div', { className: 'id-field-full' }, [el('div', { className: 'id-field-label' }, ['NAIC']), el('div', { className: 'id-field-mono' }, ['#19482'])])
+  ]);
+
+  const footer = el('div', { className: 'id-card-footer-strip' }, [
+    el('span', null, [autoCardFlipped ? 'Keep this card available in your vehicle.' : '24/7 Claims & Roadside:']),
+    el('strong', { style: 'color:#f8e5b8;font-size:13.5px;' }, ['1-800-555-0199'])
+  ]);
+
+  mount.appendChild(el('div', { className: 'us-id-card' }, [header, autoCardFlipped ? back : front, footer]));
+}
 
 function buildAppleWalletBadge(cardTitle) {
   return el('button', {
@@ -624,60 +668,99 @@ function shareIdCard(title) {
 }
 
 function buildIdCardsTab() {
-  const autoCard = el('div', { className: 'us-id-card' }, [
-    el('div', { className: 'id-header-bar' }, [
-      el('div', { className: 'id-insurer-brand' }, [
-        el('div', { className: 'id-mini-shield' }, [el('strong', { style: 'color:#fff;font-size:15px;' }, ['N'])]),
-        el('div', null, [
-          el('div', { style: 'font-size:13.5px;font-weight:800;letter-spacing:0.05em;' }, ['NORTHSTAR INSURANCE CO.']),
-          el('div', { style: 'font-size:10px;color:rgba(255,255,255,.78);' }, ['TEXAS LIABILITY INSURANCE CARD'])
-        ])
-      ]),
-      el('span', { className: 'id-naic-pill' }, ['NAIC #19482'])
-    ]),
-    el('div', { className: 'id-data-grid' }, [
-      el('div', null, [el('div', { className: 'id-field-label' }, ['Policy Number']), el('div', { className: 'id-field-value' }, ['NS-88412'])]),
-      el('div', null, [el('div', { className: 'id-field-label' }, ['Effective / Expiration']), el('div', { className: 'id-field-value' }, ['01/01/26 – 01/01/27'])]),
-      el('div', { className: 'id-field-full' }, [el('div', { className: 'id-field-label' }, ['Named Insured']), el('div', { className: 'id-field-value' }, ['ELEANOR DAVIS'])]),
-      el('div', { className: 'id-field-full' }, [el('div', { className: 'id-field-label' }, ['Year / Make / Model']), el('div', { className: 'id-field-value' }, ['2025 HONDA ACCORD TOURING'])]),
-      el('div', { className: 'id-field-full' }, [el('div', { className: 'id-field-label' }, ['Vehicle Identification Number (VIN)']), el('div', { className: 'id-field-mono' }, ['1HGCV2F38SA041928'])])
-    ]),
-    el('div', { className: 'id-card-footer-strip' }, [
-      el('span', null, ['24/7 Claims & Roadside:']),
-      el('strong', { style: 'color:#f8e5b8;font-size:13.5px;' }, ['1-800-555-0199'])
-    ])
-  ]);
-
+  const autoCardContainer = el('div', { id: 'autoIdCardMount' });
   const healthCardContainer = el('div', { id: 'healthIdCardMount' });
 
-  const conciergeTools = el('div', { className: 'card-box' }, [
-    ['24/7 Flatbed Roadside Dispatch', 'Instant GPS dispatch under Policy #NS-88412', openRoadsideModal],
-    ['Beneficiary & Living Trust Vault', 'JPMorgan •••• 4829 & Revocable Trust #NS-EST-9901', () => openPolicyDetail('estate')],
-    ['Private Client Advisor Concierge', 'Direct priority desk • (800) 555-0199', () => showToast('Connecting to Private Client Advisor...')]
-  ].map(([title, sub, fn]) => el('div', { className: 'ledger-row', style: 'cursor:pointer;', onClick: fn }, [
+  const profileVault = el('div', { className: 'card-box' }, [
+    ['Client Name', 'Eleanor Davis'],
+    ['Member ID', 'NS-904821'],
+    ['Verified Payout Account', 'JPMorgan Private Client •••• 4829'],
+    ['Account Profile', 'Private Client & Estate'],
+    ['Face ID & Security', 'Device security controls • prototype display']
+  ].map(([label, value]) => el('div', { className: 'ledger-row' }, [
     el('div', null, [
-      el('div', { style: 'font-size:13px;font-weight:700;color:var(--navy-deep);' }, [title]),
-      el('div', { style: 'font-size:11.5px;color:var(--muted);' }, [sub])
+      el('div', { style: 'font-size:12px;color:var(--muted);font-weight:600;' }, [label]),
+      el('div', { style: 'font-size:13px;color:var(--navy-deep);font-weight:750;margin-top:3px;' }, [value])
     ]),
-    el('strong', { style: 'color:var(--navy);font-size:15px;' }, ['›'])
+    el('span', { style: 'color:var(--green);font-size:11px;font-weight:800;' }, [label === 'Verified Payout Account' ? 'ON FILE' : label === 'Face ID & Security' ? 'REVIEW' : ''])
+  ]).filter(Boolean)));
+
+  const household = el('div', { className: 'card-box' }, [
+    ['Eleanor Davis', '100% Primary Beneficiary'],
+    ['Marcus Davis', 'Rated Driver'],
+    ['Max', 'Insured Pet • Golden Retriever']
+  ].map(([name, detail]) => el('div', { className: 'ledger-row' }, [
+    el('div', null, [
+      el('div', { style: 'font-size:13px;font-weight:800;color:var(--navy-deep);' }, [name]),
+      el('div', { style: 'font-size:11.5px;color:var(--muted);margin-top:2px;' }, [detail])
+    ]),
+    el('span', { style: 'font-size:17px;color:var(--gold);' }, ['•'])
+  ])));
+
+  const vaultDocs = [
+    'Certificate of Trust (PDF)',
+    'Executed Pour-Over Will (PDF)',
+    'IRS Form 712 (PDF)',
+    'Auto Declarations (PDF)',
+    'Home Declarations (PDF)'
+  ];
+  const documentVault = el('div', { className: 'card-box' }, vaultDocs.map(doc => el('div', { className: 'ledger-row' }, [
+    el('div', null, [
+      el('div', { style: 'font-size:12.5px;font-weight:700;color:var(--navy-deep);' }, [doc]),
+      el('div', { style: 'font-size:10.5px;color:var(--muted);margin-top:2px;' }, ['Estate & policy document vault'])
+    ]),
+    el('button', {
+      type: 'button',
+      className: 'text-action-btn',
+      style: 'margin:0;font-size:12px;',
+      onClick: () => showToast(doc + ' is listed in the prototype vault; no PDF file is attached.')
+    }, ['View'])
+  ])));
+
+  const supportServices = el('div', { className: 'card-box' }, [
+    ['24/7 Roadside Dispatch', 'Tow, battery, flat tire and lockout assistance', openRoadsideModal],
+    ['Private Client Advisor Concierge', 'Priority assistance • (800) 555-0199', () => showToast('Private Client Advisor contact options opened in this prototype.')],
+    ['Living Trust & Beneficiary Support', 'Trust #NS-EST-9901 and household records', () => openPolicyDetail('estate')]
+  ].map(([title, subtitle, action]) => el('div', { className: 'ledger-row', style: 'cursor:pointer;', onClick: action }, [
+    el('div', null, [
+      el('div', { style: 'font-size:13px;font-weight:750;color:var(--navy-deep);' }, [title]),
+      el('div', { style: 'font-size:11px;color:var(--muted);margin-top:3px;' }, [subtitle])
+    ]),
+    el('strong', { style: 'font-size:18px;color:var(--navy);' }, ['›'])
   ])));
 
   const container = el('section', { className: 'tab-view', id: 'tab-idcards' }, [
-    el('div', { className: 'section-head' }, [el('h2', null, ['Auto Liability ID Card'])]),
-    autoCard,
+    el('div', { className: 'section-head' }, [el('h2', null, ['Account & Wallet'])]),
+    el('div', { className: 'section-head' }, [el('h2', null, ['Auto Liability Digital ID Card'])]),
+    autoCardContainer,
     buildCardActionToolbar('Auto Insurance ID Card'),
     buildAppleWalletBadge('Auto Insurance ID Card'),
-    el('div', { className: 'section-head' }, [el('h2', null, ['Health & Rx ID Card'])]),
+    el('div', { className: 'section-head' }, [el('h2', null, ['Health & Rx Digital ID Card'])]),
     healthCardContainer,
     buildCardActionToolbar('Health Insurance ID Card'),
     buildAppleWalletBadge('Health Insurance ID Card'),
-    el('div', { className: 'section-head' }, [el('h2', null, ['Private Client Wallet Services'])]),
-    conciergeTools
+    el('div', { className: 'section-head' }, [el('h2', null, ['Client Profile & Verified Payout Account'])]),
+    profileVault,
+    el('div', { style: 'font-size:10.5px;line-height:1.4;color:var(--muted);padding:0 3px;margin-top:-6px;' }, ['Prototype display only: payout details and security status are not connected to a bank or biometric verification service.']),
+    el('div', { className: 'section-head' }, [el('h2', null, ['Covered Beneficiaries & Household Members'])]),
+    household,
+    el('div', { className: 'section-head' }, [el('h2', null, ['Estate & Legal Document Vault'])]),
+    documentVault,
+    el('div', { className: 'section-head' }, [el('h2', null, ['24/7 Support & Private Client Concierge'])]),
+    supportServices,
+    el('button', {
+      type: 'button',
+      className: 'btn-outline',
+      style: 'margin:14px 0 24px;border-color:#b91c1c;color:#b91c1c;',
+      onClick: () => { window.location.href = 'index.html'; }
+    }, ['Sign Out'])
   ]);
 
+  setTimeout(renderAutoIdCard, 0);
   setTimeout(renderHealthIdCard, 0);
   return container;
 }
+
 
 function renderHealthIdCard() {
   const mount = document.getElementById('healthIdCardMount');
@@ -730,10 +813,29 @@ function renderHealthIdCard() {
   ]));
 }
 
+
+const POLICY_PHOTO_FALLBACK = 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=85';
+
+function buildPolicyPhoto(p) {
+  return el('img', {
+    src: p.image,
+    alt: p.photoAlt || p.category,
+    loading: 'lazy',
+    decoding: 'async',
+    style: 'display:block;width:100%;height:100%;object-fit:cover;',
+    onError: e => {
+      const img = e.currentTarget;
+      if (img.dataset.fallbackApplied === 'true') return;
+      img.dataset.fallbackApplied = 'true';
+      img.src = POLICY_PHOTO_FALLBACK;
+    }
+  });
+}
+
 function buildPolicyCard(p) {
   return el('article', { className: 'policy-card', onClick: () => openPolicyDetail(p.id) }, [
     el('div', { className: 'policy-img-wrap' }, [
-      el('div', { innerHTML: getPolicyArtwork(p.id), style: 'width:100%;height:100%;' }),
+      buildPolicyPhoto(p),
       el('div', { className: 'policy-img-overlay' }, [
         el('div', { className: 'badge-row' }, [
           el('span', { className: 'cat-tag' }, [p.category]),
@@ -798,8 +900,8 @@ function openPolicyDetail(id) {
   if (!p) return;
   openModalNodes([
     modalHeader(p.category + ' • #' + p.policyNumber, p.title),
-    el('div', { className: 'policy-img-wrap', style: 'border-radius:14px;margin-bottom:12px;' }, [
-      el('div', { innerHTML: getPolicyArtwork(p.id), style: 'width:100%;height:100%;' })
+    el('div', { className: 'policy-img-wrap', style: 'border-radius:14px;margin-bottom:12px;overflow:hidden;' }, [
+      buildPolicyPhoto(p)
     ]),
     el('div', { className: 'card-box' }, p.details.map(([k, v]) => el('div', { className: 'ledger-row' }, [
       el('span', { style: 'font-size:12.5px;color:var(--muted);' }, [k]),
@@ -817,6 +919,27 @@ function openPolicyDetail(id) {
       className: 'btn-navy',
       onClick: () => { closeModal(); switchTab(p.id === 'life' ? 'claims' : 'idcards'); }
     }, [p.id === 'life' ? 'Track $5M Claim' : 'View Digital ID Card'])
+  ]);
+}
+
+function openNotificationsModal() {
+  const items = [
+    ['Fedwire Disbursement Notice', '$5,000,000.00 • Claim #CLM-LF-88410', 'Scheduled notice: Dec 10–12, 2026 • JPMorgan Private Client •••• 4829', 'PENDING'],
+    ['Auto-Pay Confirmation', '$412.80 • Visa Private Client •••• 7741', 'Auto-Pay is scheduled for Dec 20, 2026; this notice does not indicate a completed payment.', 'SCHEDULED'],
+    ['Trust Update', 'Davis Family Living Trust • #NS-EST-9901', 'Successor Trustee access update listed for Eleanor Davis • Nov 15, 2026.', 'UPDATED']
+  ];
+
+  openModalNodes([
+    modalHeader('Notifications & Alerts', 'Recent Account Activity'),
+    el('div', { className: 'card-box' }, items.map(([title, amount, detail, status]) => el('div', { className: 'ledger-row', style: 'align-items:flex-start;padding:13px 0;' }, [
+      el('div', null, [
+        el('div', { style: 'font-size:13px;font-weight:800;color:var(--navy-deep);' }, [title]),
+        el('div', { style: 'font-size:13px;font-weight:750;color:var(--navy);margin-top:4px;' }, [amount]),
+        el('div', { style: 'font-size:11.5px;line-height:1.45;color:var(--muted);margin-top:4px;' }, [detail])
+      ]),
+      el('span', { style: 'font-size:9px;font-weight:800;letter-spacing:.04em;color:#9a6b12;background:#fdf6e7;border-radius:6px;padding:5px 7px;white-space:nowrap;' }, [status])
+    ]))),
+    el('div', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-top:10px;' }, ['Prototype scenario notice only. This screen is not a bank confirmation, verified payment instruction, or evidence that funds have been sent or received. No Fedwire transfer or Auto-Pay transaction is initiated by these alerts.'])
   ]);
 }
 
