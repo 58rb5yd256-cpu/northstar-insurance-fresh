@@ -39,6 +39,7 @@ html, body {
   overscroll-behavior: none;
   touch-action: manipulation;
   -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
 }
 
 #bg-paint {
@@ -147,6 +148,32 @@ input, select, textarea, button {
   border-radius: 999px;
 }
 
+
+/* Notification bell button replacing the top-right page tab pill */
+.notif-bell-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #0b1d3a;
+  display: grid;
+  place-items: center;
+  position: relative;
+  cursor: pointer;
+}
+
+.notif-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 1px solid #ffffff;
+}
+
 .avatar-btn {
   width: 36px;
   height: 36px;
@@ -183,9 +210,9 @@ input, select, textarea, button {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
+  bottom: 6px;
   width: fit-content;
-  max-width: 318px;
+  max-width: 315px;
   height: 52px;
   padding: 5px 8px;
   border-radius: 999px;
@@ -262,7 +289,7 @@ input, select, textarea, button {
 .ai-fab {
   position: fixed;
   right: max(16px, calc(50% - 224px));
-  bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  bottom: 66px;
   height: 38px;
   padding: 0 13px;
   border-radius: 999px;
