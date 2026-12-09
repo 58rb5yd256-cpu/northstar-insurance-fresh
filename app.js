@@ -474,7 +474,13 @@ function buildHomeTab() {
     ])
   ])));
 
+  const welcomeRow = el('div', { className: 'greeting-row' }, [
+    el('h2', { style: 'font-size:16px;font-weight:800;color:#0b1d3a;' }, ['Welcome back, Eleanor Davis']),
+    el('span', { className: 'member-chip' }, ['Member ID: NS-904821'])
+  ]);
+
   return el('section', { className: 'tab-view active', id: 'tab-home' }, [
+    welcomeRow,
     hero,
     summaryStrip,
     quickActions,
@@ -676,6 +682,91 @@ function shareIdCard(title) {
   }
 }
 
+function openVaultDocumentPreview(doc) {
+  const documents = {
+    'Certificate of Trust (PDF)': {
+      numberLabel: 'Trust Number',
+      number: 'NS-EST-9901',
+      summary: [
+        'Trust entity: Ryan & Eleanor Davis Revocable Living Trust.',
+        'Successor trustee: Eleanor Davis.',
+        'Probate protection: Full asset titling and Pour-Over Will are listed as active.',
+        'The account summary lists life-proceeds trust-routing protection and a Durable Financial Power of Attorney and Healthcare Directive on file.'
+      ]
+    },
+    'Executed Pour-Over Will (PDF)': {
+      numberLabel: 'Trust Number',
+      number: 'NS-EST-9901',
+      summary: [
+        'The account identifies the Ryan & Eleanor Davis Revocable Living Trust.',
+        'Eleanor Davis is listed as successor trustee.',
+        'The estate summary describes the Pour-Over Will and full asset titling as active for probate protection.',
+        'The account summary also lists a Durable Financial Power of Attorney and Healthcare Directive on file.'
+      ]
+    },
+    'IRS Form 712 (PDF)': {
+      numberLabel: 'Policy Number',
+      number: 'NS-55108',
+      summary: [
+        'The document vault lists IRS Form 712 under the life-insurance and estate records.',
+        'Related policy: Term Life — Death Benefit Claim, insured Ryan Davis, beneficiary Eleanor Davis.',
+        'The policy record displays a $5,000,000.00 benefit and an Approved – Awaiting Payment status.',
+        'No completed IRS Form 712, tax valuation figures, or filed-form contents are attached in the account view.'
+      ]
+    },
+    'Auto Declarations (PDF)': {
+      numberLabel: 'Policy Number',
+      number: 'NS-88412',
+      summary: [
+        'Covered vehicles: 2025 Honda Accord Touring and 2024 BMW X5 xDrive40i.',
+        'Rated drivers: Eleanor Davis (Primary) and Marcus Davis (Occasional).',
+        'Displayed bodily-injury limit: $500,000 per accident; property-damage limit: $250,000.',
+        'Collision deductible: $500. Comprehensive deductible: $250.',
+        'The policy summary lists 24/7 roadside assistance and rental-car coverage.'
+      ]
+    },
+    'Home Declarations (PDF)': {
+      numberLabel: 'Policy Number',
+      number: 'NS-77319',
+      summary: [
+        'Insured property: 412 Oak Ridge Dr, Austin, TX 78746.',
+        'Dwelling Coverage (A): $1,250,000 guaranteed replacement cost.',
+        'Personal Property (C): $625,000 scheduled valuables and contents.',
+        'All-peril deductible: $2,500; wind/hail deductible: 1%.',
+        'The policy summary lists water-backup, foundation and windstorm protection, plus Additional Living Expenses up to $250,000.'
+      ]
+    }
+  };
+  const record = documents[doc];
+  if (!record) return;
+
+  openModalNodes([
+    modalHeader('Northstar Insurance • Document Preview', doc.replace(' (PDF)', '')),
+    el('div', { style: 'font-size:10px;font-weight:800;letter-spacing:.08em;color:#9a7228;text-transform:uppercase;margin:0 0 10px;' }, ['Account information preview • Not an issued document']),
+    el('div', { className: 'card-box' }, [
+      ['Document', doc],
+      [record.numberLabel, record.number],
+      ['Effective Date', 'Not listed in the account view'],
+      ['Account Holder', 'Eleanor Davis']
+    ].map(([label, value]) => el('div', { className: 'ledger-row', style: 'align-items:flex-start;' }, [
+      el('span', { style: 'font-size:12px;color:var(--muted);' }, [label]),
+      el('strong', { style: 'font-size:12px;text-align:right;max-width:62%;' }, [value])
+    ]))),
+    el('h3', { style: 'font-size:14px;font-weight:800;color:var(--navy-deep);margin:14px 0 8px;' }, ['Legal & Coverage Summary']),
+    el('div', { className: 'card-box' }, [
+      ...record.summary.map(line => el('p', { style: 'font-size:12.5px;line-height:1.55;color:#334155;margin:0 0 9px;' }, [line])),
+      el('p', { style: 'font-size:11px;line-height:1.5;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;' }, ['This preview reflects information displayed in the account. It is not an issued certificate, executed legal instrument, filed tax form, or insurer declarations page. The source PDF is not attached.'])
+    ]),
+    el('button', {
+      type: 'button',
+      className: 'btn-navy',
+      disabled: true,
+      style: 'opacity:.62;cursor:not-allowed;',
+      title: 'The source PDF is not attached to this account.'
+    }, ['Official PDF Not Attached'])
+  ]);
+}
+
 function buildIdCardsTab() {
   const autoCardContainer = el('div', { id: 'autoIdCardMount' });
   const healthCardContainer = el('div', { id: 'healthIdCardMount' });
@@ -722,7 +813,7 @@ function buildIdCardsTab() {
       type: 'button',
       className: 'text-action-btn',
       style: 'margin:0;font-size:12px;',
-      onClick: () => showToast(doc + ' is listed in the document vault; no PDF file is attached.')
+      onClick: () => openVaultDocumentPreview(doc)
     }, ['View'])
   ])));
 
