@@ -1,7 +1,13 @@
-/* ===== 1. STRICT NO-ZOOM GESTURE BLOCKERS (iOS SAFARI) ===== */
+/* ===== 1. STRICT NO-ZOOM & PINCH BLOCKERS (iOS SAFARI) ===== */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(evtName => {
   document.addEventListener(evtName, e => e.preventDefault(), { passive: false });
 });
+
+document.addEventListener('touchmove', e => {
+  if (e.touches.length > 1) {
+    e.preventDefault();
+  }
+}, { passive: false });
 
 let lastTouchEnd = 0;
 document.addEventListener('touchend', e => {
@@ -12,21 +18,26 @@ document.addEventListener('touchend', e => {
   lastTouchEnd = now;
 }, { passive: false });
 
-/* ===== 4. REAL NAVIGATION STACK (HISTORY API + LEFT-EDGE SWIPE BACK) ===== */
-const navStack = [{ view: 'auth', index: 0, scroll: 0 }];
-let currentScreenIdx = 0;
+/* ===== 2. NAVIGATION STACK & DYNAMIC ISLAND WHITE SYNC ===== */
+const navStack = [{ tab: 'home', scroll: 0 }];
 let currentDashTab = 'home';
-let isAuthenticated = false;
 let isHandlingPop = false;
 let isEdgeSwiping = false;
 let touchStartX = 0;
 let touchStartY = 0;
+let toastTimer;
+
+function syncWhiteStatusBar() {
+  const themeMeta = document.getElementById('themeColorMeta');
+  const statusMeta = document.getElementById('statusBarStyleMeta');
+  if (themeMeta) themeMeta.setAttribute('content', '#ffffff');
+  if (statusMeta) statusMeta.setAttribute('content', 'default');
+  document.documentElement.style.backgroundColor = '#ffffff';
+  document.body.style.backgroundColor = '#ffffff';
+}
 
 function getActiveScrollContainer() {
-  if (isAuthenticated) {
-    return document.getElementById('mainScroll');
-  }
-  return document.querySelector(`.screen[data-screen="${currentScreenIdx}"]`);
+  return document.getElementById('mainScroll');
 }
 
 function saveCurrentScroll() {
@@ -41,41 +52,6 @@ function restoreScroll(scrollPos) {
     const container = getActiveScrollContainer();
     if (container) container.scrollTop = scrollPos || 0;
   });
-}
-
-function applyScreenBackground(mode) {
-  const root = document.documentElement;
-  const isAuth = mode === 'auth';
-  root.style.setProperty('--app-bg-top', isAuth ? 'var(--sky)' : 'var(--surface)');
-  root.style.setProperty('--app-bg', isAuth ? 'var(--sky)' : 'var(--bg)');
-  const hex = isAuth ? '#eef2f6' : '#ffffff';
-  const themeMeta = document.getElementById('themeColorMeta');
-  const statusMeta = document.getElementById('statusBarStyleMeta');
-  if (themeMeta) themeMeta.setAttribute('content', hex);
-  if (statusMeta) statusMeta.setAttribute('content', 'default');
-}
-
-function renderAuthScreen(idx, scrollPos) {
-  currentScreenIdx = idx;
-  const track = document.getElementById('track');
-  if (track) {
-    track.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
-    track.style.transform = `translateX(-${idx * (100 / 9)}%)`;
-  }
-  applyScreenBackground(idx >= 4 && idx <= 7 ? 'guest' : 'auth');
-  restoreScroll(scrollPos);
-}
-
-function navigateTo(idx, skipHistory) {
-  saveCurrentScroll();
-  if (!skipHistory) {
-    const entry = { view: 'auth', index: idx, scroll: 0 };
-    navStack.push(entry);
-    try {
-      window.history.pushState({ depth: navStack.length - 1 }, '');
-    } catch (e) {}
-  }
-  renderAuthScreen(idx, 0);
 }
 
 function goBackOneStep(fromPopState) {
@@ -98,22 +74,7 @@ function goBackOneStep(fromPopState) {
     setTimeout(() => { isHandlingPop = false; }, 80);
   }
 
-  if (prev.view === 'auth') {
-    if (isAuthenticated) {
-      setAuthState(false);
-      document.getElementById('dashboardApp').style.display = 'none';
-      document.getElementById('authFlow').style.display = 'block';
-    }
-    renderAuthScreen(prev.index, prev.scroll);
-  } else if (prev.view === 'dash') {
-    if (!isAuthenticated) {
-      setAuthState(true);
-      document.getElementById('authFlow').style.display = 'none';
-      document.getElementById('dashboardApp').style.display = 'flex';
-    }
-    applyScreenBackground('dashboard');
-    renderDashboardTab(prev.tab, prev.scroll);
-  }
+  renderDashboardTab(prev.tab, prev.scroll);
 }
 
 window.addEventListener('popstate', () => {
@@ -121,7 +82,7 @@ window.addEventListener('popstate', () => {
   goBackOneStep(true);
 });
 
-/* Custom Left-Edge Swipe Back Gesture (starts within 24px of left edge) */
+/* Left-Edge Swipe Back */
 document.addEventListener('touchstart', e => {
   if (e.touches.length !== 1) return;
   const x = e.touches[0].clientX;
@@ -130,29 +91,8 @@ document.addEventListener('touchstart', e => {
     isEdgeSwiping = true;
     touchStartX = x;
     touchStartY = y;
-    const track = document.getElementById('track');
-    if (!isAuthenticated && track) {
-      track.style.transition = 'none';
-    }
   } else {
     isEdgeSwiping = false;
-  }
-}, { passive: true });
-
-document.addEventListener('touchmove', e => {
-  if (!isEdgeSwiping || e.touches.length !== 1) return;
-  const dx = e.touches[0].clientX - touchStartX;
-  const dy = Math.abs(e.touches[0].clientY - touchStartY);
-  if (dy > 60 && dx < 40) {
-    isEdgeSwiping = false;
-    return;
-  }
-  if (!isAuthenticated && dx > 0) {
-    const track = document.getElementById('track');
-    const vw = Math.min(window.innerWidth, 480);
-    const dragPct = Math.min(dx / vw, 1) * (100 / 9);
-    const basePct = currentScreenIdx * (100 / 9);
-    if (track) track.style.transform = `translateX(-${Math.max(0, basePct - dragPct)}%)`;
   }
 }, { passive: true });
 
@@ -160,36 +100,11 @@ document.addEventListener('touchend', e => {
   if (!isEdgeSwiping) return;
   isEdgeSwiping = false;
   const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
-  const track = document.getElementById('track');
-  if (track) track.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
-  if (dx > 65) {
+  const dy = Math.abs((e.changedTouches[0]?.clientY || 0) - touchStartY);
+  if (dx > 65 && dy < 60) {
     goBackOneStep(false);
-  } else if (!isAuthenticated && track) {
-    track.style.transform = `translateX(-${currentScreenIdx * (100 / 9)}%)`;
   }
 }, { passive: true });
-
-/* ===== TOP-LEVEL AUTH & GUEST HANDLERS ===== */
-const VALID_EMAIL = 'demo@northstar.example';
-const VALID_PASS = 'NorthstarDemo2026!';
-let toastTimer;
-
-function togglePw(inputId, btnId) {
-  const inp = document.getElementById(inputId);
-  const btn = document.getElementById(btnId);
-  if (!inp || !btn) return;
-  const showing = inp.type === 'text';
-  inp.type = showing ? 'password' : 'text';
-  btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
-  btn.innerHTML = showing
-    ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'
-    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
-}
-
-function validateSignIn() {
-  const e = document.getElementById('emailInput')?.value.trim() || '';
-  document.getElementById('emailCheck')?.classList.toggle('visible', e.length >= 4);
-}
 
 function showToast(msg) {
   const t = document.getElementById('globalToast');
@@ -200,110 +115,36 @@ function showToast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
 }
 
-function setAuthState(val) {
-  isAuthenticated = val;
-  try {
-    val ? window.sessionStorage.setItem('northstar_auth', 'true') : window.sessionStorage.removeItem('northstar_auth');
-  } catch (e) {}
-}
-
-function getAuthState() {
-  try {
-    return window.sessionStorage.getItem('northstar_auth') === 'true';
-  } catch (e) {
-    return isAuthenticated;
-  }
-}
-
-function enterDashboard() {
-  saveCurrentScroll();
-  setAuthState(true);
-  document.getElementById('authFlow').style.display = 'none';
-  document.getElementById('dashboardApp').style.display = 'flex';
-  applyScreenBackground('dashboard');
-  navStack.push({ view: 'dash', tab: 'home', scroll: 0 });
-  try { window.history.pushState({ depth: navStack.length - 1 }, ''); } catch (e) {}
-  renderDashboardTab('home', 0);
-  showToast('Welcome back, Eleanor Davis');
-}
-
-function handleSignIn(e) {
-  e.preventDefault();
-  const email = document.getElementById('emailInput').value.trim().toLowerCase();
-  const pass = document.getElementById('pwInput').value;
-  if (email === VALID_EMAIL && pass === VALID_PASS) {
-    enterDashboard();
-  } else {
-    showToast('Invalid credentials. Use eleanordavis088@gmail.com');
-  }
-}
-
-function handleForgot(e) {
-  e.preventDefault();
-  showToast('Password reset link sent to your email!');
-  setTimeout(() => goBackOneStep(false), 1200);
-}
-
-function handleRegister(e) {
-  e.preventDefault();
-  showToast('Account activated! Please sign in.');
-  setTimeout(() => navigateTo(1), 1200);
-}
-
-function lookupIdCard(e) {
-  e.preventDefault();
-  const pol = document.getElementById('idPolicy').value.trim().toUpperCase();
-  if (pol) document.getElementById('cardPolicyNum').textContent = pol;
-  document.getElementById('idCardPreview').classList.add('visible');
-}
-
-function lookupBill(e) {
-  e.preventDefault();
-  document.getElementById('billSummary').classList.add('visible');
-}
-
-function submitRoadside(e) {
-  e.preventDefault();
-  showToast('Roadside tow unit dispatched! ETA: 18 mins.');
-  setTimeout(() => goBackOneStep(false), 1500);
-}
-
-function submitClaim(e) {
-  e.preventDefault();
-  showToast('Claim #CLM-94821 submitted! Adjuster assigned.');
-  setTimeout(() => goBackOneStep(false), 1500);
-}
-
-function sendOtpCode(e) {
-  e.preventDefault();
-  document.getElementById('otpPhoneStep').style.display = 'none';
-  document.getElementById('otpCodeStep').style.display = 'block';
-  document.getElementById('otpSubtitle').textContent = 'Enter the 6-digit code sent to your US mobile number.';
-}
-
-function verifyOtpCode(e) {
-  e.preventDefault();
-  enterDashboard();
-}
-
 function handleLogout() {
   closeModal();
-  setAuthState(false);
-  navStack.length = 0;
-  navStack.push({ view: 'auth', index: 0, scroll: 0 });
-  document.getElementById('dashboardApp').style.display = 'none';
-  document.getElementById('authFlow').style.display = 'block';
-  renderAuthScreen(0, 0);
-  showToast('Signed out of Northstar.');
+  showToast('Signing out of Northstar Insurance...');
+  setTimeout(() => {
+    window.location.href = 'index.html';
+  }, 250);
 }
 
-/* ===== 6 & 7. US INSURANCE APP DATA (ALL 5 TABS POPULATED) ===== */
+/* ===== 3. BUILT-IN HIGH-CLARITY SVG VISUALS FOR EVERY POLICY ===== */
+function getPolicyArtwork(id) {
+  const art = {
+    life: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gLife" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1d3a"/><stop offset="100%" stop-color="#1d4485"/></linearGradient></defs><rect width="600" height="260" fill="url(#gLife)"/><circle cx="480" cy="70" r="110" fill="#c89d4c" opacity="0.16"/><path d="M475 45 L535 70 V120 C535 162 508 190 475 202 C442 190 415 162 415 120 V70 Z" fill="#143264" stroke="#e5c37b" stroke-width="4"/><path d="M455 122 L470 137 L500 105" fill="none" stroke="#e5c37b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="330" cy="95" r="16" fill="#e5c37b" opacity="0.85"/><path d="M306 165 L312 120 Q330 112 348 120 L354 165 Z" fill="#e5c37b" opacity="0.85"/><circle cx="372" cy="112" r="12" fill="#ffffff" opacity="0.75"/><path d="M354 165 L358 130 Q372 124 386 130 L390 165 Z" fill="#ffffff" opacity="0.75"/></svg>`,
+    auto: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gAuto" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs><rect width="600" height="260" fill="url(#gAuto)"/><rect y="185" width="600" height="75" fill="#091124"/><line x1="0" y1="215" x2="600" y2="215" stroke="#c89d4c" stroke-width="3" stroke-dasharray="28 18" opacity="0.7"/><path d="M150 165 L185 118 Q210 102 265 102 L365 102 Q405 102 435 126 L485 138 Q505 144 505 165 L505 178 L135 178 L135 165 Z" fill="#e2e8f0"/><path d="M198 122 L262 110 L358 110 L405 128 L198 128 Z" fill="#1e293b"/><circle cx="205" cy="178" r="28" fill="#0f172a" stroke="#c89d4c" stroke-width="5"/><circle cx="205" cy="178" r="11" fill="#94a3b8"/><circle cx="435" cy="178" r="28" fill="#0f172a" stroke="#c89d4c" stroke-width="5"/><circle cx="435" cy="178" r="11" fill="#94a3b8"/><rect x="488" y="144" width="16" height="9" rx="3" fill="#fde047"/></svg>`,
+    home: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gHome" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10254d"/><stop offset="100%" stop-color="#1d4485"/></linearGradient></defs><rect width="600" height="260" fill="url(#gHome)"/><rect y="195" width="600" height="65" fill="#0b1d3a"/><polygon points="210,105 340,42 470,105" fill="#0b1d3a" stroke="#e5c37b" stroke-width="3"/><rect x="232" y="105" width="216" height="92" fill="#f8fafc"/><rect x="255" y="122" width="38" height="32" rx="3" fill="#fde68a"/><rect x="387" y="122" width="38" height="32" rx="3" fill="#fde68a"/><rect x="322" y="136" width="36" height="61" rx="3" fill="#143264"/><polygon points="150,130 205,98 240,118 240,197 150,197" fill="#e2e8f0"/><rect x="172" y="138" width="34" height="28" rx="3" fill="#fde68a"/></svg>`,
+    health: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gHealth" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b2e33"/><stop offset="100%" stop-color="#135d66"/></linearGradient></defs><rect width="600" height="260" fill="url(#gHealth)"/><circle cx="465" cy="115" r="78" fill="#ffffff" opacity="0.1"/><rect x="448" y="65" width="34" height="100" rx="8" fill="#e5c37b"/><rect x="415" y="98" width="100" height="34" rx="8" fill="#e5c37b"/><path d="M120 140 L210 140 L232 95 L260 182 L288 110 L312 140 L380 140" fill="none" stroke="#5eead4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    estate: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gEst" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1d3a"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs><rect width="600" height="260" fill="url(#gEst)"/><rect x="360" y="48" width="130" height="158" rx="10" fill="#f8fafc" stroke="#c89d4c" stroke-width="3"/><line x1="382" y1="82" x2="468" y2="82" stroke="#143264" stroke-width="5"/><line x1="382" y1="104" x2="455" y2="104" stroke="#94a3b8" stroke-width="4"/><line x1="382" y1="124" x2="462" y2="124" stroke="#94a3b8" stroke-width="4"/><circle cx="458" cy="168" r="22" fill="#c89d4c"/><path d="M449 168 L455 174 L468 161" fill="none" stroke="#0b1d3a" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+    umbrella: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="gUmb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#143264"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="600" height="260" fill="url(#gUmb)"/><path d="M320 128 C320 68 480 68 480 128 Q440 116 400 128 Q360 116 320 128 Z" fill="#e5c37b"/><path d="M400 124 V178 Q400 194 384 194 Q372 194 372 182" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/></svg>`,
+    dental: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><rect width="600" height="260" fill="#115e59"/><circle cx="430" cy="120" r="65" fill="#ffffff" opacity="0.14"/><circle cx="410" cy="115" r="24" fill="none" stroke="#e5c37b" stroke-width="5"/><circle cx="468" cy="115" r="24" fill="none" stroke="#e5c37b" stroke-width="5"/><line x1="434" y1="115" x2="444" y2="115" stroke="#e5c37b" stroke-width="5"/></svg>`,
+    travel: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><rect width="600" height="260" fill="#1e3a8a"/><circle cx="445" cy="125" r="72" fill="none" stroke="#e5c37b" stroke-width="3" opacity="0.65"/><ellipse cx="445" cy="125" rx="34" ry="72" fill="none" stroke="#e5c37b" stroke-width="2.5" opacity="0.65"/><line x1="373" y1="125" x2="517" y2="125" stroke="#e5c37b" stroke-width="2.5" opacity="0.65"/><path d="M345 105 L485 82 L462 110 L495 122 L452 128 L430 155 L425 126 L385 118 Z" fill="#ffffff"/></svg>`,
+    pet: `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"><rect width="600" height="260" fill="#334155"/><circle cx="440" cy="135" r="32" fill="#e5c37b"/><circle cx="402" cy="95" r="14" fill="#e5c37b"/><circle cx="428" cy="82" r="14" fill="#e5c37b"/><circle cx="456" cy="82" r="14" fill="#e5c37b"/><circle cx="480" cy="95" r="14" fill="#e5c37b"/></svg>`
+  };
+  return art[id] || art.life;
+}
+/* ===== 4. POLICIES DATA & HEADER / NAVIGATION BUILDER ===== */
 const TAB_META = {
-  home: { title: 'Home', sub: 'Eleanor Davis • Member ID NS-904821' },
-  policies: { title: 'Policies', sub: '9 Active Policies & Estate Vault' },
-  claims: { title: 'Claims', sub: 'Claims Tracker & 24/7 Roadside' },
-  billing: { title: 'Billing', sub: 'Statements, Auto-Pay & Receipts' },
-  idcards: { title: 'ID Cards', sub: 'Official US Digital Proof of Coverage' }
+  home: { title: 'Home', sub: 'Member ID NS-904821' },
+  policies: { title: 'Policies', sub: '9 Active Coverages' },
+  claims: { title: 'Claims', sub: 'Claims & 24/7 Roadside' },
+  billing: { title: 'Billing', sub: 'Statements & Auto-Pay' },
+  idcards: { title: 'Wallet & ID', sub: 'Digital IDs & Concierge' }
 };
 
 const POLICIES = [
@@ -312,7 +153,6 @@ const POLICIES = [
     policyNumber: 'NS-55108', status: 'Approved – Awaiting Payment', statusClass: 'status-pending',
     limit: '$5,000,000', limitSub: 'Pending Disbursement',
     summary: 'Insured: Ryan Davis (Deceased) • Beneficiary: Eleanor Davis',
-    image: 'https://placehold.co/600x300/143264/c89d4c?text=Northstar+Private+Life',
     details: [
       ['Insured Policyholder', 'Ryan Davis (Deceased)'],
       ['Primary Beneficiary', 'Eleanor Davis (Daughter — 100%)'],
@@ -333,7 +173,6 @@ const POLICIES = [
     policyNumber: 'NS-88412', status: 'Active', statusClass: 'status-active',
     limit: '$500k / $500k', limitSub: '$500 Deductible',
     summary: '2 Vehicles • 2 Rated Drivers • Roadside & Rental Included',
-    image: 'https://placehold.co/600x300/1e293b/ffffff?text=Auto+Premier+Coverage',
     details: [
       ['Covered Vehicles', '2025 Honda Accord Touring (VIN: 1HGCV2F38SA041928), 2024 BMW X5 xDrive40i'],
       ['Rated Drivers', 'Eleanor Davis (Primary), Marcus Davis (Occasional)'],
@@ -349,7 +188,6 @@ const POLICIES = [
     policyNumber: 'NS-77319', status: 'Active', statusClass: 'status-active',
     limit: '$1,250,000', limitSub: '$2,500 Deductible',
     summary: 'HO-5 Premier Form • Guaranteed Replacement Cost',
-    image: 'https://placehold.co/600x300/1d4485/ffffff?text=Austin+Residence+HO-5',
     details: [
       ['Insured Property', '412 Oak Ridge Dr, Austin, TX 78746'],
       ['Dwelling Coverage (A)', '$1,250,000 Guaranteed Replacement Cost'],
@@ -365,7 +203,6 @@ const POLICIES = [
     policyNumber: 'NS-66204', status: 'Active', statusClass: 'status-active',
     limit: '$1,500 Ded.', limitSub: '$4,000 OOP Max',
     summary: 'Nationwide PPO Network • $0 Preventive & Virtual Care',
-    image: 'https://placehold.co/600x300/0f3d3e/ffffff?text=Platinum+PPO+Health',
     details: [
       ['Primary Member', 'Eleanor Davis (Member ID: NST88492014)'],
       ['Group Number', 'GRP-77410-TX'],
@@ -380,7 +217,6 @@ const POLICIES = [
     policyNumber: 'NS-EST-9901', status: 'Active', statusClass: 'status-active',
     limit: 'Protected', limitSub: 'Trust & Legal Vault',
     summary: 'Successor Trustee: Eleanor Davis • Probate Shield Active',
-    image: 'https://placehold.co/600x300/0b1d3a/ffffff?text=Davis+Family+Trust',
     details: [
       ['Trust Entity', 'Ryan & Eleanor Davis Revocable Living Trust'],
       ['Successor Trustee', 'Eleanor Davis'],
@@ -394,7 +230,6 @@ const POLICIES = [
     policyNumber: 'NS-44102', status: 'Active', statusClass: 'status-active',
     limit: '$3,000,000', limitSub: '$0 Deductible',
     summary: 'Excess protection over Auto, Home & Watercraft',
-    image: 'https://placehold.co/600x300/143264/ffffff?text=%243M+Umbrella+Shield',
     details: [
       ['Excess Liability Limit', '$3,000,000 per occurrence'],
       ['Underlying Policies', 'Auto (#NS-88412) & Homeowners (#NS-77319)']
@@ -407,7 +242,6 @@ const POLICIES = [
     policyNumber: 'NS-66209', status: 'Active', statusClass: 'status-active',
     limit: '$3,000 / yr', limitSub: '$50 Deductible',
     summary: '100% Preventive Cleanings • $300 Eyewear Allowance',
-    image: 'https://placehold.co/600x300/115e59/ffffff?text=Dental+%26+Vision+Plus',
     details: [
       ['Annual Dental Max', '$3,000 per insured member'],
       ['Vision Allowance', '$300 annual frame or contact lens allowance']
@@ -420,7 +254,6 @@ const POLICIES = [
     policyNumber: 'NS-33910', status: 'Active', statusClass: 'status-active',
     limit: '$250,000', limitSub: '$0 Deductible',
     summary: 'Unlimited International & Domestic Trips up to 45 Days',
-    image: 'https://placehold.co/600x300/1e3a8a/ffffff?text=Global+Executive+Travel',
     details: [
       ['Trip Cancellation', 'Up to $15,000 per trip'],
       ['Emergency MedEvac', '$250,000 24/7 Global Air Rescue']
@@ -433,7 +266,6 @@ const POLICIES = [
     policyNumber: 'NS-22805', status: 'Active', statusClass: 'status-active',
     limit: '90% Reimb.', limitSub: '$250 Annual Ded.',
     summary: 'Accident, Illness & Wellness • Any Licensed US Vet',
-    image: 'https://placehold.co/600x300/334155/ffffff?text=Pet+Wellness+%26+Care',
     details: [
       ['Covered Pet', 'Max (Golden Retriever, 4 yrs)'],
       ['Reimbursement Rate', '90% of eligible vet bills']
@@ -461,16 +293,23 @@ function el(tag, attrs, children) {
   return node;
 }
 
+/* Consistent NORTHSTAR INSURANCE — Private Client & Estate Top Header on ALL Screens */
 function buildDashboardShell() {
   const host = document.getElementById('dashboardApp');
   host.innerHTML = '';
 
+  const shieldSvg = `<svg width="22" height="22" viewBox="0 0 64 64" fill="none"><path d="M32 5L54 14V31C54 45.5 44.5 55.8 32 60C19.5 55.8 10 45.5 10 31V14L32 5Z" fill="#182D5C" stroke="#E8AC38" stroke-width="3.5"/><polygon points="32,14 36,27 49,31 36,35 32,48 28,35 15,31 28,27" fill="#E8AC38"/><circle cx="32" cy="31" r="3.5" fill="#132245" stroke="#FFE08C" stroke-width="1.5"/></svg>`;
+
   const header = el('header', { className: 'top-bar' }, [
-    el('div', null, [
-      el('div', { className: 'active-section-sub', id: 'headerSectionSub' }, [TAB_META.home.sub]),
-      el('h1', { className: 'active-section-heading', id: 'headerSectionTitle' }, [TAB_META.home.title])
+    el('div', { className: 'brand-header-left' }, [
+      el('div', { className: 'brand-shield-badge', innerHTML: shieldSvg }),
+      el('div', { className: 'brand-header-titles' }, [
+        el('div', { className: 'brand-main-title' }, ['NORTHSTAR INSURANCE']),
+        el('div', { className: 'brand-sub-title' }, ['PRIVATE CLIENT & ESTATE'])
+      ])
     ]),
     el('div', { className: 'top-actions' }, [
+      el('span', { className: 'page-pill-tag', id: 'headerSectionTitle' }, ['Home']),
       el('button', { type: 'button', className: 'avatar-btn', 'aria-label': 'Account Profile', onClick: openProfileModal }, ['ED'])
     ])
   ]);
@@ -491,8 +330,7 @@ function buildDashboardShell() {
 
   host.append(header, main, aiBtn, nav, modal);
 }
-
-/* 6. FLOATING PILL NAVIGATION BAR (5 US INSURANCE TABS) */
+/* ===== 5. FLOATING PILL NAVIGATION BAR (5 US INSURANCE TABS) ===== */
 function buildFloatingPillNav() {
   const tabs = [
     {
@@ -516,7 +354,7 @@ function buildFloatingPillNav() {
       filled: '<svg class="icon-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 3.75a3 3 0 0 0-3 3v.75h21v-.75a3 3 0 0 0-3-3h-15Z"/><path fill-rule="evenodd" d="M22.5 9.75h-21v7.5a3 3 0 0 0 3 3h15a3 3 0 0 0 3-3v-7.5Zm-18 3.75a.75.75 0 0 1 .75-.75h6a.75.75 0 0 1 0 1.5h-6a.75.75 0 0 1-.75-.75Zm.75 2.25a.75.75 0 0 0 0 1.5h3a.75.75 0 0 0 0-1.5h-3Z" clip-rule="evenodd"/></svg>'
     },
     {
-      id: 'idcards', label: 'ID Cards',
+      id: 'idcards', label: 'Wallet',
       outline: '<svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2"/><path d="M15 12h2"/><path d="M7 16h10"/></svg>',
       filled: '<svg class="icon-filled" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M4.5 3.75A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V6a2.25 2.25 0 0 0-2.25-2.25h-15Zm4.5 4.5a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5Zm-3 7.5a3 3 0 0 1 6 0v.75H6v-.75Zm8.25-6.75a.75.75 0 0 0 0 1.5h3.75a.75.75 0 0 0 0-1.5h-3.75Zm0 3a.75.75 0 0 0 0 1.5h3.75a.75.75 0 0 0 0-1.5h-3.75Z" clip-rule="evenodd"/></svg>'
     }
@@ -548,9 +386,7 @@ function renderDashboardTab(tabName, scrollPos) {
 
   const meta = TAB_META[tabName] || TAB_META.home;
   const titleEl = document.getElementById('headerSectionTitle');
-  const subEl = document.getElementById('headerSectionSub');
   if (titleEl) titleEl.textContent = meta.title;
-  if (subEl) subEl.textContent = meta.sub;
 
   restoreScroll(scrollPos);
 }
@@ -558,12 +394,11 @@ function renderDashboardTab(tabName, scrollPos) {
 function switchTab(tabName) {
   if (tabName === currentDashTab) return;
   saveCurrentScroll();
-  navStack.push({ view: 'dash', tab: tabName, scroll: 0 });
+  navStack.push({ tab: tabName, scroll: 0 });
   try { window.history.pushState({ depth: navStack.length - 1 }, ''); } catch (e) {}
   renderDashboardTab(tabName, 0);
 }
-
-/* ===== 7. TAB 1: HOME (POLICY SUMMARY, NEXT PAYMENT, QUICK ACTIONS, ALERTS, RECENT ACTIVITY) ===== */
+/* ===== 6. TAB 1: HOME & TAB 2: POLICIES ===== */
 function buildHomeTab() {
   const hero = el('div', { className: 'life-hero-card' }, [
     el('div', { className: 'life-hero-top' }, [
@@ -642,7 +477,6 @@ function buildHomeTab() {
   ]);
 }
 
-/* ===== 7. TAB 2: POLICIES ===== */
 function buildPoliciesTab() {
   const filters = [['all', 'All (9)'], ['life', 'Life & Estate'], ['property', 'Auto & Home'], ['health', 'Health & Family']].map(([g, label], i) =>
     el('button', { type: 'button', className: i === 0 ? 'f-chip active' : 'f-chip', onClick: function () { filterPolicies(g, this); } }, [label])
@@ -652,8 +486,7 @@ function buildPoliciesTab() {
     el('div', { id: 'allPoliciesList' })
   ]);
 }
-
-/* ===== 7. TAB 3: CLAIMS (NEW CLAIM, OPEN TRACKER, PAST CLAIMS, ROADSIDE HELP) ===== */
+/* ===== 7. TAB 3: CLAIMS & TAB 4: BILLING ===== */
 function buildClaimsTab() {
   const steps = [
     ['1. First Notice of Loss Submitted', 'Oct 21, 2026 • Completed', 'Eleanor Davis initiated death-benefit claim under Policy #NS-55108.', false],
@@ -707,7 +540,6 @@ function buildClaimsTab() {
   ]);
 }
 
-/* ===== 7. TAB 4: BILLING (BALANCE, DUE DATE, AUTOPAY, PAYMENT METHODS, HISTORY, PAPERLESS) ===== */
 function buildBillingTab() {
   const breakdown = [
     ['Auto Insurance (2 Vehicles)', 'Policy #NS-88412', '$148.50'],
@@ -755,8 +587,7 @@ function buildBillingTab() {
     history
   ]);
 }
-
-/* ===== 8. TAB 5: REALISTIC US DIGITAL ID CARDS (AUTO + HEALTH FRONT/BACK + SHARE/EMAIL/DOWNLOAD + OFFICIAL APPLE WALLET) ===== */
+/* ===== 8. TAB 5: WALLET & DIGITAL ID CARDS + POLICY CARD RENDERER ===== */
 let healthCardFlipped = false;
 
 function buildAppleWalletBadge(cardTitle) {
@@ -786,21 +617,20 @@ function buildCardActionToolbar(cardName) {
 
 function shareIdCard(title) {
   if (navigator.share) {
-    navigator.share({ title: `Northstar ${title}`, text: `Official Northstar Insurance Proof of Coverage — Eleanor Davis` }).catch(() => {});
+    navigator.share({ title: `Northstar ${title}`, text: 'Official Northstar Insurance Proof of Coverage — Eleanor Davis' }).catch(() => {});
   } else {
     showToast(`Share link copied for ${title}`);
   }
 }
 
 function buildIdCardsTab() {
-  /* 1. US AUTO INSURANCE ID CARD */
   const autoCard = el('div', { className: 'us-id-card' }, [
     el('div', { className: 'id-header-bar' }, [
       el('div', { className: 'id-insurer-brand' }, [
         el('div', { className: 'id-mini-shield' }, [el('strong', { style: 'color:#fff;font-size:15px;' }, ['N'])]),
         el('div', null, [
-          el('div', { style: 'font-size:14px;font-weight:800;letter-spacing:0.06em;' }, ['NORTHSTAR INSURANCE CO.']),
-          el('div', { style: 'font-size:10.5px;color:rgba(255,255,255,.78);' }, ['TEXAS LIABILITY INSURANCE CARD'])
+          el('div', { style: 'font-size:13.5px;font-weight:800;letter-spacing:0.05em;' }, ['NORTHSTAR INSURANCE CO.']),
+          el('div', { style: 'font-size:10px;color:rgba(255,255,255,.78);' }, ['TEXAS LIABILITY INSURANCE CARD'])
         ])
       ]),
       el('span', { className: 'id-naic-pill' }, ['NAIC #19482'])
@@ -818,8 +648,19 @@ function buildIdCardsTab() {
     ])
   ]);
 
-  /* 2. US HEALTH INSURANCE ID CARD (WITH FRONT / BACK FLIP) */
   const healthCardContainer = el('div', { id: 'healthIdCardMount' });
+
+  const conciergeTools = el('div', { className: 'card-box' }, [
+    ['24/7 Flatbed Roadside Dispatch', 'Instant GPS dispatch under Policy #NS-88412', openRoadsideModal],
+    ['Beneficiary & Living Trust Vault', 'JPMorgan •••• 4829 & Revocable Trust #NS-EST-9901', () => openPolicyDetail('estate')],
+    ['Private Client Advisor Concierge', 'Direct priority desk • (800) 555-0199', () => showToast('Connecting to Private Client Advisor...')]
+  ].map(([title, sub, fn]) => el('div', { className: 'ledger-row', style: 'cursor:pointer;', onClick: fn }, [
+    el('div', null, [
+      el('div', { style: 'font-size:13px;font-weight:700;color:var(--navy-deep);' }, [title]),
+      el('div', { style: 'font-size:11.5px;color:var(--muted);' }, [sub])
+    ]),
+    el('strong', { style: 'color:var(--navy);font-size:15px;' }, ['›'])
+  ])));
 
   const container = el('section', { className: 'tab-view', id: 'tab-idcards' }, [
     el('div', { className: 'section-head' }, [el('h2', null, ['Auto Liability ID Card'])]),
@@ -829,7 +670,9 @@ function buildIdCardsTab() {
     el('div', { className: 'section-head' }, [el('h2', null, ['Health & Rx ID Card'])]),
     healthCardContainer,
     buildCardActionToolbar('Health Insurance ID Card'),
-    buildAppleWalletBadge('Health Insurance ID Card')
+    buildAppleWalletBadge('Health Insurance ID Card'),
+    el('div', { className: 'section-head' }, [el('h2', null, ['Private Client Wallet Services'])]),
+    conciergeTools
   ]);
 
   setTimeout(renderHealthIdCard, 0);
@@ -845,8 +688,8 @@ function renderHealthIdCard() {
     el('div', { className: 'id-insurer-brand' }, [
       el('div', { className: 'id-mini-shield' }, [el('strong', { style: 'color:#fff;font-size:15px;' }, ['N'])]),
       el('div', null, [
-        el('div', { style: 'font-size:14px;font-weight:800;letter-spacing:0.05em;' }, ['NORTHSTAR PLATINUM PPO']),
-        el('div', { style: 'font-size:10.5px;color:rgba(255,255,255,.78);' }, [healthCardFlipped ? 'CARD BACK • PHARMACY & SUPPORT' : 'CARD FRONT • MEDICAL COVERAGE'])
+        el('div', { style: 'font-size:13.5px;font-weight:800;letter-spacing:0.05em;' }, ['NORTHSTAR PLATINUM PPO']),
+        el('div', { style: 'font-size:10px;color:rgba(255,255,255,.78);' }, [healthCardFlipped ? 'CARD BACK • PHARMACY & SUPPORT' : 'CARD FRONT • MEDICAL COVERAGE'])
       ])
     ]),
     el('button', {
@@ -887,11 +730,10 @@ function renderHealthIdCard() {
   ]));
 }
 
-/* ===== POLICY CARDS & MODALS ===== */
 function buildPolicyCard(p) {
   return el('article', { className: 'policy-card', onClick: () => openPolicyDetail(p.id) }, [
     el('div', { className: 'policy-img-wrap' }, [
-      el('img', { src: p.image, alt: p.category, loading: 'lazy' }),
+      el('div', { innerHTML: getPolicyArtwork(p.id), style: 'width:100%;height:100%;' }),
       el('div', { className: 'policy-img-overlay' }, [
         el('div', { className: 'badge-row' }, [
           el('span', { className: 'cat-tag' }, [p.category]),
@@ -912,7 +754,7 @@ function buildPolicyCard(p) {
     ])
   ]);
 }
-
+/* ===== 9. POLICY FILTERS, MODALS, NORTHSTAR AI & INITIALIZATION ===== */
 function renderList(id, items) {
   const box = document.getElementById(id);
   if (!box) return;
@@ -956,6 +798,9 @@ function openPolicyDetail(id) {
   if (!p) return;
   openModalNodes([
     modalHeader(p.category + ' • #' + p.policyNumber, p.title),
+    el('div', { className: 'policy-img-wrap', style: 'border-radius:14px;margin-bottom:12px;' }, [
+      el('div', { innerHTML: getPolicyArtwork(p.id), style: 'width:100%;height:100%;' })
+    ]),
     el('div', { className: 'card-box' }, p.details.map(([k, v]) => el('div', { className: 'ledger-row' }, [
       el('span', { style: 'font-size:12.5px;color:var(--muted);' }, [k]),
       el('strong', { style: 'font-size:12.5px;text-align:right;max-width:60%;' }, [v])
@@ -987,7 +832,7 @@ function openProfileModal() {
       el('span', { style: 'font-size:12.5px;color:var(--muted);' }, [k]),
       el('strong', null, [v])
     ]))),
-    el('button', { type: 'button', className: 'btn-navy', style: 'background:#b91c1c;', onClick: handleLogout }, ['Log Out of Northstar'])
+    el('button', { type: 'button', className: 'btn-navy', style: 'background:#b91c1c;', onClick: handleLogout }, ['Log Out of Northstar Insurance'])
   ]);
 }
 
@@ -1045,7 +890,6 @@ function openPayModal() {
   ]);
 }
 
-/* SMART NORTHSTAR AI ASSISTANT (ANSWERS QUESTIONS ACROSS ALL POLICIES, BILLING, CLAIMS & ID CARDS) */
 function generateAiReply(question) {
   const q = question.toLowerCase();
   if (q.includes('life') || q.includes('5,000,000') || q.includes('5m') || q.includes('ryan') || q.includes('payout') || q.includes('wire') || q.includes('claim')) {
@@ -1094,19 +938,12 @@ function openAiModal(prefill) {
 }
 
 function initApp() {
+  syncWhiteStatusBar();
   buildDashboardShell();
   renderList('homePoliciesList', POLICIES.slice(0, 3));
   renderList('allPoliciesList', POLICIES);
   try { window.history.replaceState({ depth: 0 }, ''); } catch (e) {}
-
-  if (getAuthState()) {
-    document.getElementById('authFlow').style.display = 'none';
-    document.getElementById('dashboardApp').style.display = 'flex';
-    applyScreenBackground('dashboard');
-    renderDashboardTab('home', 0);
-  } else {
-    applyScreenBackground('auth');
-  }
+  renderDashboardTab('home', 0);
 }
 
 document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', initApp) : initApp();
