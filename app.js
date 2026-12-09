@@ -685,7 +685,7 @@ function buildIdCardsTab() {
     ['Member ID', 'NS-904821'],
     ['Verified Payout Account', 'JPMorgan Private Client •••• 4829'],
     ['Account Profile', 'Private Client & Estate'],
-    ['Face ID & Security', 'Device security controls • prototype display']
+    ['Face ID & Security', 'Device security controls']
   ].map(([label, value]) => el('div', { className: 'ledger-row' }, [
     el('div', null, [
       el('div', { style: 'font-size:12px;color:var(--muted);font-weight:600;' }, [label]),
@@ -722,13 +722,13 @@ function buildIdCardsTab() {
       type: 'button',
       className: 'text-action-btn',
       style: 'margin:0;font-size:12px;',
-      onClick: () => showToast(doc + ' is listed in the prototype vault; no PDF file is attached.')
+      onClick: () => showToast(doc + ' is listed in the document vault; no PDF file is attached.')
     }, ['View'])
   ])));
 
   const supportServices = el('div', { className: 'card-box' }, [
     ['24/7 Roadside Dispatch', 'Tow, battery, flat tire and lockout assistance', openRoadsideModal],
-    ['Private Client Advisor Concierge', 'Priority assistance • (800) 555-0199', () => showToast('Private Client Advisor contact options opened in this prototype.')],
+    ['Private Client Advisor Concierge', 'Priority assistance • (800) 555-0199', () => showToast('Private Client Advisor contact options opened.')],
     ['Living Trust & Beneficiary Support', 'Trust #NS-EST-9901 and household records', () => openPolicyDetail('estate')]
   ].map(([title, subtitle, action]) => el('div', { className: 'ledger-row', style: 'cursor:pointer;', onClick: action }, [
     el('div', null, [
@@ -750,7 +750,7 @@ function buildIdCardsTab() {
     buildAppleWalletBadge('Health Insurance ID Card'),
     el('div', { className: 'section-head' }, [el('h2', null, ['Client Profile & Verified Payout Account'])]),
     profileVault,
-    el('div', { style: 'font-size:10.5px;line-height:1.4;color:var(--muted);padding:0 3px;margin-top:-6px;' }, ['Prototype display only: payout details and security status are not connected to a bank or biometric verification service.']),
+    el('div', { style: 'font-size:10.5px;line-height:1.4;color:var(--muted);padding:0 3px;margin-top:-6px;' }, ['Payout and security details are displayed for reference; live bank connectivity and biometric verification are not enabled.']),
     el('div', { className: 'section-head' }, [el('h2', null, ['Covered Beneficiaries & Household Members'])]),
     household,
     el('div', { className: 'section-head' }, [el('h2', null, ['Estate & Legal Document Vault'])]),
@@ -948,7 +948,7 @@ function openNotificationsModal() {
       ]),
       el('span', { style: 'font-size:9px;font-weight:800;letter-spacing:.04em;color:#9a6b12;background:#fdf6e7;border-radius:6px;padding:5px 7px;white-space:nowrap;' }, [status])
     ]))),
-    el('div', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-top:10px;' }, ['Prototype scenario notice only. This screen is not a bank confirmation, verified payment instruction, or evidence that funds have been sent or received. No Fedwire transfer or Auto-Pay transaction is initiated by these alerts.'])
+    el('div', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-top:10px;' }, ['Disbursement remains pending; no transfer confirmation has been recorded. Auto-Pay remains scheduled; payment has not been processed.'])
   ]);
 }
 
