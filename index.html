@@ -2,345 +2,999 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>Northstar Private Insurance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta id="meta-theme-color" name="theme-color" content="#132245" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" id="statusBarStyleMeta" content="default" />
-  <meta name="theme-color" id="themeColorMeta" content="#eef2f6" />
-  <meta name="apple-mobile-web-app-title" content="Northstar" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23143264'/%3E%3Cpath d='M90 24L142 45V88C142 124 120 152 90 162C60 152 38 124 38 88V45L90 24Z' fill='%230b1d3a' stroke='%23c89d4c' stroke-width='6'/%3E%3Cpolygon points='90,46 99,80 133,89 99,98 90,132 81,98 47,89 81,80' fill='%23ffffff'/%3E%3Cpolygon points='90,64 95,84 115,89 95,94 90,114 85,94 65,89 85,84' fill='%23c89d4c'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Northstar Insurance — Private Client &amp; Estate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #132245;
+      --navy-dark: #0C1730;
+      --navy-light: #1E3468;
+      --gold: #E8AC38;
+      --gold-hover: #D49826;
+      --gold-soft: #FDF6E7;
+      --bg-page: #FFFFFF;
+      --bg-muted: #F6F8FB;
+      --border: #E2E8F0;
+      --text-primary: #132245;
+      --text-secondary: #5A677D;
+      --text-muted: #8C98AB;
+      --success: #16A34A;
+      --danger: #DC2626;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    input, select, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    html, body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      background-color: var(--navy);
+      color: var(--text-primary);
+      overflow: hidden;
+      overscroll-behavior: none;
+      transition: background-color 0.2s ease;
+    }
+
+    /* Fixed App Shell: Fills 100% of any iPhone screen without zooming or scrolling */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      background-color: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Screen Management: Strictly 100dvh, zero vertical or horizontal scroll */
+    .screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      background-color: var(--bg-page);
+      overflow: hidden;
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0.5; }
+      to { opacity: 1; }
+    }
+
+    /* Full-Bleed Top Hero Section (Bleeds behind Dynamic Island & Status Bar with zero grey tint) */
+    .hero-top {
+      position: relative;
+      width: 100%;
+      height: 43dvh;
+      min-height: 250px;
+      background-color: var(--navy);
+      padding-top: calc(var(--safe-top) + 12px);
+      padding-left: 18px;
+      padding-right: 18px;
+      padding-bottom: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .hero-top.signin-hero {
+      height: 32dvh;
+      min-height: 190px;
+      padding-bottom: 30px;
+    }
+
+    /* Self-contained offline fallback SVG scene layered underneath live Unsplash photo */
+    .hero-fallback-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 35%;
+      z-index: 1;
+    }
+
+    .hero-gradient-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(19, 34, 69, 0.86) 0%, rgba(19, 34, 69, 0.2) 50%, rgba(19, 34, 69, 0.84) 100%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Overlay Top Bar on Hero Screens */
+    .hero-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      z-index: 3;
+      gap: 8px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-3d-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, #223B75, #0B152C);
+      border: 1.5px solid rgba(232, 172, 56, 0.8);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4), inset 0 1.5px 2px rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-name {
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      color: var(--gold);
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.95px;
+      margin-top: 2px;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .hero-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .glass-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .glass-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Rounded Sheet Overlapping Bottom of Hero */
+    .hero-sheet {
+      position: relative;
+      margin-top: -22px;
+      background: var(--bg-page);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 18px 18px calc(var(--safe-bottom) + 14px);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 4;
+      overflow: hidden;
+    }
+
+    /* Standard Sub-Page Top Header (Solid Pure White #FFFFFF seamlessly through Dynamic Island) */
+    .sub-header {
+      background-color: #FFFFFF;
+      padding-top: calc(var(--safe-top) + 10px);
+      padding-bottom: 10px;
+      padding-left: 16px;
+      padding-right: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .nav-circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .nav-circle-btn:active {
+      background: var(--bg-muted);
+    }
+
+    .sub-header-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -0.2px;
+    }
+
+    .sub-body {
+      padding: 14px 18px calc(var(--safe-bottom) + 14px);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: #FFFFFF;
+      overflow: hidden;
+    }
+    /* Typography & Buttons */
+    .h1-title {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.18;
+      letter-spacing: -0.4px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      margin-top: 4px;
+    }
+
+    .btn-gold {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 13px;
+      border: none;
+      background-color: var(--gold);
+      color: var(--navy);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(232, 172, 56, 0.32);
+    }
+
+    .btn-gold:active {
+      background-color: var(--gold-hover);
+    }
+
+    .btn-navy {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 13px;
+      border: none;
+      background-color: var(--navy);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-navy:active {
+      background-color: var(--navy-dark);
+    }
+
+    .btn-outline {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      border: 1.5px solid var(--navy);
+      background-color: #FFFFFF;
+      color: var(--navy);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-outline:active {
+      background-color: var(--bg-muted);
+    }
+
+    .link-row {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 10px;
+    }
+
+    .link-row button {
+      background: none;
+      border: none;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Quick Access Grid on Welcome Screen */
+    .quick-access-wrap {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .qa-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+    }
+
+    .qa-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .qa-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #B47B12;
+      background: var(--gold-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .qa-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .qa-tile {
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .qa-tile:active {
+      background: #EBF0F7;
+    }
+
+    .qa-tile svg {
+      width: 20px;
+      height: 20px;
+      color: var(--navy);
+    }
+
+    .qa-tile span {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--navy);
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    /* Compact Forms & Inputs so every screen fits 100dvh with zero scroll */
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom on input focus */
+      color: var(--navy);
+      outline: none;
+    }
+
+    .form-input::placeholder, .form-textarea::placeholder {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--navy);
+    }
+    .eye-btn {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+
+    .checkbox-label input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--navy);
+    }
+
+    .text-link-btn {
+      background: none;
+      border: none;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      margin-bottom: 10px;
+    }
+
+    .progress-text {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--bg-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--gold);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Coverage Selection Cards */
+    .coverage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin: 10px 0;
+    }
+
+    .cov-card {
+      position: relative;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 10px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .cov-card.selected {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .cov-check {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .cov-card.selected .cov-check {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--navy);
+    }
+
+    .cov-card svg {
+      width: 24px;
+      height: 24px;
+      color: var(--navy);
+    }
+
+    .cov-card span {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .bundle-banner {
+      background: var(--gold-soft);
+      border: 1px solid rgba(232, 172, 56, 0.45);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    /* Digital ID Card Preview */
+    .id-wallet-card {
+      background: linear-gradient(135deg, #132245 0%, #1E3468 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 16px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 24px rgba(19, 34, 69, 0.22);
+      margin-bottom: 12px;
+    }
+
+    .id-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .active-pill {
+      background: rgba(22, 163, 74, 0.22);
+      border: 1px solid #4ADE80;
+      color: #86EFAC;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .id-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .id-field-label {
+      color: #94A3B8;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 2px;
+    }
+
+    .id-field-val {
+      font-weight: 700;
+      font-size: 13px;
+      color: #FFFFFF;
+    }
+
+    /* Segmented Tabs */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-muted);
+      padding: 3px;
+      border-radius: 11px;
+      margin-bottom: 12px;
+    }
+
+    .seg-tab {
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .seg-tab.active {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    /* Roadside Map Mock */
+    .map-box {
+      position: relative;
+      width: 100%;
+      height: 125px;
+      border-radius: 14px;
+      background-color: #E8EEF5;
+      background-image: 
+        linear-gradient(90deg, rgba(255,255,255,0.7) 2px, transparent 2px),
+        linear-gradient(rgba(255,255,255,0.7) 2px, transparent 2px),
+        linear-gradient(45deg, transparent 46%, #CBD5E1 46%, #CBD5E1 54%, transparent 54%);
+      background-size: 32px 32px, 32px 32px, 100% 100%;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .gps-pill {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      right: 9px;
+      background: #FFFFFF;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--navy);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .map-pin-pulse {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(19, 34, 69, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    .map-pin-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--navy);
+      border: 2.5px solid var(--gold);
+    }
+
+    /* Summary Card */
+    .summary-card {
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 18px);
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(232, 172, 56, 0.5);
+      z-index: 999;
+      opacity: 0;
+      transition: all 0.25s ease;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
 </head>
 <body>
-  <div id="bg-paint" aria-hidden="true"></div>
+  <div class="app-shell">
+    <!-- =========================================================
+         SCREEN 1: PUBLIC WELCOME SCREEN (Full-Bleed Top Hero)
+    ========================================================== -->
+    <section id="screen-welcome" class="screen active" data-theme="#132245">
+      <div class="hero-top">
+        <!-- Offline-Safe Embedded Estate & Family Artwork -->
+        <svg class="hero-fallback-svg" viewBox="0 0 440 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="skyTwilight" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0E1B3B"/>
+              <stop offset="52%" stop-color="#213D7A"/>
+              <stop offset="85%" stop-color="#C88A3B"/>
+              <stop offset="100%" stop-color="#132245"/>
+            </linearGradient>
+            <radialGradient id="sunGlow" cx="72%" cy="58%" r="48%">
+              <stop offset="0%" stop-color="#FFE49E" stop-opacity="0.72"/>
+              <stop offset="55%" stop-color="#E8AC38" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#132245" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="windowWarm" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFE699"/>
+              <stop offset="100%" stop-color="#E8AC38"/>
+            </linearGradient>
+          </defs>
+          <rect width="440" height="340" fill="url(#skyTwilight)"/>
+          <rect width="440" height="340" fill="url(#sunGlow)"/>
+          <!-- Rolling Hills & Horizon -->
+          <path d="M0 245 Q130 218 270 238 T440 230 L440 340 L0 340 Z" fill="#101E3E"/>
+          <!-- Modern Estate Residence -->
+          <g transform="translate(36, 128)">
+            <polygon points="10,55 110,14 210,55" fill="#172A54" stroke="#E8AC38" stroke-opacity="0.45" stroke-width="1.5"/>
+            <rect x="24" y="55" width="172" height="78" rx="3" fill="#1B3160" stroke="#2D4A8A" stroke-width="1.2"/>
+            <!-- Second Wing -->
+            <rect x="174" y="68" width="76" height="65" rx="3" fill="#15274D" stroke="#2D4A8A" stroke-width="1.2"/>
+            <!-- Warm Illuminated Estate Windows -->
+            <rect x="42" y="68" width="28" height="24" rx="2" fill="url(#windowWarm)" opacity="0.9"/>
+            <rect x="82" y="68" width="28" height="24" rx="2" fill="url(#windowWarm)" opacity="0.9"/>
+            <rect x="138" y="68" width="26" height="24" rx="2" fill="url(#windowWarm)" opacity="0.85"/>
+            <rect x="42" y="100" width="28" height="24" rx="2" fill="url(#windowWarm)" opacity="0.8"/>
+            <rect x="138" y="100" width="26" height="24" rx="2" fill="url(#windowWarm)" opacity="0.8"/>
+            <!-- Grand Front Entryway -->
+            <rect x="94" y="96" width="22" height="37" rx="2" fill="#FFE08C"/>
+            <rect x="188" y="82" width="46" height="20" rx="2" fill="url(#windowWarm)" opacity="0.75"/>
+          </g>
+          <!-- Lawn & Driveway -->
+          <path d="M0 260 Q220 246 440 262 L440 340 L0 340 Z" fill="#0B152C"/>
+          <!-- Family Together Silhouette on Lawn -->
+          <g transform="translate(278, 198)" fill="#0D1833" stroke="#FFE08C" stroke-opacity="0.55" stroke-width="1">
+            <!-- Parent 1 -->
+            <circle cx="18" cy="12" r="7.5"/>
+            <path d="M7 56 L10 24 Q18 20 26 24 L29 56 Z"/>
+            <!-- Child -->
+            <circle cx="38" cy="24" r="5.5"/>
+            <path d="M30 56 L32 33 Q38 30 44 33 L46 56 Z"/>
+            <!-- Parent 2 -->
+            <circle cx="58" cy="14" r="7"/>
+            <path d="M47 56 L50 26 Q58 22 66 26 L69 56 Z"/>
+          </g>
+          <!-- Subtle Protective Golden Shield Arc -->
+          <path d="M220 96 C300 96 368 134 395 196" fill="none" stroke="#E8AC38" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="4 4"/>
+        </svg>
 
-  <!-- AUTH & GUEST FLOW (9 SCREENS) -->
-  <div class="app-viewport" id="authFlow">
-    <div class="screens-track" id="track">
+        <!-- Live Unsplash Happy Family Together at Home Photo (Auto-hides cleanly if offline in local file preview) -->
+        <img class="hero-bg-img" src="https://images.unsplash.com/photo-1758687126864-96b61e1b3af0?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" alt="Happy family together at home" onerror="this.style.display='none'" />
+        <div class="hero-gradient-overlay"></div>
 
-      <!-- 1. WELCOME -->
-      <section class="screen welcome-screen" data-screen="0">
-        <div class="welcome-hero">
-          <svg class="scene-svg" viewBox="0 0 440 245" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="skyWash" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#e5ecf5"/>
-                <stop offset="100%" stop-color="#f5f8fc"/>
-              </linearGradient>
-              <linearGradient id="ridgeBack" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#d2dce9"/>
-                <stop offset="100%" stop-color="#e4ebf4"/>
-              </linearGradient>
-            </defs>
-            <rect width="440" height="245" fill="url(#skyWash)"/>
-            <path d="M0,142 L48,104 L102,140 L162,88 L226,134 L296,86 L364,130 L440,92 L440,245 L0,245 Z" fill="url(#ridgeBack)"/>
-            <g fill="#516b7d">
-              <ellipse cx="42" cy="138" rx="16" ry="30"/><rect x="40" y="160" width="4" height="26" fill="#344a5e"/>
-              <ellipse cx="72" cy="144" rx="14" ry="26"/><rect x="70" y="162" width="4" height="24" fill="#344a5e"/>
-            </g>
-            <g>
-              <polygon points="345,124 395,86 445,124" fill="#23374d"/>
-              <rect x="355" y="124" width="85" height="65" fill="#344a5e"/>
-              <rect x="372" y="137" width="14" height="16" fill="#e2e8f0"/>
-              <rect x="396" y="137" width="14" height="16" fill="#e2e8f0"/>
-              <rect x="420" y="137" width="14" height="16" fill="#e2e8f0"/>
-            </g>
-            <path d="M0,204 Q220,148 440,204 L440,245 L0,245 Z" fill="#ffffff"/>
-          </svg>
-
-          <!-- Large 3D Sculpted Emblem -->
-          <div class="logo-3d-stage">
-            <div class="logo-3d-medallion">
-              <div class="logo-3d-bevel">
-                <svg width="78" height="78" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="shieldBody" x1="12" y1="6" x2="52" y2="59" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#224b8f"/>
-                      <stop offset="50%" stop-color="#143264"/>
-                      <stop offset="100%" stop-color="#091730"/>
-                    </linearGradient>
-                    <linearGradient id="goldRim" x1="12" y1="6" x2="52" y2="59" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#f3d58d"/>
-                      <stop offset="50%" stop-color="#c89d4c"/>
-                      <stop offset="100%" stop-color="#8c631c"/>
-                    </linearGradient>
-                  </defs>
-                  <path d="M32 5L53 13.5V31C53 45 44 56 32 60C20 56 11 45 11 31V13.5L32 5Z" fill="url(#shieldBody)" stroke="url(#goldRim)" stroke-width="3"/>
-                  <polygon points="32,14 35.5,27.5 49,31 35.5,34.5 32,48 28.5,34.5 15,31 28.5,27.5" fill="#ffffff"/>
-                  <polygon points="32,21 34,29 42,31 34,33 32,41 30,33 22,31 30,29" fill="url(#goldRim)"/>
-                </svg>
-              </div>
+        <div class="hero-header">
+          <div class="brand-lockup">
+            <div class="brand-3d-badge" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+                <defs>
+                  <linearGradient id="shieldFace" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#28478A"/>
+                    <stop offset="100%" stop-color="#0D1936"/>
+                  </linearGradient>
+                  <linearGradient id="goldRim" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FFE08C"/>
+                    <stop offset="50%" stop-color="#E8AC38"/>
+                    <stop offset="100%" stop-color="#9E6B12"/>
+                  </linearGradient>
+                </defs>
+                <path d="M32 5L54 14V31C54 45.5 44.5 55.8 32 60C19.5 55.8 10 45.5 10 31V14L32 5Z" fill="url(#shieldFace)" stroke="url(#goldRim)" stroke-width="3.5"/>
+                <polygon points="32,14 36,27 49,31 36,35 32,48 28,35 15,31 28,27" fill="url(#goldRim)"/>
+                <circle cx="32" cy="31" r="3.5" fill="#132245" stroke="#FFE08C" stroke-width="1.5"/>
+              </svg>
             </div>
-            <div class="brand-wordmark-3d">NORTHSTAR</div>
-            <div class="brand-tagline-pill">PRIVATE CLIENT &amp; ESTATE</div>
+            <div class="brand-text-wrap">
+              <span class="brand-name">NORTHSTAR INSURANCE</span>
+              <span class="brand-sub">PRIVATE CLIENT &amp; ESTATE</span>
+            </div>
+          </div>
+          <div class="hero-actions-right">
+            <button class="glass-pill-btn" onclick="showToast('24/7 Private Client Concierge: (800) 555-0199')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Help
+            </button>
+            <button class="glass-icon-btn" aria-label="Call Concierge" onclick="showToast('Calling Northstar Insurance Concierge...')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-sheet">
+        <div>
+          <h1 class="h1-title">Insurance built around your life.</h1>
+          <p class="subtitle">Manage private client policies, estate protection, claims, and 24/7 concierge support in one place.</p>
+
+          <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 9px;">
+            <button class="btn-gold" onclick="goTo('screen-signin')">Sign In</button>
+            <button class="btn-outline" onclick="goTo('screen-quote-1')">Get a Quote</button>
+          </div>
+
+          <div class="link-row">
+            New to Northstar Insurance? <button onclick="goTo('screen-register-1')">Register account &rarr;</button>
           </div>
         </div>
 
-        <div class="screen-body welcome-body center-text">
-          <div class="welcome-copy-block">
-            <h1 class="welcome-display-title">Welcome</h1>
-            <p class="welcome-lead">We’ve got you covered every day, and when it matters most.</p>
+        <div class="quick-access-wrap">
+          <div class="qa-header">
+            <span class="qa-label">Quick Access</span>
+            <span class="qa-badge">No login required</span>
           </div>
-
-          <div class="welcome-actions-block">
-            <div class="welcome-eyebrow">Quick Guest Access</div>
-            <div class="grid-2x2-3d">
-              <button type="button" class="circle-action-3d" onclick="navigateTo(4)">
-                <div class="orb-3d">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2.5"/><line x1="7" y1="10" x2="12" y2="10"/><line x1="7" y1="14" x2="16" y2="14"/></svg>
-                </div>
-                <span class="orb-label">Your ID cards</span>
-              </button>
-              <button type="button" class="circle-action-3d" onclick="navigateTo(5)">
-                <div class="orb-3d">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
-                </div>
-                <span class="orb-label">Pay your bill</span>
-              </button>
-              <button type="button" class="circle-action-3d" onclick="navigateTo(6)">
-                <div class="orb-3d">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>
-                </div>
-                <span class="orb-label">Roadside help</span>
-              </button>
-              <button type="button" class="circle-action-3d" onclick="navigateTo(7)">
-                <div class="orb-3d">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><polyline points="9 14 11 16 15 12"/></svg>
-                </div>
-                <span class="orb-label">Report a claim</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="welcome-cta-block">
-            <div class="welcome-eyebrow" style="margin-bottom:12px;">Member Portal</div>
-            <button type="button" class="btn-primary" onclick="navigateTo(1)">Sign In</button>
-            <div class="footer-link-row">New to Northstar? <a href="#" onclick="event.preventDefault(); navigateTo(3)">Create your account</a></div>
+          <div class="qa-grid">
+            <button class="qa-tile" onclick="goTo('screen-idcards')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="11" r="2"/><path d="M14 10h4M14 14h4M6 16c0-1.5 1-2 2-2s2 .5 2 2"/></svg>
+              <span>ID Cards</span>
+            </button>
+            <button class="qa-tile" onclick="goTo('screen-paybill-1')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              <span>Pay Bill</span>
+            </button>
+            <button class="qa-tile" onclick="goTo('screen-roadside')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>
+              <span>Roadside</span>
+            </button>
+            <button class="qa-tile" onclick="goTo('screen-claim')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+              <span>Report Claim</span>
+            </button>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
+    <!-- =========================================================
+         SCREEN 2: SIGN IN SCREEN (Full-Bleed Top Hero + Empty Fields)
+    ========================================================== -->
+    <section id="screen-signin" class="screen" data-theme="#132245">
+      <div class="hero-top signin-hero">
+        <!-- Offline-Safe Embedded Estate & Family Artwork -->
+        <svg class="hero-fallback-svg" viewBox="0 0 440 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="skyTwilight2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0E1B3B"/>
+              <stop offset="55%" stop-color="#213D7A"/>
+              <stop offset="100%" stop-color="#132245"/>
+            </linearGradient>
+          </defs>
+          <rect width="440" height="260" fill="url(#skyTwilight2)"/>
+          <g transform="translate(55, 76)">
+            <polygon points="10,48 100,12 190,48" fill="#172A54" stroke="#E8AC38" stroke-opacity="0.45" stroke-width="1.5"/>
+            <rect x="22" y="48" width="156" height="68" rx="3" fill="#1B3160" stroke="#2D4A8A" stroke-width="1.2"/>
+            <rect x="40" y="60" width="24" height="20" rx="2" fill="#FFE699" opacity="0.88"/>
+            <rect x="76" y="60" width="24" height="20" rx="2" fill="#FFE699" opacity="0.88"/>
+            <rect x="130" y="60" width="24" height="20" rx="2" fill="#FFE699" opacity="0.85"/>
+            <rect x="88" y="86" width="20" height="30" rx="2" fill="#FFE08C"/>
+          </g>
+          <path d="M0 190 Q220 176 440 192 L440 260 L0 260 Z" fill="#0B152C"/>
+        </svg>
 
-      <!-- 2. SIGN IN -->
-      <section class="screen" data-screen="1">
-        <div class="inner-clean-header">
-          <h1 class="inner-page-heading">Sign in</h1>
-          <p class="inner-page-sub">Access your Northstar Private Client &amp; Estate account.</p>
-        </div>
-
-        <form class="screen-body" onsubmit="handleSignIn(event)">
-          <div>
-            <div class="underlined-field">
-              <label for="emailInput">Email or Policy Number</label>
-              <div class="input-line-wrap">
-                <input type="email" id="emailInput" value="eleanordavis088@gmail.com" oninput="validateSignIn()" required />
-                <span class="check-icon visible" id="emailCheck" aria-hidden="true">✓</span>
-              </div>
-            </div>
-
-            <div class="underlined-field" style="margin-bottom:10px;">
-              <label for="pwInput">Password</label>
-              <div class="input-line-wrap">
-                <input type="password" id="pwInput" class="has-eye-btn" value="Oluwaseun088$" oninput="validateSignIn()" required />
-                <button type="button" class="eye-icon-btn" id="pwEyeBtn" aria-label="Show password" onclick="togglePw('pwInput', 'pwEyeBtn')">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                </button>
-              </div>
-            </div>
-
-            <div class="forgot-left-row">
-              <a href="#" class="inline-link" onclick="event.preventDefault(); navigateTo(2)">Forgot password?</a>
-            </div>
-
-            <div class="options-row">
-              <div class="remember-wrap">
-                <label class="switch"><input type="checkbox" checked /><span class="slider"></span></label>
-                <span class="remember-text">Remember me</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="center-text">
-            <button type="submit" class="btn-primary">Sign In</button>
-            <div class="otp-prompt">Or, get a one-time use access code<br>sent to your phone</div>
-            <button type="button" class="text-action-btn" onclick="navigateTo(8)">Send Code</button>
-            <div class="footer-link-row" style="margin-top:16px;">Don’t have an account? <a href="#" onclick="event.preventDefault(); navigateTo(3)">Create account</a></div>
-          </div>
-        </form>
-      </section>
-
-      <!-- 3. RESET YOUR PASSWORD -->
-      <section class="screen" data-screen="2">
-        <div class="inner-clean-header">
-          <h1 class="inner-page-heading">Reset your password</h1>
-          <p class="inner-page-sub">Enter your email or policy number and billing ZIP code to receive a reset link.</p>
-        </div>
-        <form class="screen-body" onsubmit="handleForgot(event)">
-          <div>
-            <div class="underlined-field"><label for="resetEmail">Email or Policy Number</label><div class="input-line-wrap"><input type="text" id="resetEmail" placeholder="eleanordavis088@gmail.com" required /></div></div>
-            <div class="underlined-field"><label for="resetZip">Billing ZIP Code</label><div class="input-line-wrap"><input type="text" id="resetZip" inputmode="numeric" maxlength="5" placeholder="78746" required /></div></div>
-          </div>
-          <div class="center-text">
-            <button type="submit" class="btn-primary">Send Reset Link</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- 4. CREATE YOUR ACCOUNT -->
-      <section class="screen" data-screen="3">
-        <div class="inner-clean-header">
-          <h1 class="inner-page-heading">Create your account</h1>
-          <p class="inner-page-sub">Activate digital access for your Northstar policy.</p>
-        </div>
-        <form class="screen-body" onsubmit="handleRegister(event)">
-          <div>
-            <div class="underlined-field"><label for="regPol">Policy Number</label><div class="input-line-wrap"><input type="text" id="regPol" placeholder="NS-904821" required /></div></div>
-            <div class="underlined-field"><label for="regZip">Billing ZIP Code</label><div class="input-line-wrap"><input type="text" id="regZip" inputmode="numeric" maxlength="5" placeholder="78746" required /></div></div>
-            <div class="underlined-field"><label for="regEmail">Email Address</label><div class="input-line-wrap"><input type="email" id="regEmail" placeholder="name@email.com" required /></div></div>
-            <div class="underlined-field">
-              <label for="regPw">Create Password</label>
-              <div class="input-line-wrap">
-                <input type="password" id="regPw" class="has-eye-btn" minlength="8" required />
-                <button type="button" class="eye-icon-btn" id="regEyeBtn" aria-label="Show password" onclick="togglePw('regPw', 'regEyeBtn')">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-          <div class="center-text">
-            <button type="submit" class="btn-primary">Create Account</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- 5. GUEST: YOUR ID CARDS -->
-      <section class="screen guest-screen" data-screen="4">
-        <div class="inner-clean-header">
-          <span class="guest-badge">INSTANT DIGITAL PROOF</span>
-          <h1 class="inner-page-heading">Your ID cards</h1>
-          <p class="inner-page-sub">Retrieve your active US insurance proof without signing in.</p>
-        </div>
-        <div class="guest-body">
-          <div>
-            <div class="guest-card">
-              <form onsubmit="lookupIdCard(event)">
-                <div class="underlined-field"><label for="idPolicy">Policy Number</label><div class="input-line-wrap"><input type="text" id="idPolicy" placeholder="NS-88412" required /></div></div>
-                <div class="underlined-field"><label for="idLastZip">Last Name or ZIP</label><div class="input-line-wrap"><input type="text" id="idLastZip" placeholder="Davis or 78746" required /></div></div>
-                <button type="submit" class="btn-primary">Retrieve ID Card</button>
-              </form>
-            </div>
-            <div class="id-card-preview" id="idCardPreview">
-              <div class="id-card-top"><strong>NORTHSTAR AUTO • NAIC #19482</strong><span style="color:#facc15;font-size:11px;font-weight:700;">ACTIVE</span></div>
-              <div class="id-card-grid">
-                <div><div class="id-card-label">Named Insured</div><div>Eleanor Davis</div></div>
-                <div><div class="id-card-label">Policy Number</div><div id="cardPolicyNum">NS-88412</div></div>
-                <div><div class="id-card-label">Vehicle</div><div>2025 Honda Accord</div></div>
-                <div><div class="id-card-label">Effective / Exp</div><div>01/01/26 – 01/01/27</div></div>
-              </div>
-            </div>
-          </div>
-          <div class="security-footer">256-Bit Encrypted Guest Lookup • Swipe from left edge to go back</div>
-        </div>
-      </section>
-
-      <!-- 6. GUEST: PAY YOUR BILL -->
-      <section class="screen guest-screen" data-screen="5">
-        <div class="inner-clean-header">
-          <span class="guest-badge">EXPRESS BILLING</span>
-          <h1 class="inner-page-heading">Pay your bill</h1>
-          <p class="inner-page-sub">Make a fast one-time payment using your policy number and ZIP code.</p>
-        </div>
-        <div class="guest-body">
-          <div>
-            <div class="guest-card">
-              <form onsubmit="lookupBill(event)">
-                <div class="underlined-field"><label for="billPol">Policy Number</label><div class="input-line-wrap"><input type="text" id="billPol" placeholder="NS-904821" required /></div></div>
-                <div class="underlined-field"><label for="billZip">Billing ZIP Code</label><div class="input-line-wrap"><input type="text" id="billZip" inputmode="numeric" maxlength="5" placeholder="78746" required /></div></div>
-                <button type="submit" class="btn-primary">Look Up Balance</button>
-              </form>
-            </div>
-            <div class="bill-summary" id="billSummary">
-              <div style="display:flex;justify-content:space-between;margin-bottom:10px;"><span>Current Balance Due</span><strong>$412.80</strong></div>
-              <button type="button" class="btn-primary" onclick="showToast('Payment of $412.80 submitted!')">Pay $412.80 Now</button>
-            </div>
-          </div>
-          <div class="security-footer">PCI-DSS Compliant Payment Portal • Swipe from left edge to go back</div>
-        </div>
-      </section>
-
-      <!-- 7. GUEST: ROADSIDE HELP -->
-      <section class="screen guest-screen" data-screen="6">
-        <div class="inner-clean-header">
-          <span class="guest-badge urgent">24/7 EMERGENCY DISPATCH</span>
-          <h1 class="inner-page-heading">Roadside help</h1>
-          <p class="inner-page-sub">Request immediate towing, jump-start, flat tire, or lockout service.</p>
-        </div>
-        <form class="guest-body" onsubmit="submitRoadside(event)">
-          <div>
-            <div class="guest-card">
-              <div class="underlined-field"><label for="roadLoc">Vehicle Location</label><div class="input-line-wrap"><input type="text" id="roadLoc" placeholder="Street or highway" required /><button type="button" class="pw-toggle" style="color:var(--navy);" onclick="document.getElementById('roadLoc').value='I-35 North, Austin TX (GPS)'">Use GPS</button></div></div>
-              <div class="underlined-field"><label for="roadPhone">Callback Mobile Number</label><div class="input-line-wrap"><input type="tel" id="roadPhone" placeholder="(512) 555-0194" required /></div></div>
-            </div>
-          </div>
-          <button type="submit" class="btn-primary">Request Roadside Help</button>
-        </form>
-      </section>
-
-      <!-- 8. GUEST: REPORT A CLAIM -->
-      <section class="screen guest-screen" data-screen="7">
-        <div class="inner-clean-header">
-          <span class="guest-badge urgent">24/7 CLAIMS CENTER</span>
-          <h1 class="inner-page-heading">Report a claim</h1>
-          <p class="inner-page-sub">Start a new claim in minutes and receive an instant claim reference.</p>
-        </div>
-        <form class="guest-body" onsubmit="submitClaim(event)">
-          <div>
-            <div class="guest-card">
-              <div class="underlined-field"><label for="claimPol">Policy Number</label><div class="input-line-wrap"><input type="text" id="claimPol" placeholder="NS-88412" required /></div></div>
-              <div class="underlined-field"><label for="claimDesc">What Happened?</label><div class="input-line-wrap"><textarea id="claimDesc" placeholder="Describe the incident..." required></textarea></div></div>
-            </div>
-          </div>
-          <button type="submit" class="btn-primary">Submit Claim</button>
-        </form>
-      </section>
-
-      <!-- 9. ONE-TIME SMS ACCESS CODE -->
-      <section class="screen" data-screen="8">
-        <div class="inner-clean-header">
-          <h1 class="inner-page-heading">One-time access code</h1>
-          <p class="inner-page-sub" id="otpSubtitle">Enter your US mobile number to receive a 6-digit verification code.</p>
-        </div>
-        <div class="screen-body">
-          <div>
-            <form id="otpPhoneStep" onsubmit="sendOtpCode(event)">
-              <div class="underlined-field"><label for="otpPhoneInput">US Mobile Number</label><div class="input-line-wrap"><input type="tel" id="otpPhoneInput" value="(512) 555-0194" required /></div></div>
-              <button type="submit" class="btn-primary">Send 6-Digit Code</button>
-            </form>
-            <form id="otpCodeStep" onsubmit="verifyOtpCode(event)" style="display:none;">
-              <div class="otp-boxes">
-                <input maxlength="1" inputmode="numeric" class="otp-digit" value="4" required />
-                <input maxlength="1" inputmode="numeric" class="otp-digit" value="8" required />
-                <input maxlength="1" inputmode="numeric" class="otp-digit" value="2" required />
-                <input maxlength="1" inputmode="numeric" class="otp-digit" value="9" required />
-                <input maxlength="1" inputmode="numeric" class="otp-digit" value="1" required />
-                <input maxlength="1" inputmode="numeric" class="otp-digit" value="0" required />
-              </div>
-              <button type="submit" class="btn-primary">Verify &amp; Sign In</button>
-            </form>
-          </div>
-        </div>
-      </section>
-
-    </div>
-  </div>
-
-  <!-- DASHBOARD MOUNT (HIDDEN UNTIL SIGNED IN) -->
-  <div class="app-shell" id="dashboardApp" style="display:none;"></div>
-  <div class="toast" id="globalToast"></div>
-
-  <script src="app.js"></script>
-</body>
-</html>
+        <img class="hero-bg-img" src="https://images.unsplash.com/photo-1758687126864-96b61e1b3af0?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" alt="Happy family together at home" onerror="this.style.display='none'" />
+        <div class="hero-gradient-overlay"></div>
