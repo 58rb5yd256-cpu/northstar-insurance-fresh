@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta id="meta-theme-color" name="theme-color" content="#132245" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Northstar Insurance — Private Client &amp; Estate</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -998,3 +998,772 @@
 
         <img class="hero-bg-img" src="https://images.unsplash.com/photo-1758687126864-96b61e1b3af0?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" alt="Happy family together at home" onerror="this.style.display='none'" />
         <div class="hero-gradient-overlay"></div>
+
+        <div class="hero-header">
+          <button class="glass-icon-btn" aria-label="Back" onclick="goTo('screen-welcome')">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="glass-icon-btn" aria-label="Help" onclick="showToast('Need login help? Call (800) 555-0199')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-sheet">
+        <div>
+          <div style="text-align: center; margin-bottom: 12px;">
+            <div class="brand-3d-badge" style="margin: 0 auto 7px; width: 42px; height: 42px;">
+              <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+                <path d="M32 5L54 14V31C54 45.5 44.5 55.8 32 60C19.5 55.8 10 45.5 10 31V14L32 5Z" fill="#182D5C" stroke="#E8AC38" stroke-width="3.5"/>
+                <polygon points="32,14 36,27 49,31 36,35 32,48 28,35 15,31 28,27" fill="#E8AC38"/>
+                <circle cx="32" cy="31" r="3.5" fill="#132245" stroke="#FFE08C" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <h2 class="h1-title" style="font-size: 21px;">Sign In</h2>
+            <p class="subtitle" style="margin-top: 2px;">Northstar Insurance &bull; Private Client &amp; Estate</p>
+          </div>
+
+          <form onsubmit="handleSignIn(event)">
+            <div class="form-group">
+              <label class="form-label" for="signin-email">Email or User ID</label>
+              <input id="signin-email" class="form-input" type="text" placeholder="Enter your email or User ID" value="" autocomplete="off" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="signin-password">Password</label>
+              <div class="input-wrap">
+                <input id="signin-password" class="form-input" type="password" placeholder="Enter your password" value="" autocomplete="new-password" required />
+                <button type="button" class="eye-btn" onclick="togglePassword('signin-password')" aria-label="Toggle password">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-row-between">
+              <label class="checkbox-label">
+                <input type="checkbox" /> Remember me
+              </label>
+              <button type="button" class="text-link-btn" onclick="goTo('screen-forgot')">Forgot Password?</button>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <button type="submit" class="btn-gold">Sign In</button>
+              <button type="button" class="btn-outline" onclick="completeToDashboard('Authenticated with Face ID')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/><path d="M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0"/></svg>
+                Sign in with Face ID
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="link-row">
+          New to Northstar Insurance? <button onclick="goTo('screen-register-1')">Register account &rarr;</button>
+        </div>
+      </div>
+    </section>
+    <!-- =========================================================
+         SCREEN 3: FORGOT PASSWORD (Clean Solid #FFFFFF Top Bar)
+    ========================================================== -->
+    <section id="screen-forgot" class="screen" data-theme="#FFFFFF">
+      <div class="sub-header">
+        <button class="nav-circle-btn" onclick="goTo('screen-signin')" aria-label="Back">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="sub-header-title">Reset Password</span>
+        <div style="width: 36px;"></div>
+      </div>
+      <div class="sub-body">
+        <div>
+          <h2 class="h1-title" style="font-size: 21px;">Forgot your password?</h2>
+          <p class="subtitle">Enter the email or phone number associated with your Northstar Insurance policy to receive a 6-digit verification code.</p>
+
+          <form style="margin-top: 18px;" onsubmit="event.preventDefault(); showToast('Verification code sent! Check your inbox.'); goTo('screen-signin');">
+            <div class="form-group">
+              <label class="form-label">Email Address or Phone Number</label>
+              <input class="form-input" type="text" placeholder="e.g. name@email.com or (555) 234-5678" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Billing ZIP Code</label>
+              <input class="form-input" type="text" maxlength="5" placeholder="5-digit US ZIP code" required />
+            </div>
+            <button type="submit" class="btn-gold" style="margin-top: 8px;">Send Reset Code</button>
+          </form>
+        </div>
+        <div class="link-row">
+          Remembered your password? <button onclick="goTo('screen-signin')">Back to Sign In &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 4: CREATE ACCOUNT - STEP 1 (Clean Solid #FFFFFF Top Bar)
+    ========================================================== -->
+    <section id="screen-register-1" class="screen" data-theme="#FFFFFF">
+      <div class="sub-header">
+        <button class="nav-circle-btn" onclick="goTo('screen-welcome')" aria-label="Back">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="sub-header-title">Create Account</span>
+        <div style="width: 36px;"></div>
+      </div>
+      <div class="sub-body">
+        <div>
+          <div class="progress-wrap">
+            <div class="progress-text">Step 1 of 2 &bull; Verify Your Policy</div>
+            <div class="progress-track"><div class="progress-fill" style="width: 50%;"></div></div>
+          </div>
+
+          <h2 class="h1-title" style="font-size: 21px;">Link your insurance policy</h2>
+          <p class="subtitle">Enter your policy details to activate your Northstar Insurance online profile.</p>
+
+          <form style="margin-top: 12px;" onsubmit="event.preventDefault(); goTo('screen-register-2');">
+            <div class="form-group">
+              <label class="form-label">Policy Number</label>
+              <input class="form-input" type="text" placeholder="e.g. NS-90421" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name</label>
+              <input class="form-input" type="text" placeholder="Enter your last name" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date of Birth</label>
+              <input class="form-input" type="date" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input class="form-input" type="email" placeholder="Enter your email address" required />
+            </div>
+            <button type="submit" class="btn-gold" style="margin-top: 4px;">Continue to Step 2</button>
+          </form>
+        </div>
+
+        <div class="link-row">
+          Already have an account? <button onclick="goTo('screen-signin')">Sign In &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 5: CREATE ACCOUNT - STEP 2 (Set Password & OTP)
+    ========================================================== -->
+    <section id="screen-register-2" class="screen" data-theme="#FFFFFF">
+      <div class="sub-header">
+        <button class="nav-circle-btn" onclick="goTo('screen-register-1')" aria-label="Back">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="sub-header-title">Create Account</span>
+        <div style="width: 36px;"></div>
+      </div>
+      <div class="sub-body">
+        <div>
+          <div class="progress-wrap">
+            <div class="progress-text">Step 2 of 2 &bull; Security &amp; Password</div>
+            <div class="progress-track"><div class="progress-fill" style="width: 100%;"></div></div>
+          </div>
+
+          <h2 class="h1-title" style="font-size: 21px;">Secure your account</h2>
+          <p class="subtitle">We sent a 6-digit verification code to your email. Enter it below and set your password.</p>
+
+          <form style="margin-top: 14px;" onsubmit="event.preventDefault(); completeToDashboard('Account created! Opening dashboard.html...');">
+            <div class="form-group">
+              <label class="form-label">6-Digit Verification Code</label>
+              <input class="form-input" type="text" maxlength="6" placeholder="000000" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Create Password</label>
+              <input class="form-input" type="password" placeholder="Minimum 8 characters" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirm Password</label>
+              <input class="form-input" type="password" placeholder="Re-enter password" required />
+            </div>
+            <label class="checkbox-label" style="margin-bottom: 14px;">
+              <input type="checkbox" checked /> Enable Face ID / Touch ID for faster sign-in
+            </label>
+            <button type="submit" class="btn-gold">Complete Registration</button>
+          </form>
+        </div>
+        <div style="height: 4px;"></div>
+      </div>
+    </section>
+    <!-- =========================================================
+         SCREEN 6: GET A QUOTE - STEP 1 (Coverage Selection)
+    ========================================================== -->
+    <section id="screen-quote-1" class="screen" data-theme="#FFFFFF">
+      <div class="sub-header">
+        <button class="nav-circle-btn" onclick="goTo('screen-welcome')" aria-label="Back">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="sub-header-title">Get an Insurance Quote</span>
+        <div style="width: 36px;"></div>
+      </div>
+      <div class="sub-body">
+        <div>
+          <h2 class="h1-title" style="font-size: 21px;">What would you like to protect?</h2>
+          <p class="subtitle">Bundle multiple Northstar Insurance policies to save up to 25%.</p>
+
+          <div class="coverage-grid">
+            <div class="cov-card selected" onclick="toggleCoverage(this)">
+              <div class="cov-check">&#10003;</div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>
+              <span>Auto</span>
+            </div>
+            <div class="cov-card selected" onclick="toggleCoverage(this)">
+              <div class="cov-check">&#10003;</div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span>Estate &amp; Home</span>
+            </div>
+            <div class="cov-card" onclick="toggleCoverage(this)">
+              <div class="cov-check">&#10003;</div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4m0 4h.01"/></svg>
+              <span>Life &amp; Umbrella</span>
+            </div>
+            <div class="cov-card" onclick="toggleCoverage(this)">
+              <div class="cov-check">&#10003;</div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              <span>Health</span>
+            </div>
+          </div>
+
+          <div id="bundle-msg" class="bundle-banner">
+            <span>&#10003;</span> Bundle Discount Applied: Save up to 25%
+          </div>
+
+          <form onsubmit="event.preventDefault(); goTo('screen-quote-2');">
+            <div class="form-group">
+              <label class="form-label">US ZIP Code</label>
+              <input id="quote-zip" class="form-input" type="text" maxlength="5" placeholder="Enter 5-digit ZIP code" required />
+            </div>
+            <button type="submit" class="btn-gold">Start My Quote</button>
+          </form>
+        </div>
+        <p style="text-align: center; font-size: 11.5px; color: var(--text-muted);">Takes less than 2 minutes &bull; No obligation</p>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 7: GET A QUOTE - STEP 2 (Quick Coverage Details)
+    ========================================================== -->
+    <section id="screen-quote-2" class="screen" data-theme="#FFFFFF">
+      <div class="sub-header">
+        <button class="nav-circle-btn" onclick="goTo('screen-quote-1')" aria-label="Back">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="sub-header-title">Coverage Details</span>
+        <div style="width: 36px;"></div>
+      </div>
+      <div class="sub-body">
+        <div>
+          <div class="progress-wrap">
+            <div class="progress-text">Step 2 of 3 &bull; Quick Profile</div>
+            <div class="progress-track"><div class="progress-fill" style="width: 66%;"></div></div>
+          </div>
+
+          <form onsubmit="event.preventDefault(); calculateQuote();">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input class="form-input" type="text" placeholder="Enter your full name" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Primary Vehicle (Year, Make &amp; Model)</label>
+              <input class="form-input" type="text" placeholder="e.g. 2025 Mercedes-Benz GLE 450" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Residence / Estate Type</label>
+              <select class="form-select">
+                <option>Primary Estate / Single-Family Home</option>
+                <option>Luxury Condo / Penthouse</option>
+                <option>Secondary / Vacation Residence</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Protection Level</label>
+              <select id="quote-tier" class="form-select">
+                <option value="248">Private Client Premier ($500 Deductible)</option>
+                <option value="315">Signature Estate Plus ($250 Deductible)</option>
+                <option value="185">Essential Coverage ($1,000 Deductible)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-gold">Calculate My Price</button>
+          </form>
+        </div>
+        <div style="height: 4px;"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 8: GET A QUOTE - STEP 3 (Instant Price Result)
+    ========================================================== -->
+    <section id="screen-quote-3" class="screen" data-theme="#FFFFFF">
+      <div class="sub-header">
+        <button class="nav-circle-btn" onclick="goTo('screen-quote-2')" aria-label="Back">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="sub-header-title">Your Quote Estimate</span>
+        <div style="width: 36px;"></div>
+      </div>
+      <div class="sub-body">
+        <div>
+          <div class="id-wallet-card" style="text-align: center;">
+            <span class="active-pill" style="display: inline-block; margin-bottom: 8px;">25% BUNDLE SAVINGS INCLUDED</span>
+            <div style="font-size: 12.5px; color: #CBD5E1;">Estimated Monthly Rate</div>
+            <div id="quote-price-display" style="font-size: 36px; font-weight: 800; color: var(--gold); margin: 4px 0;">$248<span style="font-size: 15px; color: #FFFFFF; font-weight: 500;">/mo</span></div>
+            <div style="font-size: 11.5px; color: #94A3B8;">Quote ID: #NSQ-78412 &bull; Locked for 30 days</div>
+          </div>
+
+          <div class="summary-card">
+            <div style="font-weight: 700; font-size: 13.5px; color: var(--navy); margin-bottom: 4px;">Northstar Insurance Benefits</div>
+            <div class="summary-row" style="font-size: 12.5px; color: var(--text-secondary);"><span>24/7 Flatbed Roadside Concierge</span><strong style="color: var(--success);">Included</strong></div>
+            <div class="summary-row" style="font-size: 12.5px; color: var(--text-secondary);"><span>Agreed Value Estate &amp; Auto</span><strong style="color: var(--success);">Included</strong></div>
+            <div class="summary-row" style="font-size: 12.5px; color: var(--text-secondary);"><span>Instant Digital ID Cards</span><strong style="color: var(--success);">Included</strong></div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 9px;">
+          <button class="btn-gold" onclick="goTo('screen-register-1')">Lock In Rate &amp; Create Account</button>
+          <button class="btn-outline" onclick="goTo('screen-welcome')">Back to Welcome Screen</button>
+        </div>
+      </div>
+    </section>
+    <!-- =========================================================
+         SCREEN 9: GUEST QUICK ACCESS — VIEW ID CARDS
+    ========================================================== -->
+    <section id="screen-idcards" class="screen" data-theme="#FFFFFF">
+      <div class="sub-header">
+        <button class="nav-circle-btn" onclick="goTo('screen-welcome')" aria-label="Back">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="sub-header-title">Insurance ID Cards</span>
+        <button class="nav-circle-btn" onclick="showToast('State-approved proof of insurance')" aria-label="Help">?</button>
+      </div>
+      <div class="sub-body">
+        <div>
+          <div class="seg-tabs">
+            <button id="tab-lookup" class="seg-tab active" onclick="switchIdTab('lookup')">Find Policy</button>
+            <button id="tab-card" class="seg-tab" onclick="switchIdTab('card')">Digital Card</button>
+          </div>
+
+          <div id="id-lookup-view">
+            <p class="subtitle" style="margin-bottom: 14px;">Access your state-approved Northstar Insurance ID card without logging in.</p>
+            <form onsubmit="event.preventDefault(); revealIdCard();">
+              <div class="form-group">
+                <label class="form-label">Policy Number</label>
+                <input id="id-policy-input" class="form-input" type="text" placeholder="e.g. NS-88412" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Last Name</label>
+                <input id="id-name-input" class="form-input" type="text" placeholder="Enter policyholder last name" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Billing ZIP Code</label>
+                <input class="form-input" type="text" maxlength="5" placeholder="5-digit US ZIP code" required />
+              </div>
+              <button type="submit" class="btn-gold">View Digital ID Card</button>
+            </form>
+          </div>
+
+          <div id="id-card-view" style="display: none;">
+            <div class="id-wallet-card">
+              <div class="id-card-top">
+                <div class="brand-lockup">
+                  <div class="brand-3d-badge" style="width: 30px; height: 30px; border-radius: 8px;">
+                    <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+                      <path d="M32 5L54 14V31C54 45.5 44.5 55.8 32 60C19.5 55.8 10 45.5 10 31V14L32 5Z" fill="#182D5C" stroke="#E8AC38" stroke-width="3.5"/>
+                      <polygon points="32,14 36,27 49,31 36,35 32,48 28,35 15,31 28,27" fill="#E8AC38"/>
+                    </svg>
+                  </div>
+                  <div class="brand-text-wrap">
+                    <span style="font-weight: 800; font-size: 11px; letter-spacing: 0.5px; color: #FFFFFF;">NORTHSTAR INSURANCE</span>
+                    <span style="font-weight: 700; font-size: 7.5px; letter-spacing: 0.7px; color: var(--gold);">PRIVATE CLIENT &amp; ESTATE</span>
+                  </div>
+                </div>
+                <span class="active-pill">&bull; ACTIVE</span>
+              </div>
+
+              <div style="margin-bottom: 12px;">
+                <div class="id-field-label">Policyholder</div>
+                <div id="card-holder-name" class="id-field-val" style="font-size: 15px;">Eleanor Davis</div>
+              </div>
+
+              <div class="id-grid">
+                <div>
+                  <div class="id-field-label">Policy Number</div>
+                  <div id="card-policy-num" class="id-field-val">NS-88412</div>
+                </div>
+                <div>
+                  <div class="id-field-label">Effective Dates</div>
+                  <div class="id-field-val">01/01/2026 - 01/01/2027</div>
+                </div>
+                <div style="grid-column: span 2;">
+                  <div class="id-field-label">Covered Vehicle</div>
+                  <div class="id-field-val">2025 Mercedes-Benz GLE 450 &bull; VIN ending 4910</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 9px;">
+              <button class="btn-navy" onclick="showToast('Added to Apple Wallet!')">Add to Apple Wallet</button>
+              <button class="btn-outline" onclick="showToast('Downloading official PDF ID Card...')">Download PDF</button>
+            </div>
+          </div>
+        </div>
+        <div style="height: 4px;"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 10: GUEST QUICK ACCESS — PAY MY BILL (STEP 1)
+    ========================================================== -->
+    <section id="screen-paybill-1" class="screen" data-theme="#FFFFFF">
+      <div class="sub-header">
+        <button class="nav-circle-btn" onclick="goTo('screen-welcome')" aria-label="Back">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="sub-header-title">Pay My Bill</span>
+        <div style="width: 36px;"></div>
+      </div>
+      <div class="sub-body">
+        <div>
+          <div class="summary-card">
+            <div style="font-weight: 700; font-size: 13.5px; color: var(--navy);">Quick Pay (No Login Required)</div>
+            <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 3px;">Make a one-time payment on any active Northstar Insurance policy instantly.</div>
+          </div>
+
+          <form onsubmit="event.preventDefault(); goTo('screen-paybill-2');">
+            <div class="form-group">
+              <label class="form-label">Policy Number</label>
+              <input id="bill-policy-input" class="form-input" type="text" placeholder="e.g. NS-88412" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Billing ZIP Code</label>
+              <input class="form-input" type="text" maxlength="5" placeholder="5-digit US ZIP code" required />
+            </div>
+            <button type="submit" class="btn-gold">Continue to Payment</button>
+          </form>
+        </div>
+
+        <p style="text-align: center; font-size: 11.5px; color: var(--text-muted);">
+          256-Bit SSL Encrypted &bull; Visa, Mastercard, Amex, Apple Pay &amp; ACH
+        </p>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 11: GUEST QUICK ACCESS — PAY MY BILL (STEP 2)
+    ========================================================== -->
+    <section id="screen-paybill-2" class="screen" data-theme="#FFFFFF">
+      <div class="sub-header">
+        <button class="nav-circle-btn" onclick="goTo('screen-paybill-1')" aria-label="Back">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="sub-header-title">Payment Details</span>
+        <div style="width: 36px;"></div>
+      </div>
+      <div class="sub-body">
+        <div>
+          <div class="summary-card">
+            <div style="font-size: 10.5px; font-weight: 700; color: #B47B12; text-transform: uppercase;">Policy Summary</div>
+            <div style="font-size: 12.5px; font-weight: 600; color: var(--navy); margin-top: 2px;">Policy #NS-88412 &bull; Northstar Insurance</div>
+            <div class="summary-row">
+              <div>
+                <div style="font-size: 10.5px; color: var(--text-secondary);">Amount Due</div>
+                <div style="font-size: 19px; font-weight: 800; color: var(--navy);">$412.80</div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: 10.5px; color: var(--text-secondary);">Due Date</div>
+                <div style="font-size: 13px; font-weight: 700; color: var(--navy);">Dec 20, 2026</div>
+              </div>
+            </div>
+          </div>
+
+          <form onsubmit="event.preventDefault(); showToast('Payment of $412.80 submitted! Confirmation #PAY-9921'); goTo('screen-welcome');">
+            <div class="form-group">
+              <label class="form-label">Payment Amount ($ USD)</label>
+              <input class="form-input" type="text" value="$412.80" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Cardholder Name</label>
+              <input class="form-input" type="text" placeholder="Full name on card" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Card Number</label>
+              <input class="form-input" type="text" maxlength="19" placeholder="0000 0000 0000 0000" required />
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 9px;">
+              <div class="form-group">
+                <label class="form-label">Expiration</label>
+                <input class="form-input" type="text" placeholder="MM / YY" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">CVV</label>
+                <input class="form-input" type="password" maxlength="4" placeholder="123" required />
+              </div>
+            </div>
+            <button type="submit" class="btn-gold">Submit Payment &bull; $412.80</button>
+          </form>
+        </div>
+        <div style="height: 2px;"></div>
+      </div>
+    </section>
+    <!-- =========================================================
+         SCREEN 12: GUEST QUICK ACCESS — ROADSIDE ASSISTANCE
+    ========================================================== -->
+    <section id="screen-roadside" class="screen" data-theme="#FFFFFF">
+      <div class="sub-header">
+        <button class="nav-circle-btn" onclick="goTo('screen-welcome')" aria-label="Back">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="sub-header-title">Roadside Assistance</span>
+        <div style="width: 36px;"></div>
+      </div>
+      <div class="sub-body">
+        <div>
+          <div class="map-box">
+            <div class="gps-pill">
+              <span style="color: var(--success);">&#9679;</span> GPS Location Detected &bull; Ready for Dispatch
+            </div>
+            <div class="map-pin-pulse">
+              <div class="map-pin-dot"></div>
+            </div>
+          </div>
+
+          <div style="font-size: 14px; font-weight: 700; color: var(--navy);">What do you need help with?</div>
+          <div class="coverage-grid" style="margin-top: 8px;">
+            <div class="cov-card selected" onclick="selectSingleOption(this, '#screen-roadside .cov-card')">
+              <div class="cov-check">&#10003;</div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Flat Tire</span>
+            </div>
+            <div class="cov-card" onclick="selectSingleOption(this, '#screen-roadside .cov-card')">
+              <div class="cov-check">&#10003;</div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="7" width="20" height="12" rx="2"/><path d="M6 7V5m12 2V5M11 11l-2 3h4l-2 3"/></svg>
+              <span>Dead Battery</span>
+            </div>
+            <div class="cov-card" onclick="selectSingleOption(this, '#screen-roadside .cov-card')">
+              <div class="cov-check">&#10003;</div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>
+              <span>Flatbed Tow</span>
+            </div>
+            <div class="cov-card" onclick="selectSingleOption(this, '#screen-roadside .cov-card')">
+              <div class="cov-check">&#10003;</div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg>
+              <span>Lockout</span>
+            </div>
+          </div>
+
+          <form onsubmit="event.preventDefault(); showToast('Flatbed Roadside unit dispatched! ETA: 14 mins'); goTo('screen-welcome');">
+            <div class="form-group">
+              <label class="form-label">Callback Mobile Number</label>
+              <input class="form-input" type="tel" placeholder="(555) 000-0000" required />
+            </div>
+            <button type="submit" class="btn-navy">Request Assistance Now &rarr;</button>
+          </form>
+        </div>
+        <div style="height: 2px;"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 13: GUEST QUICK ACCESS — REPORT A CLAIM
+    ========================================================== -->
+    <section id="screen-claim" class="screen" data-theme="#FFFFFF">
+      <div class="sub-header">
+        <button class="nav-circle-btn" onclick="goTo('screen-welcome')" aria-label="Back">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="sub-header-title">Report a Claim</span>
+        <div style="width: 36px;"></div>
+      </div>
+      <div class="sub-body">
+        <div>
+          <h2 class="h1-title" style="font-size: 21px;">Start an Insurance Claim</h2>
+          <p class="subtitle">File quickly in under 5 minutes. No sign-in required.</p>
+
+          <div class="coverage-grid" style="margin-top: 10px;">
+            <div class="cov-card selected" onclick="selectSingleOption(this, '#screen-claim .cov-card')">
+              <div class="cov-check">&#10003;</div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>
+              <span>Auto Accident</span>
+            </div>
+            <div class="cov-card" onclick="selectSingleOption(this, '#screen-claim .cov-card')">
+              <div class="cov-check">&#10003;</div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="m8 9 3 3-2 3"/></svg>
+              <span>Glass Damage</span>
+            </div>
+            <div class="cov-card" onclick="selectSingleOption(this, '#screen-claim .cov-card')">
+              <div class="cov-check">&#10003;</div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+              <span>Weather / Hail</span>
+            </div>
+            <div class="cov-card" onclick="selectSingleOption(this, '#screen-claim .cov-card')">
+              <div class="cov-check">&#10003;</div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              <span>Estate / Property</span>
+            </div>
+          </div>
+
+          <form onsubmit="event.preventDefault(); showToast('Claim #CLM-50821 submitted! Your private client adjuster will contact you shortly.'); goTo('screen-welcome');">
+            <div class="form-group">
+              <label class="form-label">Policy Number (Optional)</label>
+              <input class="form-input" type="text" placeholder="e.g. NS-88412" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date of Incident</label>
+              <input class="form-input" type="date" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Briefly describe what happened</label>
+              <textarea class="form-textarea" rows="2" placeholder="Tell us what occurred..." required></textarea>
+            </div>
+            <button type="submit" class="btn-gold">Submit Claim Report</button>
+          </form>
+        </div>
+        <div style="height: 2px;"></div>
+      </div>
+    </section>
+    <!-- =========================================================
+         FALLBACK OVERLAY WHEN DASHBOARD.HTML IS NOT IN FOLDER YET
+    ========================================================== -->
+    <section id="screen-dashboard-handoff" class="screen" data-theme="#FFFFFF">
+      <div class="sub-header">
+        <button class="nav-circle-btn" onclick="goTo('screen-welcome')" aria-label="Sign Out">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="sub-header-title">Authentication Complete</span>
+        <div style="width: 36px;"></div>
+      </div>
+      <div class="sub-body" style="justify-content: center; align-items: center; text-align: center;">
+        <div class="brand-3d-badge" style="width: 64px; height: 64px; border-radius: 17px; margin-bottom: 16px;">
+          <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
+            <path d="M32 5L54 14V31C54 45.5 44.5 55.8 32 60C19.5 55.8 10 45.5 10 31V14L32 5Z" fill="#182D5C" stroke="#E8AC38" stroke-width="3.5"/>
+            <polygon points="32,14 36,27 49,31 36,35 32,48 28,35 15,31 28,27" fill="#E8AC38"/>
+            <circle cx="32" cy="31" r="3.5" fill="#132245" stroke="#FFE08C" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <span class="active-pill" style="background: #DCFCE7; color: #166534; border-color: #86EFAC; margin-bottom: 10px;">SESSION VERIFIED</span>
+        <h2 class="h1-title" style="font-size: 22px;">Redirecting to dashboard.html</h2>
+        <p id="handoff-msg" class="subtitle" style="max-width: 300px; margin: 8px auto 22px;">
+          Place <strong>dashboard.html</strong> in the same folder as this <strong>index.html</strong> file so signing in opens your Northstar Insurance dashboard automatically.
+        </p>
+        <button class="btn-navy" onclick="goTo('screen-welcome')">Back to Welcome Screen</button>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // Block pinch-to-zoom & double-tap zoom across all iOS Safari versions
+    document.addEventListener('touchmove', function (e) {
+      if (e.touches.length > 1) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    document.addEventListener('gesturestart', function (e) {
+      e.preventDefault();
+    });
+
+    // Dynamically sync iPhone Dynamic Island / Status Bar background with active screen's top header
+    function syncStatusBarTheme(themeColor) {
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', themeColor);
+      document.documentElement.style.backgroundColor = themeColor;
+      document.body.style.backgroundColor = themeColor;
+    }
+
+    // Navigate between screens smoothly
+    function goTo(screenId) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) {
+        target.classList.add('active');
+        const themeColor = target.getAttribute('data-theme') || '#FFFFFF';
+        syncStatusBarTheme(themeColor);
+      }
+    }
+
+    // Show clean toast feedback instead of alert()
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3200);
+    }
+
+    // Toggle password visibility
+    function togglePassword(inputId) {
+      const input = document.getElementById(inputId);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    // Handle Sign In submission
+    function handleSignIn(e) {
+      e.preventDefault();
+      completeToDashboard('Signed in successfully! Opening dashboard.html...');
+    }
+
+    // Redirect directly to dashboard.html (with clean fallback if testing standalone in Canvas)
+    function completeToDashboard(msg) {
+      showToast(msg);
+      if (window.location.protocol !== 'about:' && window.location.hostname !== '') {
+        window.location.href = 'dashboard.html';
+      } else {
+        setTimeout(() => {
+          window.location.href = 'dashboard.html';
+          goTo('screen-dashboard-handoff');
+        }, 350);
+      }
+    }
+
+    // Multi-select coverage cards on Quote screen
+    function toggleCoverage(card) {
+      card.classList.toggle('selected');
+      const count = document.querySelectorAll('#screen-quote-1 .cov-card.selected').length;
+      const banner = document.getElementById('bundle-msg');
+      if (count >= 2) {
+        banner.style.display = 'flex';
+        banner.innerHTML = '<span>&#10003;</span> Bundle Discount Applied (' + count + ' Policies): Save up to 25%';
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    // Single-select cards for Roadside & Claims
+    function selectSingleOption(selectedCard, selector) {
+      document.querySelectorAll(selector).forEach(c => c.classList.remove('selected'));
+      selectedCard.classList.add('selected');
+    }
+
+    // Calculate Quote Price
+    function calculateQuote() {
+      const base = parseInt(document.getElementById('quote-tier').value, 10) || 248;
+      const count = document.querySelectorAll('#screen-quote-1 .cov-card.selected').length;
+      const finalRate = count >= 2 ? Math.round(base * 0.85) : base;
+      document.getElementById('quote-price-display').innerHTML = '$' + finalRate + '<span style="font-size: 15px; color: #FFFFFF; font-weight: 500;">/mo</span>';
+      goTo('screen-quote-3');
+    }
+
+    // Digital ID Card Tabs & Lookup
+    function switchIdTab(tab) {
+      document.getElementById('tab-lookup').classList.toggle('active', tab === 'lookup');
+      document.getElementById('tab-card').classList.toggle('active', tab === 'card');
+      document.getElementById('id-lookup-view').style.display = tab === 'lookup' ? 'block' : 'none';
+      document.getElementById('id-card-view').style.display = tab === 'card' ? 'block' : 'none';
+    }
+
+    function revealIdCard() {
+      const pol = document.getElementById('id-policy-input').value.trim().toUpperCase() || 'NS-88412';
+      const last = document.getElementById('id-name-input').value.trim() || 'Davis';
+      document.getElementById('card-policy-num').textContent = pol;
+      document.getElementById('card-holder-name').textContent = 'Policyholder ' + last;
+      switchIdTab('card');
+    }
+  </script>
+</body>
+</html>
