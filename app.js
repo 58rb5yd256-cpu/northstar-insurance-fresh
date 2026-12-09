@@ -127,7 +127,10 @@ function handleLogout() {
 /* ===== 4. POLICIES DATA & HEADER / NAVIGATION BUILDER ===== */
 const POLICIES = [
   {
-    id: 'life', group: 'life',\n    image: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1400&q=88',\n    photoAlt: 'Family portrait representing long-term protection',\n    category: 'Life Insurance', title: 'Term Life — Death Benefit Claim',
+    id: 'life', group: 'life',
+    image: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Family portrait representing long-term protection',
+    category: 'Life Insurance', title: 'Term Life — Death Benefit Claim',
     policyNumber: 'NS-55108', status: 'Approved – Awaiting Payment', statusClass: 'status-pending',
     limit: '$5,000,000', limitSub: 'Pending Disbursement',
     summary: 'Insured: Ryan Davis (Deceased) • Beneficiary: Eleanor Davis',
@@ -147,7 +150,10 @@ const POLICIES = [
     documents: ['Claim Approval Certificate (PDF)', 'IRS Form 712 Benefit Statement', 'Executed Beneficiary Verification']
   },
   {
-    id: 'auto', group: 'property',\n    image: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1400&q=88',\n    photoAlt: 'Luxury sedan representing auto coverage',\n    category: 'Auto Insurance', title: '2025 Honda Accord & 2024 BMW X5',
+    id: 'auto', group: 'property',
+    image: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Luxury sedan representing auto coverage',
+    category: 'Auto Insurance', title: '2025 Honda Accord & 2024 BMW X5',
     policyNumber: 'NS-88412', status: 'Active', statusClass: 'status-active',
     limit: '$500k / $500k', limitSub: '$500 Deductible',
     summary: '2 Vehicles • 2 Rated Drivers • Roadside & Rental Included',
@@ -162,7 +168,10 @@ const POLICIES = [
     documents: ['Texas Auto Liability ID Card (PDF)', 'Auto Declarations Page 2026–2027']
   },
   {
-    id: 'home', group: 'property',\n    image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=88',\n    photoAlt: 'Contemporary Austin-style residence',\n    category: 'Homeowners Insurance', title: '412 Oak Ridge Dr, Austin, TX',
+    id: 'home', group: 'property',
+    image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Contemporary Austin-style residence',
+    category: 'Homeowners Insurance', title: '412 Oak Ridge Dr, Austin, TX',
     policyNumber: 'NS-77319', status: 'Active', statusClass: 'status-active',
     limit: '$1,250,000', limitSub: '$2,500 Deductible',
     summary: 'HO-5 Premier Form • Guaranteed Replacement Cost',
@@ -177,7 +186,10 @@ const POLICIES = [
     documents: ['HO-5 Policy Declarations (PDF)', 'Mortgagee Evidence of Insurance']
   },
   {
-    id: 'health', group: 'health',\n    image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1400&q=88',\n    photoAlt: 'Healthcare professional in a clinical setting',\n    category: 'Health & Medical', title: 'Northstar Platinum PPO Plan',
+    id: 'health', group: 'health',
+    image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Healthcare professional in a clinical setting',
+    category: 'Health & Medical', title: 'Northstar Platinum PPO Plan',
     policyNumber: 'NS-66204', status: 'Active', statusClass: 'status-active',
     limit: '$1,500 Ded.', limitSub: '$4,000 OOP Max',
     summary: 'Nationwide PPO Network • $0 Preventive & Virtual Care',
@@ -191,7 +203,10 @@ const POLICIES = [
     documents: ['Summary of Benefits & Coverage (SBC)', 'Digital Health ID Card (Front & Back)']
   },
   {
-    id: 'estate', group: 'life',\n    image: 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1400&q=88',\n    photoAlt: 'Estate planning documents being reviewed',\n    category: 'Estate Planning', title: 'Davis Family Living Trust & Will',
+    id: 'estate', group: 'life',
+    image: 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Estate planning documents being reviewed',
+    category: 'Estate Planning', title: 'Davis Family Living Trust & Will',
     policyNumber: 'NS-EST-9901', status: 'Active', statusClass: 'status-active',
     limit: 'Protected', limitSub: 'Trust & Legal Vault',
     summary: 'Successor Trustee: Eleanor Davis • Probate Shield Active',
@@ -204,7 +219,10 @@ const POLICIES = [
     documents: ['Certificate of Trust (PDF)', 'Executed Pour-Over Will']
   },
   {
-    id: 'umbrella', group: 'property',\n    image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1400&q=88',\n    photoAlt: 'Professional business setting representing liability protection',\n    category: 'Umbrella Liability', title: 'Personal Excess Liability Umbrella',
+    id: 'umbrella', group: 'property',
+    image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Professional business setting representing liability protection',
+    category: 'Umbrella Liability', title: 'Personal Excess Liability Umbrella',
     policyNumber: 'NS-44102', status: 'Active', statusClass: 'status-active',
     limit: '$3,000,000', limitSub: '$0 Deductible',
     summary: 'Excess protection over Auto, Home & Watercraft',
@@ -216,7 +234,10 @@ const POLICIES = [
     documents: ['Umbrella Policy Certificate (PDF)']
   },
   {
-    id: 'dental', group: 'health',\n    image: 'https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=1400&q=88',\n    photoAlt: 'Dental care setting representing dental and vision coverage',\n    category: 'Dental & Vision', title: 'Premier Dental & Vision Plus',
+    id: 'dental', group: 'health',
+    image: 'https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Dental care setting representing dental and vision coverage',
+    category: 'Dental & Vision', title: 'Premier Dental & Vision Plus',
     policyNumber: 'NS-66209', status: 'Active', statusClass: 'status-active',
     limit: '$3,000 / yr', limitSub: '$50 Deductible',
     summary: '100% Preventive Cleanings • $300 Eyewear Allowance',
@@ -228,7 +249,10 @@ const POLICIES = [
     documents: ['Dental & Vision Schedule of Benefits']
   },
   {
-    id: 'travel', group: 'health',\n    image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1400&q=88',\n    photoAlt: 'Travel destination and luggage',\n    category: 'Travel Insurance', title: 'Global Executive Annual Multi-Trip',
+    id: 'travel', group: 'health',
+    image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Travel destination and luggage',
+    category: 'Travel Insurance', title: 'Global Executive Annual Multi-Trip',
     policyNumber: 'NS-33910', status: 'Active', statusClass: 'status-active',
     limit: '$250,000', limitSub: '$0 Deductible',
     summary: 'Unlimited International & Domestic Trips up to 45 Days',
@@ -240,7 +264,10 @@ const POLICIES = [
     documents: ['Schengen & Global Visa Insurance Letter']
   },
   {
-    id: 'pet', group: 'health',\n    image: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1400&q=88',\n    photoAlt: 'Golden retriever representing pet insurance',\n    category: 'Pet Insurance', title: 'Max — Golden Retriever (Age 4)',
+    id: 'pet', group: 'health',
+    image: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=1400&q=88',
+    photoAlt: 'Golden retriever representing pet insurance',
+    category: 'Pet Insurance', title: 'Max — Golden Retriever (Age 4)',
     policyNumber: 'NS-22805', status: 'Active', statusClass: 'status-active',
     limit: '90% Reimb.', limitSub: '$250 Annual Ded.',
     summary: 'Accident, Illness & Wellness • Any Licensed US Vet',
