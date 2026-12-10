@@ -69,7 +69,6 @@
       bottom: 0;
       left: 0;
       width: 100%;
-      height: 100dvh;
       min-height: 0;
       max-width: 480px;
       margin: 0 auto;
@@ -82,6 +81,8 @@
 
     /* Screen Management: Strictly 100dvh, zero vertical or horizontal scroll */
     .screen {
+      position: absolute;
+      inset: 0;
       display: none;
       flex-direction: column;
       width: 100%;
@@ -92,8 +93,6 @@
 
     .screen.active {
       display: flex;
-      flex: 1 1 100%;
-      height: 100dvh;
       min-height: 0;
       background: #FFFFFF;
     }
