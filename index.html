@@ -489,10 +489,17 @@
       position: relative;
       display: flex;
       align-items: center;
+      width: 100%;
+      min-width: 0;
     }
 
-    .form-input, .form-select, .form-textarea {
+    .form-input, .form-select, .form-textarea, input[type="date"] {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      -webkit-appearance: none;
+      appearance: none;
       padding: 10px 12px;
       border-radius: 11px;
       border: 1.5px solid var(--border);
@@ -500,6 +507,35 @@
       font-size: 16px; /* Prevents iOS Safari auto-zoom on input focus */
       color: var(--navy);
       outline: none;
+    }
+
+    .form-input, .form-select {
+      height: 44px;
+    }
+
+    .date-input-wrap {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .date-input-wrap .date-placeholder {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .date-input-wrap:focus-within .date-placeholder,
+    .date-input-wrap input:valid + .date-placeholder {
+      display: none;
+    }
+
+    .date-input-wrap input[type="date"]:not(:focus):invalid::-webkit-datetime-edit {
+      color: transparent;
     }
 
     .form-input::placeholder, .form-textarea::placeholder {
@@ -1057,7 +1093,10 @@
             </div>
             <div class="form-group">
               <label class="form-label">Date of Birth</label>
-              <input class="form-input" type="date" required />
+              <div class="date-input-wrap">
+                <input class="form-input" type="date" placeholder="MM/DD/YYYY" required />
+                <span class="date-placeholder" aria-hidden="true">MM/DD/YYYY</span>
+              </div>
             </div>
             <div class="form-group">
               <label class="form-label">Email Address</label>
