@@ -24,22 +24,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-html {
-  height: 100%;
-  background: #ffffff;
-}
-
-body {
-  height: 100%;
-  min-height: 0;
-  background: #ffffff;
-  margin: 0;
-}
-
 html, body {
-  height: 100%;
-  min-height: 0;
   margin: 0;
+  width: 100%;
+  height: var(--app-h);
+  background: #ffffff;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--text);
   overflow: hidden;
@@ -53,11 +42,10 @@ html, body {
 .app-shell {
   position: fixed;
   top: 0;
-  right: 0;
-  bottom: 0;
   left: 0;
+  right: 0;
   width: 100%;
-  min-height: 0;
+  height: var(--app-h);
   max-width: 480px;
   margin: 0 auto;
   background: #f4f7fb;
@@ -193,6 +181,7 @@ input, select, textarea, button {
 
 .main-scroll {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior-x: none;
@@ -210,7 +199,7 @@ input, select, textarea, button {
 
 /* Compact, Narrow, Centered Bottom Floating Pill Bar sitting right over iPhone Home Indicator */
 .floating-pill-nav {
-  position: fixed;
+  position: absolute;
   left: 50%;
   transform: translateX(-50%);
   bottom: max(16px, calc(env(safe-area-inset-bottom) - 10px));
@@ -290,7 +279,7 @@ input, select, textarea, button {
 }
 
 .ai-fab {
-  position: fixed;
+  position: absolute;
   right: 16px;
   bottom: max(108px, calc(env(safe-area-inset-bottom, 0px) + 100px));
   height: 38px;

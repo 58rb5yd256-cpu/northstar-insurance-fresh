@@ -8,6 +8,10 @@
   function readMeasurements() {
     const app = document.querySelector('.app-shell') || document.getElementById('dashboardApp');
     const appBottom = app ? app.getBoundingClientRect().bottom : 'App container not found';
+    const nav = document.querySelector('.floating-pill-nav');
+    const navBottom = nav ? nav.getBoundingClientRect().bottom : 'Navigation not found';
+    const appHeight = window.getComputedStyle(document.documentElement).getPropertyValue('--app-h').trim();
+    const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
 
     if (!safeAreaProbe) {
       safeAreaProbe = document.createElement('div');
@@ -35,6 +39,9 @@
       ['visualViewport.height', typeof viewportHeight === 'number' ? viewportHeight + ' px' : viewportHeight],
       ['screen.height', window.screen.height + ' px'],
       ['App container bottom', typeof appBottom === 'number' ? appBottom.toFixed(2) + ' px' : appBottom],
+      ['--app-h', appHeight],
+      ['Navigation bar bottom', typeof navBottom === 'number' ? navBottom.toFixed(2) + ' px' : navBottom],
+      ['Standalone', String(standalone)],
       ['safe-area-inset-top', safeStyle.paddingTop],
       ['safe-area-inset-bottom', safeStyle.paddingBottom]
     ];
@@ -93,6 +100,10 @@
     panel.hidden = !panel.hidden;
     if (!panel.hidden) refreshPanel();
   }
+
+  ['resize', 'orientationchange', 'pageshow', 'visibilitychange'].forEach(eventName => {
+    window.addEventListener(eventName, refreshPanel);
+  });
 
   document.addEventListener('click', event => {
     if (!event.target.closest('.brand-3d-badge, .brand-shield-badge')) return;

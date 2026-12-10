@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="app-height.js"></script>
   <style>
     :root {
       --navy: #132245;
@@ -46,18 +47,13 @@
       user-select: text;
     }
 
-    html {
-      height: 100%;
-      background-color: #FFFFFF;
-    }
-
-    body {
-      height: 100%;
-      min-height: 0;
-      background: #FFFFFF;
+    html, body {
       margin: 0;
-      color: var(--text-primary);
+      width: 100%;
+      height: var(--app-h);
       overflow: hidden;
+      background: #FFFFFF;
+      color: var(--text-primary);
       overscroll-behavior: none;
     }
 
@@ -65,11 +61,10 @@
     .app-shell {
       position: fixed;
       top: 0;
-      right: 0;
-      bottom: 0;
       left: 0;
+      right: 0;
       width: 100%;
-      min-height: 0;
+      height: var(--app-h);
       max-width: 480px;
       margin: 0 auto;
       background: #FFFFFF;
@@ -79,21 +74,24 @@
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
     }
 
-    /* Screen Management: Strictly 100dvh, zero vertical or horizontal scroll */
+    /* Screens fill the screen-height app shell; each screen owns its scrolling. */
     .screen {
       position: absolute;
-      inset: 0;
+      top: 0;
+      left: 0;
       display: none;
       flex-direction: column;
       width: 100%;
+      height: 100%;
       background-color: var(--bg-page);
-      overflow: hidden;
-      animation: fadeSlideIn 0.2s ease-out;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: none;
     }
 
     .screen.active {
       display: flex;
-      min-height: 0;
       background: #FFFFFF;
     }
 
@@ -261,7 +259,10 @@
       justify-content: flex-start;
       gap: 16px;
       z-index: 4;
-      overflow: hidden;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: none;
     }
 
     /* Standard Sub-Page Top Header (Solid Pure White #FFFFFF seamlessly through Dynamic Island) */
@@ -311,7 +312,10 @@
       flex-direction: column;
       justify-content: space-between;
       background-color: #FFFFFF;
-      overflow: hidden;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: none;
     }
     /* Typography & Buttons */
     .h1-title {
@@ -1596,7 +1600,6 @@
       e.preventDefault();
     });
 
-    // Dynamically sync iPhone Dynamic Island / Status Bar background with active screen's top header
     // Navigate between screens smoothly
     function goTo(screenId) {
       document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
