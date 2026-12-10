@@ -101,9 +101,10 @@
     if (!panel.hidden) refreshPanel();
   }
 
-  ['resize', 'orientationchange', 'pageshow', 'visibilitychange'].forEach(eventName => {
+  ['resize', 'orientationchange', 'pageshow'].forEach(eventName => {
     window.addEventListener(eventName, refreshPanel);
   });
+  document.addEventListener('visibilitychange', refreshPanel);
 
   document.addEventListener('click', event => {
     if (!event.target.closest('.brand-3d-badge, .brand-shield-badge')) return;

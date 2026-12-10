@@ -11,7 +11,8 @@
   }
 
   updateAppHeight();
-  ['resize', 'orientationchange', 'pageshow', 'visibilitychange'].forEach(eventName => {
+  ['resize', 'orientationchange', 'pageshow'].forEach(eventName => {
     window.addEventListener(eventName, updateAppHeight);
   });
+  document.addEventListener('visibilitychange', updateAppHeight);
 })();
