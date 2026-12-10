@@ -79,10 +79,10 @@ input, select, textarea, button {
 
 /* Top Header — Pure Solid #FFFFFF seamlessly through Dynamic Island */
 .top-bar {
-  position: sticky;
+  position: relative;
   top: 0;
   background: #ffffff;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px 16px;
+  padding: env(safe-area-inset-top, 0px) 16px 10px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
