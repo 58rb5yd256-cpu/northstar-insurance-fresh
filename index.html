@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta id="meta-theme-color" name="theme-color" content="#0D1936" />
+  <meta name="theme-color" content="#0F1E3D" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Northstar Insurance — Private Client &amp; Estate</title>
@@ -59,7 +59,6 @@
       color: var(--text-primary);
       overflow: hidden;
       overscroll-behavior: none;
-      transition: background-color 0.2s ease;
     }
 
     /* Fixed App Shell: Fills 100% of any iPhone screen without zooming or scrolling */
@@ -842,7 +841,7 @@
     <!-- =========================================================
          SCREEN 1: PUBLIC WELCOME SCREEN (Full-Bleed Top Hero)
     ========================================================== -->
-    <section id="screen-welcome" class="screen active" data-theme="#132245">
+    <section id="screen-welcome" class="screen active">
       <div class="hero-top">
 <!-- Live Unsplash Happy Family Together at Home Photo (Auto-hides cleanly if offline in local file preview) -->
         <img class="hero-bg-img" src="https://images.unsplash.com/photo-1757524492552-d47a66a2b63e?auto=format&fit=crop&w=2400&q=90" alt="Contemporary family home exterior at dusk" onerror="this.remove()" />
@@ -929,7 +928,7 @@
     <!-- =========================================================
          SCREEN 2: SIGN IN SCREEN (Full-Bleed Top Hero + Empty Fields)
     ========================================================== -->
-    <section id="screen-signin" class="screen" data-theme="#132245">
+    <section id="screen-signin" class="screen">
       <div class="hero-top signin-hero">
 <img class="hero-bg-img" src="https://images.unsplash.com/photo-1757524492552-d47a66a2b63e?auto=format&fit=crop&w=2400&q=90" alt="Contemporary family home exterior at dusk" onerror="this.remove()" />
         <div class="hero-gradient-overlay"></div>
@@ -999,7 +998,7 @@
     <!-- =========================================================
          SCREEN 3: FORGOT PASSWORD (Clean Solid #FFFFFF Top Bar)
     ========================================================== -->
-    <section id="screen-forgot" class="screen" data-theme="#FFFFFF">
+    <section id="screen-forgot" class="screen">
       <div class="sub-header">
         <button class="nav-circle-btn" onclick="goTo('screen-signin')" aria-label="Back">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1033,7 +1032,7 @@
     <!-- =========================================================
          SCREEN 4: CREATE ACCOUNT - STEP 1 (Clean Solid #FFFFFF Top Bar)
     ========================================================== -->
-    <section id="screen-register-1" class="screen" data-theme="#FFFFFF">
+    <section id="screen-register-1" class="screen">
       <div class="sub-header">
         <button class="nav-circle-btn" onclick="goTo('screen-welcome')" aria-label="Back">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1081,7 +1080,7 @@
     <!-- =========================================================
          SCREEN 5: CREATE ACCOUNT - STEP 2 (Set Password & OTP)
     ========================================================== -->
-    <section id="screen-register-2" class="screen" data-theme="#FFFFFF">
+    <section id="screen-register-2" class="screen">
       <div class="sub-header">
         <button class="nav-circle-btn" onclick="goTo('screen-register-1')" aria-label="Back">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1124,7 +1123,7 @@
     <!-- =========================================================
          SCREEN 6: GET A QUOTE - STEP 1 (Coverage Selection)
     ========================================================== -->
-    <section id="screen-quote-1" class="screen" data-theme="#FFFFFF">
+    <section id="screen-quote-1" class="screen">
       <div class="sub-header">
         <button class="nav-circle-btn" onclick="goTo('screen-welcome')" aria-label="Back">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1179,7 +1178,7 @@
     <!-- =========================================================
          SCREEN 7: GET A QUOTE - STEP 2 (Quick Coverage Details)
     ========================================================== -->
-    <section id="screen-quote-2" class="screen" data-theme="#FFFFFF">
+    <section id="screen-quote-2" class="screen">
       <div class="sub-header">
         <button class="nav-circle-btn" onclick="goTo('screen-quote-1')" aria-label="Back">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1229,7 +1228,7 @@
     <!-- =========================================================
          SCREEN 8: GET A QUOTE - STEP 3 (Instant Price Result)
     ========================================================== -->
-    <section id="screen-quote-3" class="screen" data-theme="#FFFFFF">
+    <section id="screen-quote-3" class="screen">
       <div class="sub-header">
         <button class="nav-circle-btn" onclick="goTo('screen-quote-2')" aria-label="Back">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1263,7 +1262,7 @@
     <!-- =========================================================
          SCREEN 9: GUEST QUICK ACCESS — VIEW ID CARDS
     ========================================================== -->
-    <section id="screen-idcards" class="screen" data-theme="#FFFFFF">
+    <section id="screen-idcards" class="screen">
       <div class="sub-header">
         <button class="nav-circle-btn" onclick="goTo('screen-welcome')" aria-label="Back">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1349,7 +1348,7 @@
     <!-- =========================================================
          SCREEN 10: GUEST QUICK ACCESS — PAY MY BILL (STEP 1)
     ========================================================== -->
-    <section id="screen-paybill-1" class="screen" data-theme="#FFFFFF">
+    <section id="screen-paybill-1" class="screen">
       <div class="sub-header">
         <button class="nav-circle-btn" onclick="goTo('screen-welcome')" aria-label="Back">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1386,7 +1385,7 @@
     <!-- =========================================================
          SCREEN 11: GUEST QUICK ACCESS — PAY MY BILL (STEP 2)
     ========================================================== -->
-    <section id="screen-paybill-2" class="screen" data-theme="#FFFFFF">
+    <section id="screen-paybill-2" class="screen">
       <div class="sub-header">
         <button class="nav-circle-btn" onclick="goTo('screen-paybill-1')" aria-label="Back">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1443,7 +1442,7 @@
     <!-- =========================================================
          SCREEN 12: GUEST QUICK ACCESS — ROADSIDE ASSISTANCE
     ========================================================== -->
-    <section id="screen-roadside" class="screen" data-theme="#FFFFFF">
+    <section id="screen-roadside" class="screen">
       <div class="sub-header">
         <button class="nav-circle-btn" onclick="goTo('screen-welcome')" aria-label="Back">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1501,7 +1500,7 @@
     <!-- =========================================================
          SCREEN 13: GUEST QUICK ACCESS — REPORT A CLAIM
     ========================================================== -->
-    <section id="screen-claim" class="screen" data-theme="#FFFFFF">
+    <section id="screen-claim" class="screen">
       <div class="sub-header">
         <button class="nav-circle-btn" onclick="goTo('screen-welcome')" aria-label="Back">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1559,7 +1558,7 @@
     <!-- =========================================================
          FALLBACK OVERLAY WHEN DASHBOARD.HTML IS NOT IN FOLDER YET
     ========================================================== -->
-    <section id="screen-dashboard-handoff" class="screen" data-theme="#FFFFFF">
+    <section id="screen-dashboard-handoff" class="screen">
       <div class="sub-header">
         <button class="nav-circle-btn" onclick="goTo('screen-welcome')" aria-label="Sign Out">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
@@ -1601,21 +1600,12 @@
     });
 
     // Dynamically sync iPhone Dynamic Island / Status Bar background with active screen's top header
-    function syncStatusBarTheme(themeColor) {
-      const metaTheme = document.getElementById('meta-theme-color');
-      if (metaTheme) metaTheme.setAttribute('content', themeColor);
-      document.documentElement.style.backgroundColor = themeColor;
-      document.body.style.backgroundColor = themeColor;
-    }
-
     // Navigate between screens smoothly
     function goTo(screenId) {
       document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
       const target = document.getElementById(screenId);
       if (target) {
         target.classList.add('active');
-        const themeColor = target.getAttribute('data-theme') || '#FFFFFF';
-        syncStatusBarTheme(themeColor);
       }
     }
 

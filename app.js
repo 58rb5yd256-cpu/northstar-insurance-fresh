@@ -27,15 +27,6 @@ let touchStartX = 0;
 let touchStartY = 0;
 let toastTimer;
 
-function syncWhiteStatusBar() {
-  const themeMeta = document.getElementById('themeColorMeta');
-  const statusMeta = document.getElementById('statusBarStyleMeta');
-  if (themeMeta) themeMeta.setAttribute('content', '#ffffff');
-  if (statusMeta) statusMeta.setAttribute('content', 'default');
-  document.documentElement.style.backgroundColor = '#ffffff';
-  document.body.style.backgroundColor = '#ffffff';
-}
-
 function getActiveScrollContainer() {
   return document.getElementById('mainScroll');
 }
@@ -1172,7 +1163,6 @@ function initApp() {
   }
 
   appInitialized = true;
-  syncWhiteStatusBar();
   buildDashboardShell();
   renderList('homePoliciesList', POLICIES.slice(0, 3));
   renderList('allPoliciesList', POLICIES);
