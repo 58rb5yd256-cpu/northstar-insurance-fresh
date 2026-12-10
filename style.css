@@ -216,7 +216,7 @@ input, select, textarea, button {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 6px;
+  bottom: 2px !important;
   width: fit-content;
   max-width: 315px;
   height: 52px;
@@ -295,7 +295,7 @@ input, select, textarea, button {
 .ai-fab {
   position: fixed;
   right: 16px;
-  bottom: 66px;
+  bottom: 60px !important;
   height: 38px;
   padding: 0 13px;
   border-radius: 999px;
