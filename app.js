@@ -1160,7 +1160,18 @@ function openAiModal(prefill) {
   if (prefill) setTimeout(() => form.dispatchEvent(new Event('submit')), 200);
 }
 
+let appInitialized = false;
+
 function initApp() {
+  if (appInitialized) return;
+
+  const dashboardHost = document.getElementById('dashboardApp');
+  if (!dashboardHost) {
+    console.error('Northstar dashboard could not start: #dashboardApp was not found.');
+    return;
+  }
+
+  appInitialized = true;
   syncWhiteStatusBar();
   buildDashboardShell();
   renderList('homePoliciesList', POLICIES.slice(0, 3));
@@ -1169,4 +1180,8 @@ function initApp() {
   renderDashboardTab('home', 0);
 }
 
-document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', initApp) : initApp();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp, { once: true });
+} else {
+  initApp();
+}
