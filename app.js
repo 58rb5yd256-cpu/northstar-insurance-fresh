@@ -156,7 +156,7 @@ const POLICIES = [
       ['Monthly Premium', '$148.50 / month']
     ],
     benefits: ['24/7 Nationwide Roadside Assistance & 100-mile towing', 'OEM Replacement Parts & Rental Car ($75/day)'],
-    documents: ['Texas Auto Liability ID Card (PDF)', 'Auto Declarations Page 2026–2027']
+    documents: ['Texas Auto Liability ID Card (PDF)', 'Auto Declarations Page 2026–2027', 'Multi-Vehicle Schedule & Endorsements']
   },
   {
     id: 'home', group: 'property',
@@ -174,7 +174,7 @@ const POLICIES = [
       ['Monthly Premium', '$132.00 / month']
     ],
     benefits: ['Water backup, foundation & windstorm protection', 'Additional Living Expenses up to $250,000'],
-    documents: ['HO-5 Policy Declarations (PDF)', 'Mortgagee Evidence of Insurance']
+    documents: ['HO-5 Policy Declarations (PDF)', 'Mortgagee Evidence of Insurance', 'Scheduled Personal Property & Fine Art Rider']
   },
   {
     id: 'health', group: 'health',
@@ -191,7 +191,7 @@ const POLICIES = [
       ['Office Visit Copays', '$20 Primary Care / $40 Specialist / $150 ER']
     ],
     benefits: ['$0 Virtual Urgent Care 24/7', 'Mayo Clinic & MD Anderson Center of Excellence access'],
-    documents: ['Summary of Benefits & Coverage (SBC)', 'Digital Health ID Card (Front & Back)']
+    documents: ['Summary of Benefits & Coverage (SBC)', 'Digital Health & Rx ID Card (PDF)', 'PPO Network & Preventive Care Schedule']
   },
   {
     id: 'estate', group: 'life',
@@ -207,7 +207,7 @@ const POLICIES = [
       ['Probate Protection', 'Full Asset Titling & Pour-Over Will Active']
     ],
     benefits: ['Direct $5M life proceeds trust-routing protection', 'Durable Financial POA & Healthcare Directive on file'],
-    documents: ['Certificate of Trust (PDF)', 'Executed Pour-Over Will']
+    documents: ['Certificate of Trust (PDF)', 'Executed Pour-Over Will', 'Durable Financial POA & Healthcare Directive']
   },
   {
     id: 'umbrella', group: 'property',
@@ -222,7 +222,7 @@ const POLICIES = [
       ['Underlying Policies', 'Auto (#NS-88412) & Homeowners (#NS-77319)']
     ],
     benefits: ['Worldwide personal liability defense', 'Protects trust assets & home equity'],
-    documents: ['Umbrella Policy Certificate (PDF)']
+    documents: ['$3,000,000 Umbrella Policy Certificate (PDF)', 'Excess Liability Declarations Page']
   },
   {
     id: 'dental', group: 'health',
@@ -237,7 +237,7 @@ const POLICIES = [
       ['Vision Allowance', '$300 annual frame or contact lens allowance']
     ],
     benefits: ['100% Preventive cleanings & X-rays', '$10 annual eye exam copay'],
-    documents: ['Dental & Vision Schedule of Benefits']
+    documents: ['Dental & Vision Schedule of Benefits (PDF)', 'Member Benefit Certificate']
   },
   {
     id: 'travel', group: 'health',
@@ -252,7 +252,7 @@ const POLICIES = [
       ['Emergency MedEvac', '$250,000 24/7 Global Air Rescue']
     ],
     benefits: ['Primary rental car collision waiver worldwide', 'Flight-delay lounge pass'],
-    documents: ['Schengen & Global Visa Insurance Letter']
+    documents: ['Schengen & Global Visa Insurance Letter (PDF)', 'Global Executive Multi-Trip Certificate']
   },
   {
     id: 'pet', group: 'health',
@@ -267,7 +267,7 @@ const POLICIES = [
       ['Reimbursement Rate', '90% of eligible vet bills']
     ],
     benefits: ['Unlimited annual payout cap', '24/7 Vet Telehealth helpline'],
-    documents: ['Pet Policy Certificate (PDF)']
+    documents: ['Pet Policy Certificate — Max (PDF)', 'Wellness & Veterinary Coverage Schedule']
   }
 ];
 
@@ -673,91 +673,64 @@ function shareIdCard(title) {
   }
 }
 
-function openVaultDocumentPreview(doc) {
-  const documents = {
-    'Certificate of Trust (PDF)': {
-      numberLabel: 'Trust Number',
-      number: 'NS-EST-9901',
-      summary: [
-        'Trust entity: Ryan & Eleanor Davis Revocable Living Trust.',
-        'Successor trustee: Eleanor Davis.',
-        'Probate protection: Full asset titling and Pour-Over Will are listed as active.',
-        'The account summary lists life-proceeds trust-routing protection and a Durable Financial Power of Attorney and Healthcare Directive on file.'
-      ]
-    },
-    'Executed Pour-Over Will (PDF)': {
-      numberLabel: 'Trust Number',
-      number: 'NS-EST-9901',
-      summary: [
-        'The account identifies the Ryan & Eleanor Davis Revocable Living Trust.',
-        'Eleanor Davis is listed as successor trustee.',
-        'The estate summary describes the Pour-Over Will and full asset titling as active for probate protection.',
-        'The account summary also lists a Durable Financial Power of Attorney and Healthcare Directive on file.'
-      ]
-    },
-    'IRS Form 712 (PDF)': {
-      numberLabel: 'Policy Number',
-      number: 'NS-55108',
-      summary: [
-        'The document vault lists IRS Form 712 under the life-insurance and estate records.',
-        'Related policy: Term Life — Death Benefit Claim, insured Ryan Davis, beneficiary Eleanor Davis.',
-        'The policy record displays a $5,000,000.00 benefit and an Approved – Awaiting Payment status.',
-        'No completed IRS Form 712, tax valuation figures, or filed-form contents are attached in the account view.'
-      ]
-    },
-    'Auto Declarations (PDF)': {
-      numberLabel: 'Policy Number',
-      number: 'NS-88412',
-      summary: [
-        'Covered vehicles: 2025 Honda Accord Touring and 2024 BMW X5 xDrive40i.',
-        'Rated drivers: Eleanor Davis (Primary) and Marcus Davis (Occasional).',
-        'Displayed bodily-injury limit: $500,000 per accident; property-damage limit: $250,000.',
-        'Collision deductible: $500. Comprehensive deductible: $250.',
-        'The policy summary lists 24/7 roadside assistance and rental-car coverage.'
-      ]
-    },
-    'Home Declarations (PDF)': {
-      numberLabel: 'Policy Number',
-      number: 'NS-77319',
-      summary: [
-        'Insured property: 412 Oak Ridge Dr, Austin, TX 78746.',
-        'Dwelling Coverage (A): $1,250,000 guaranteed replacement cost.',
-        'Personal Property (C): $625,000 scheduled valuables and contents.',
-        'All-peril deductible: $2,500; wind/hail deductible: 1%.',
-        'The policy summary lists water-backup, foundation and windstorm protection, plus Additional Living Expenses up to $250,000.'
-      ]
-    }
-  };
-  const record = documents[doc];
-  if (!record) return;
+function escapeDocumentHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[char]));
+}
 
+function downloadPolicyDocument(policy, title) {
+  const details = (policy.details || []).map(([label, value]) => `<tr><th>${escapeDocumentHtml(label)}</th><td>${escapeDocumentHtml(value)}</td></tr>`).join('');
+  const benefits = (policy.benefits || []).map(item => `<li>${escapeDocumentHtml(item)}</li>`).join('');
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeDocumentHtml(title)}</title><style>body{font:15px/1.55 Arial,sans-serif;color:#17233d;max-width:850px;margin:36px auto;padding:0 22px}header{border-bottom:3px solid #d5a33b;padding-bottom:16px;margin-bottom:22px}h1{font-size:23px;margin:0 0 5px}h2{font-size:16px;margin:24px 0 9px;color:#1b315e}.meta{font-size:12px;color:#52617a;letter-spacing:.02em}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px;border-bottom:1px solid #e3e8ef;vertical-align:top}th{width:38%;color:#5b6678;font-weight:600}li{margin:7px 0}.foot{margin-top:28px;padding-top:12px;border-top:1px solid #e3e8ef;color:#5b6678;font-size:12px}</style></head><body><header><div class="meta">NORTHSTAR INSURANCE — PRIVATE CLIENT &amp; ESTATE</div><h1>${escapeDocumentHtml(title)}</h1><div class="meta">Northstar Private Client Portal • Member ID: NS-904821 • Updated Dec 11, 2026.</div></header><table><tr><th>Policy Number</th><td>${escapeDocumentHtml(policy.policyNumber)}</td></tr><tr><th>Member</th><td>Eleanor Davis</td></tr><tr><th>Coverage Limit / Value</th><td>${escapeDocumentHtml(policy.limit)} — ${escapeDocumentHtml(policy.limitSub)}</td></tr><tr><th>Effective Dates</th><td>Not specified in account data</td></tr><tr><th>Policy Record</th><td>${escapeDocumentHtml(policy.title)} • ${escapeDocumentHtml(policy.status)}</td></tr></table><h2>Policy Details</h2><table>${details}</table><h2>Summary</h2><p>${escapeDocumentHtml(policy.summary || '')}</p><ul>${benefits}</ul><div class="foot">Northstar Private Client Portal • Member ID: NS-904821 • Updated Dec 11, 2026.</div></body></html>`;
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const safeName = String(title).replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
+  link.href = url;
+  link.download = `northstar-${safeName || 'policy-document'}.html`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function openPolicyDocument(policy, title) {
+  if (!policy) return;
+  const details = (policy.details || []).map(([label, value]) => el('div', { className: 'ledger-row', style: 'align-items:flex-start;' }, [
+    el('span', { style: 'font-size:12px;color:var(--muted);' }, [label]),
+    el('strong', { style: 'font-size:12px;text-align:right;max-width:62%;' }, [value])
+  ]));
+  const summaryItems = [
+    policy.summary,
+    ...(policy.benefits || [])
+  ].filter(Boolean);
   openModalNodes([
-    modalHeader('Northstar Insurance • Document Preview', doc.replace(' (PDF)', '')),
-    el('div', { style: 'font-size:10px;font-weight:800;letter-spacing:.08em;color:#9a7228;text-transform:uppercase;margin:0 0 10px;' }, ['Account information preview • Not an issued document']),
+    modalHeader('Northstar Insurance • Policy Document', title),
+    el('div', { style: 'font-size:10px;font-weight:800;letter-spacing:.035em;color:#52617a;background:#f1f5f9;border:1px solid #dbe3ed;border-radius:9px;padding:10px 12px;margin:0 0 12px;' }, ['Northstar Private Client Portal • Member ID: NS-904821 • Updated Dec 11, 2026.']),
     el('div', { className: 'card-box' }, [
-      ['Document', doc],
-      [record.numberLabel, record.number],
-      ['Effective Date', 'Not listed in the account view'],
-      ['Account Holder', 'Eleanor Davis']
+      ['Document Title', title],
+      ['Policy Number', policy.policyNumber],
+      ['Member', 'Eleanor Davis'],
+      ['Coverage Limit / Value', policy.limit + ' • ' + policy.limitSub],
+      ['Effective Dates', 'Not specified in account data'],
+      ['Policy Status', policy.status]
     ].map(([label, value]) => el('div', { className: 'ledger-row', style: 'align-items:flex-start;' }, [
       el('span', { style: 'font-size:12px;color:var(--muted);' }, [label]),
       el('strong', { style: 'font-size:12px;text-align:right;max-width:62%;' }, [value])
     ]))),
-    el('h3', { style: 'font-size:14px;font-weight:800;color:var(--navy-deep);margin:14px 0 8px;' }, ['Legal & Coverage Summary']),
-    el('div', { className: 'card-box' }, [
-      ...record.summary.map(line => el('p', { style: 'font-size:12.5px;line-height:1.55;color:#334155;margin:0 0 9px;' }, [line])),
-      el('p', { style: 'font-size:11px;line-height:1.5;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;' }, ['This preview reflects information displayed in the account. It is not an issued certificate, executed legal instrument, filed tax form, or insurer declarations page. The source PDF is not attached.'])
-    ]),
-    el('button', {
-      type: 'button',
-      className: 'btn-navy',
-      disabled: true,
-      style: 'opacity:.62;cursor:not-allowed;',
-      title: 'The source PDF is not attached to this account.'
-    }, ['Official PDF Not Attached'])
+    el('h3', { style: 'font-size:14px;font-weight:800;color:var(--navy-deep);margin:14px 0 8px;' }, ['Policy Schedule & Details']),
+    el('div', { className: 'card-box' }, details),
+    el('h3', { style: 'font-size:14px;font-weight:800;color:var(--navy-deep);margin:14px 0 8px;' }, ['Summary']),
+    el('ul', { style: 'padding-left:19px;margin:0 0 14px;' }, summaryItems.map(item => el('li', { style: 'font-size:12.5px;line-height:1.5;margin:0 0 8px;color:#334155;' }, [item]))),
+    el('button', { type: 'button', className: 'btn-navy', onClick: () => downloadPolicyDocument(policy, title) }, ['Download HTML Summary'])
   ]);
 }
 
+function openVaultDocumentPreview(doc) {
+  const policy = POLICIES.find(item => item.documents.includes(doc));
+  if (policy) openPolicyDocument(policy, doc);
+}
 function buildIdCardsTab() {
   const autoCardContainer = el('div', { id: 'autoIdCardMount' });
   const healthCardContainer = el('div', { id: 'healthIdCardMount' });
@@ -788,24 +761,14 @@ function buildIdCardsTab() {
     el('span', { style: 'font-size:17px;color:var(--gold);' }, ['•'])
   ])));
 
-  const vaultDocs = [
-    'Certificate of Trust (PDF)',
-    'Executed Pour-Over Will (PDF)',
-    'IRS Form 712 (PDF)',
-    'Auto Declarations (PDF)',
-    'Home Declarations (PDF)'
-  ];
-  const documentVault = el('div', { className: 'card-box' }, vaultDocs.map(doc => el('div', { className: 'ledger-row' }, [
-    el('div', null, [
+  const vaultDocs = POLICIES.flatMap(policy => policy.documents.map(doc => ({ policy, doc })));
+  const documentVault = el('div', { className: 'card-box' }, vaultDocs.map(({ policy, doc }) => el('div', { className: 'ledger-row', style: 'align-items:center;gap:8px;' }, [
+    el('div', { style: 'flex:1;min-width:0;' }, [
       el('div', { style: 'font-size:12.5px;font-weight:700;color:var(--navy-deep);' }, [doc]),
-      el('div', { style: 'font-size:10.5px;color:var(--muted);margin-top:2px;' }, ['Estate & policy document vault'])
+      el('div', { style: 'font-size:10.5px;color:var(--muted);margin-top:2px;' }, [policy.category + ' • #' + policy.policyNumber])
     ]),
-    el('button', {
-      type: 'button',
-      className: 'text-action-btn',
-      style: 'margin:0;font-size:12px;',
-      onClick: () => openVaultDocumentPreview(doc)
-    }, ['View'])
+    el('button', { type: 'button', className: 'text-action-btn', style: 'margin:0;font-size:12px;', onClick: () => openPolicyDocument(policy, doc) }, ['View']),
+    el('button', { type: 'button', className: 'text-action-btn', style: 'margin:0;font-size:12px;', onClick: () => downloadPolicyDocument(policy, doc) }, ['Download'])
   ])));
 
   const supportServices = el('div', { className: 'card-box' }, [
@@ -1001,9 +964,10 @@ function openPolicyDetail(id) {
     el('h3', { style: 'font-size:13.5px;font-weight:800;margin:10px 0 6px;' }, ['Included Coverages & Benefits']),
     el('ul', { style: 'padding-left:18px;margin-bottom:14px;' }, p.benefits.map(b => el('li', { style: 'margin-bottom:6px;font-size:13px;' }, [b]))),
     el('h3', { style: 'font-size:13.5px;font-weight:800;margin:10px 0 6px;' }, ['Policy Documents']),
-    el('div', { className: 'card-box' }, p.documents.map(doc => el('div', { className: 'ledger-row' }, [
-      el('span', { style: 'font-size:13px;font-weight:600;' }, [doc]),
-      el('button', { type: 'button', className: 'text-action-btn', style: 'margin:0;font-size:12.5px;', onClick: () => showToast(`Downloaded ${doc}`) }, ['Download'])
+    el('div', { className: 'card-box' }, p.documents.map(doc => el('div', { className: 'ledger-row', style: 'align-items:center;gap:8px;' }, [
+      el('span', { style: 'font-size:12.5px;font-weight:600;flex:1;min-width:0;' }, [doc]),
+      el('button', { type: 'button', className: 'text-action-btn', style: 'margin:0;font-size:12px;', onClick: () => openPolicyDocument(p, doc) }, ['View']),
+      el('button', { type: 'button', className: 'text-action-btn', style: 'margin:0;font-size:12px;', onClick: () => downloadPolicyDocument(p, doc) }, ['Download'])
     ]))),
     el('button', {
       type: 'button',
