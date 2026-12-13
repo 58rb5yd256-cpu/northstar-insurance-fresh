@@ -1167,22 +1167,110 @@ function openProfileModal() {
 }
 
 function openNewClaimModal() {
-  openDashboardScreen('Start a New Claim', '24/7 Claims Center', [
-    el('form', {
-      onSubmit: e => {
-        e.preventDefault();
-        switchTab('claims');
-        showToast('New claim #CLM-95104 submitted!');
-      }
-    }, [
-      el('label', { style: 'font-size:12px;font-weight:700;' }, ['Select Policy']),
-      el('select', { className: 'form-input' }, ['Auto (#NS-88412)', 'Homeowners (#NS-77319)', 'Health (#NS-66204)', 'Umbrella (#NS-44102)'].map(o => el('option', null, [o]))),
-      el('label', { style: 'font-size:12px;font-weight:700;' }, ['Incident Description']),
-      el('textarea', { className: 'form-input', style: 'height:82px;padding-top:8px;', placeholder: 'Describe what happened...', required: 'true' }),
-      el('button', { type: 'submit', className: 'btn-navy' }, ['Submit Claim'])
-    ])
-  ]);
+  const claim = { policy: 'Auto Insurance • #NS-88412', type: 'Auto accident', date: '', location: '', description: '', photos: [] };
+  let step = 1;
+  const root = el('div', { className: 'claim-wizard' });
+  const fieldLabel = text => el('label', { style: 'display:block;font-size:12px;font-weight:700;color:var(--navy-deep);margin:12px 0 5px;' }, [text]);
+  const inputStyle = 'width:100%;min-height:46px;border:1.5px solid #cbd5e1;border-radius:10px;padding:10px 12px;background:#fff;font-size:16px;color:#0f172a;';
+  const render = () => {
+    root.replaceChildren();
+    if (step <= 4) {
+      root.appendChild(el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;' }, [
+        el('strong', { style: 'font-size:12px;color:var(--navy-deep);' }, ['STEP ' + step + ' OF 4']),
+        el('span', { style: 'font-size:11px;color:var(--muted);' }, [['Policy & incident','Date & location','Details & photos','Review'][step - 1]])
+      ]));
+      const track = el('div', { style: 'height:5px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:18px;' });
+      track.appendChild(el('div', { style: 'height:100%;width:' + (step * 25) + '%;background:linear-gradient(90deg,var(--navy),var(--gold));border-radius:99px;' }));
+      root.appendChild(track);
+    }
+    if (step === 1) {
+      root.appendChild(el('h3', { style: 'font-size:16px;font-weight:800;color:var(--navy-deep);' }, ['Which policy is affected?']));
+      root.appendChild(fieldLabel('Select policy'));
+      const policy = el('select', { style: inputStyle });
+      ['Auto Insurance • #NS-88412','Homeowners • #NS-77319','Health & Medical • #NS-66204','Umbrella • #NS-44102'].forEach(value => policy.appendChild(el('option', { value }, [value])));
+      policy.value = claim.policy;
+      policy.addEventListener('change', () => { claim.policy = policy.value; });
+      root.appendChild(policy);
+      root.appendChild(fieldLabel('What happened?'));
+      const type = el('select', { style: inputStyle });
+      ['Auto accident','Glass damage','Weather / hail','Property damage','Medical / health event','Other'].forEach(value => type.appendChild(el('option', { value }, [value])));
+      type.value = claim.type;
+      type.addEventListener('change', () => { claim.type = type.value; });
+      root.appendChild(type);
+      root.appendChild(el('p', { style: 'font-size:12px;color:var(--muted);margin-top:12px;' }, ['Choose the policy and incident category that best match your report.']));
+    } else if (step === 2) {
+      root.appendChild(el('h3', { style: 'font-size:16px;font-weight:800;color:var(--navy-deep);' }, ['When and where did it happen?']));
+      root.appendChild(fieldLabel('Date of incident'));
+      const date = el('input', { type: 'date', style: inputStyle, max: new Date().toISOString().slice(0,10), value: claim.date });
+      date.addEventListener('change', () => { claim.date = date.value; });
+      root.appendChild(date);
+      root.appendChild(fieldLabel('Incident location'));
+      const location = el('input', { type: 'text', style: inputStyle, placeholder: 'Street, city, state or ZIP', value: claim.location, autocomplete: 'street-address' });
+      location.addEventListener('input', () => { claim.location = location.value; });
+      root.appendChild(location);
+      root.appendChild(el('p', { style: 'font-size:12px;color:var(--muted);margin-top:12px;' }, ['If the exact address is unknown, enter the nearest street or landmark.']));
+    } else if (step === 3) {
+      root.appendChild(el('h3', { style: 'font-size:16px;font-weight:800;color:var(--navy-deep);' }, ['Tell us what happened']));
+      root.appendChild(fieldLabel('Incident description'));
+      const description = el('textarea', { style: inputStyle + 'min-height:118px;resize:vertical;', placeholder: 'Describe what happened, the damage or loss, and anyone involved.' });
+      description.value = claim.description;
+      description.addEventListener('input', () => { claim.description = description.value; });
+      root.appendChild(description);
+      root.appendChild(fieldLabel('Photos or supporting images (optional)'));
+      const files = el('input', { type: 'file', accept: 'image/*', multiple: 'multiple', style: 'width:100%;font-size:16px;padding:10px 0;' });
+      files.addEventListener('change', () => {
+        claim.photos = Array.from(files.files || []).map(file => file.name);
+        renderPhotoNames();
+      });
+      root.appendChild(files);
+      const photoList = el('div', { id: 'claimPhotoNames', style: 'font-size:12px;color:var(--muted);margin-top:4px;' });
+      root.appendChild(photoList);
+      const renderPhotoNames = () => {
+        photoList.textContent = claim.photos.length ? claim.photos.join(' • ') : 'No photos selected.';
+      };
+      renderPhotoNames();
+      root.appendChild(el('p', { style: 'font-size:11px;color:var(--muted);margin-top:10px;' }, ['Selected images stay on this device in this prototype; they are not uploaded to an insurer.']));
+    } else if (step === 4) {
+      root.appendChild(el('h3', { style: 'font-size:16px;font-weight:800;color:var(--navy-deep);' }, ['Review your claim report']));
+      const rows = [
+        ['Policy', claim.policy], ['Incident', claim.type], ['Date', claim.date], ['Location', claim.location], ['Description', claim.description], ['Photos', claim.photos.length ? claim.photos.join(', ') : 'None attached']
+      ];
+      root.appendChild(el('div', { className: 'card-box', style: 'margin-top:14px;' }, rows.map(([label,value]) => el('div', { className: 'ledger-row', style: 'align-items:flex-start;' }, [
+        el('span', { style: 'font-size:11.5px;color:var(--muted);min-width:82px;' }, [label]),
+        el('strong', { style: 'font-size:12px;text-align:right;max-width:68%;overflow-wrap:anywhere;' }, [value || '—'])
+      ]))));
+      root.appendChild(el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;' }, ['Please check these details. Selecting Submit creates a demo claim record for this prototype; it does not send a real claim to an insurance company.']));
+    }
+    if (step <= 4) {
+      const actions = el('div', { style: 'display:flex;gap:10px;margin-top:18px;' });
+      if (step > 1) actions.appendChild(el('button', { type: 'button', className: 'btn-outline', style: 'flex:1;height:46px;', onClick: () => { step -= 1; render(); } }, ['Back']));
+      actions.appendChild(el('button', { type: 'button', className: 'btn-navy', style: 'flex:2;', onClick: next }, [step === 4 ? 'Submit Claim Report' : 'Continue']));
+      root.appendChild(actions);
+      if (step === 1) root.appendChild(el('button', { type: 'button', style: 'width:100%;border:0;background:transparent;color:var(--muted);padding:14px;font-size:13px;', onClick: closeDashboardScreen }, ['Cancel']));
+    }
+  };
+  const next = () => {
+    if (step === 2) {
+      if (!claim.date || !claim.location.trim()) { showToast('Enter the incident date and location to continue.'); return; }
+      if (claim.date > new Date().toISOString().slice(0,10)) { showToast('The incident date cannot be in the future.'); return; }
+    }
+    if (step === 3 && claim.description.trim().length < 15) { showToast('Please add a little more detail about what happened.'); return; }
+    if (step < 4) { step += 1; render(); return; }
+    const confirmation = el('div', { className: 'card-box', style: 'text-align:center;padding:26px 18px;' }, [
+      el('div', { style: 'width:58px;height:58px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;background:#e8f5ed;color:#16834a;font-size:30px;font-weight:800;' }, ['✓']),
+      el('h3', { style: 'font-size:18px;font-weight:800;color:var(--navy-deep);' }, ['Claim report created']),
+      el('p', { style: 'font-size:12px;color:var(--muted);margin:8px 0 16px;' }, ['Your demo claim reference is']),
+      el('strong', { style: 'font-size:19px;color:var(--navy);' }, ['#CLM-95104']),
+      el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;margin:14px 0 18px;' }, ['This is a prototype confirmation only. No real claim was submitted and no adjuster has been assigned.']),
+      el('button', { type: 'button', className: 'btn-navy', onClick: () => { closeDashboardScreen(); switchTab('claims'); } }, ['Return to Claims'])
+    ]);
+    root.replaceChildren(confirmation);
+    showToast('Demo claim #CLM-95104 created.');
+  };
+  render();
+  openDashboardScreen('File a Claim', 'Claims Center • Guided Report', [root]);
 }
+
 
 function openRoadsideModal() {
   openDashboardScreen('Roadside Help', '24/7 Emergency Dispatch', [
