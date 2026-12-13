@@ -22,9 +22,6 @@ document.addEventListener('touchend', e => {
 const navStack = [{ tab: 'home', scroll: 0 }];
 let currentDashTab = 'home';
 let isHandlingPop = false;
-let isEdgeSwiping = false;
-let touchStartX = 0;
-let touchStartY = 0;
 let toastTimer;
 
 function getActiveScrollContainer() {
@@ -83,29 +80,8 @@ window.addEventListener('popstate', () => {
   } catch (error) {}
 });
 
-/* Left-Edge Swipe Back */
-document.addEventListener('touchstart', e => {
-  if (e.touches.length !== 1) return;
-  const x = e.touches[0].clientX;
-  const y = e.touches[0].clientY;
-  if (x <= 24 && (navStack.length > 1 || document.getElementById('modalBackdrop')?.classList.contains('open'))) {
-    isEdgeSwiping = true;
-    touchStartX = x;
-    touchStartY = y;
-  } else {
-    isEdgeSwiping = false;
-  }
-}, { passive: true });
-
-document.addEventListener('touchend', e => {
-  if (!isEdgeSwiping) return;
-  isEdgeSwiping = false;
-  const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
-  const dy = Math.abs((e.changedTouches[0]?.clientY || 0) - touchStartY);
-  if (dx > 65 && dy < 60) {
-    goBackOneStep(false);
-  }
-}, { passive: true });
+/* iOS back navigation is handled through popstate only.
+   A second touch-driven back handler can race the native edge gesture. */
 
 function showToast(msg) {
   const t = document.getElementById('globalToast');
@@ -1157,19 +1133,12 @@ async function initApp() {
 
   renderList('homePoliciesList', POLICIES.slice(0, 3));
   renderList('allPoliciesList', POLICIES);
-  // Make the authenticated dashboard the only reachable back destination.
-  // iOS Home Screen web apps can complete the native edge-swipe before a
-  // popstate handler gets a chance to restore the page. Seed same-page entries
-  // so even that native gesture cannot expose the welcome document.
+  // Establish one same-document dashboard guard. The popstate handler below
+  // restores this guard when the signed-in root is reached; a large stack of
+  // duplicate entries is unnecessary and can confuse iOS back navigation.
   try {
     window.history.replaceState({ northstarDashboardRoot: true, depth: 0 }, '');
-    for (let guard = 1; guard <= 40; guard += 1) {
-      window.history.pushState({
-        northstarDashboardGuard: true,
-        depth: 0,
-        guard
-      }, '');
-    }
+    window.history.pushState({ northstarDashboardGuard: true, depth: 0 }, '');
   } catch (e) {}
   renderDashboardTab('home', 0);
 }
