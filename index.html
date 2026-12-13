@@ -1787,6 +1787,55 @@
       }
     }
 
+    function showPasswordRecoveryForm() {
+      goTo('screen-forgot');
+      const body = document.querySelector('#screen-forgot .sub-body');
+      if (!body) return;
+      body.innerHTML = `
+        <div>
+          <h2 class="h1-title" style="font-size:21px;">Choose a new password</h2>
+          <p class="subtitle">Create a new password for your Northstar account.</p>
+          <form id="new-password-form" style="margin-top:18px;">
+            <div class="form-group">
+              <label class="form-label" for="new-password">New Password</label>
+              <input id="new-password" class="form-input" type="password" minlength="8" autocomplete="new-password" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="confirm-new-password">Confirm New Password</label>
+              <input id="confirm-new-password" class="form-input" type="password" minlength="8" autocomplete="new-password" required />
+            </div>
+            <button type="submit" class="btn-gold">Update Password</button>
+          </form>
+        </div>`;
+      document.getElementById('new-password-form').addEventListener('submit', async function(event) {
+        event.preventDefault();
+        const password = document.getElementById('new-password').value;
+        const confirm = document.getElementById('confirm-new-password').value;
+        if (password.length < 8) { showToast('Use a password with at least 8 characters.'); return; }
+        if (password !== confirm) { showToast('Your passwords do not match.'); return; }
+        const button = event.currentTarget.querySelector('button[type="submit"]');
+        button.disabled = true;
+        button.textContent = 'Updating…';
+        try {
+          const { error } = await window.northstarSupabase.auth.updateUser({ password });
+          if (error) throw error;
+          await window.northstarSupabase.auth.signOut();
+          showToast('Your password has been updated. Please sign in.');
+          goTo('screen-signin');
+        } catch (error) {
+          showToast(error.message || 'Password could not be updated. Request a new reset link.');
+          button.disabled = false;
+          button.textContent = 'Update Password';
+        }
+      });
+    }
+
+    window.northstarSupabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setTimeout(showPasswordRecoveryForm, 0);
+      }
+    });
+
     // Redirect directly to dashboard.html (with clean fallback if testing standalone in Canvas)
     function completeToDashboard(msg) {
       showToast(msg);
