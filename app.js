@@ -108,8 +108,9 @@ function showToast(msg) {
 
 async function handleLogout() {
   closeModal();
-  if (sessionStorage.getItem('northstarDemoSession')) {
+  if (sessionStorage.getItem('northstarDemoSession') || localStorage.getItem('northstarDemoSession')) {
     sessionStorage.removeItem('northstarDemoSession');
+    localStorage.removeItem('northstarDemoSession');
     showToast('Demo session ended.');
     window.location.replace('index.html');
     return;
@@ -1136,7 +1137,12 @@ async function initApp() {
     return;
   }
 
-  const isDemoSession = Boolean(sessionStorage.getItem('northstarDemoSession'));
+  let isDemoSession = false;
+  try {
+    isDemoSession = Boolean(sessionStorage.getItem('northstarDemoSession') || localStorage.getItem('northstarDemoSession'));
+  } catch (storageError) {
+    console.warn('Northstar demo session storage could not be read.', storageError);
+  }
 
   if (!isDemoSession) {
     try {
