@@ -1113,7 +1113,7 @@
               <input class="form-input" type="email" placeholder="Enter your email address" required />
             </div>
             <button type="submit" class="btn-gold" style="margin-top: 4px;">Continue to Step 2</button>
-            <p style="font-size:10.5px;line-height:1.4;color:var(--text-muted);margin-top:8px;">Policy ownership verification is not connected to insurer records in this portal.</p>
+            <p style="font-size:10.5px;line-height:1.4;color:var(--text-muted);margin-top:8px;">Enter the details associated with your insurance policy.</p>
           </form>
         </div>
 
@@ -1142,13 +1142,9 @@
           </div>
 
           <h2 class="h1-title" style="font-size: 21px;">Secure your account</h2>
-          <p class="subtitle">Demo registration: enter the demo code <strong>246810</strong> below and set your password. No email will be sent and no real policy details are verified.</p>
+          <p class="subtitle">Create a password to secure your Northstar Insurance account.</p>
 
           <form id="registration-step-2-form" style="margin-top: 14px;" onsubmit="handleRegistrationStep2(event)">
-            <div class="form-group">
-              <label class="form-label">6-Digit Verification Code</label>
-              <input class="form-input" type="text" maxlength="6" placeholder="000000" required />
-            </div>
             <div class="form-group">
               <label class="form-label">Create Password</label>
               <input class="form-input" type="password" placeholder="Minimum 8 characters" required />
@@ -1601,34 +1597,6 @@
         <div style="height: 2px;"></div>
       </div>
     </section>
-    <!-- =========================================================
-         FALLBACK OVERLAY WHEN DASHBOARD.HTML IS NOT IN FOLDER YET
-    ========================================================== -->
-    <section id="screen-dashboard-handoff" class="screen">
-      <div class="sub-header">
-        <button class="nav-circle-btn" onclick="goTo('screen-welcome')" aria-label="Sign Out">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <span class="sub-header-title">Authentication Complete</span>
-        <div style="width: 36px;"></div>
-      </div>
-      <div class="sub-body" style="justify-content: center; align-items: center; text-align: center;">
-        <div class="brand-3d-badge" style="width: 64px; height: 64px; border-radius: 17px; margin-bottom: 16px;">
-          <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
-            <path d="M32 5L54 14V31C54 45.5 44.5 55.8 32 60C19.5 55.8 10 45.5 10 31V14L32 5Z" fill="#182D5C" stroke="#E8AC38" stroke-width="3.5"/>
-            <polygon points="32,14 36,27 49,31 36,35 32,48 28,35 15,31 28,27" fill="#E8AC38"/>
-            <circle cx="32" cy="31" r="3.5" fill="#132245" stroke="#FFE08C" stroke-width="1.5"/>
-          </svg>
-        </div>
-        <span class="active-pill" style="background: #DCFCE7; color: #166534; border-color: #86EFAC; margin-bottom: 10px;">SESSION VERIFIED</span>
-        <h2 class="h1-title" style="font-size: 22px;">Redirecting to dashboard.html</h2>
-        <p id="handoff-msg" class="subtitle" style="max-width: 300px; margin: 8px auto 22px;">
-          Place <strong>dashboard.html</strong> in the same folder as this <strong>index.html</strong> file so signing in opens your Northstar Insurance dashboard automatically.
-        </p>
-        <button class="btn-navy" onclick="goTo('screen-welcome')">Back to Welcome Screen</button>
-      </div>
-    </section>
-
   </div>
 
   <div id="toast" class="toast"></div>
@@ -1687,6 +1655,7 @@
         const { data, error } = await window.northstarSupabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         if (!data.session) throw new Error('Sign-in did not create a session. Please try again.');
+        sessionStorage.setItem('northstarDashboardHandoff', 'true');
         window.location.replace('dashboard.html');
       } catch (error) {
         showToast(error.message || 'Unable to sign in. Check your details and try again.');
@@ -1696,13 +1665,15 @@
 
     let northstarRegistrationEmail = '';
     let northstarRegistrationLastName = '';
-    const NORTHSTAR_DEMO_OTP = '246810';
+    let northstarRegistrationPolicyNumber = '';
+    let northstarRegistrationDateOfBirth = '';
 
     function handleRegistrationStep1(e) {
       e.preventDefault();
       const fields = e.currentTarget.querySelectorAll('input');
       const policyNumber = fields[0].value.trim();
       const lastName = fields[1].value.trim();
+      const dateOfBirth = fields[2].value;
       const email = fields[3].value.trim().toLowerCase();
       if (!policyNumber || !lastName || !email) {
         showToast('Complete all policy details to continue.');
@@ -1710,43 +1681,52 @@
       }
       northstarRegistrationEmail = email;
       northstarRegistrationLastName = lastName;
+      northstarRegistrationPolicyNumber = policyNumber;
+      northstarRegistrationDateOfBirth = dateOfBirth;
       goTo('screen-register-2');
     }
 
-    function handleRegistrationStep2(e) {
+    async function handleRegistrationStep2(e) {
       e.preventDefault();
       const form = e.currentTarget;
       const fields = form.querySelectorAll('input');
-      const token = fields[0].value.trim();
-      const password = fields[1].value;
-      const confirmation = fields[2].value;
+      const password = fields[0].value;
+      const confirmation = fields[1].value;
       const button = form.querySelector('button[type="submit"]');
 
-      if (!northstarRegistrationEmail) {
-        showToast('Please return to Step 1 and enter your email address.');
+      if (!northstarRegistrationEmail || !northstarRegistrationPolicyNumber) {
+        showToast('Please return to Step 1 and enter your account details.');
         goTo('screen-register-1');
         return;
       }
       if (password.length < 8) { showToast('Use a password with at least 8 characters.'); return; }
       if (password !== confirmation) { showToast('Your passwords do not match.'); return; }
-      if (!/^\d{6}$/.test(token) || token !== NORTHSTAR_DEMO_OTP) {
-        showToast('For this demo, enter code 246810.');
-        return;
-      }
 
-      if (button) { button.disabled = true; button.textContent = 'Opening Demo…'; }
+      if (button) { button.disabled = true; button.textContent = 'Creating Account…'; }
       try {
-        const demoSession = JSON.stringify({
+        const { data, error } = await window.northstarSupabase.auth.signUp({
           email: northstarRegistrationEmail,
-          lastName: northstarRegistrationLastName,
-          createdAt: new Date().toISOString()
+          password,
+          options: {
+            data: {
+              policy_number: northstarRegistrationPolicyNumber,
+              last_name: northstarRegistrationLastName,
+              date_of_birth: northstarRegistrationDateOfBirth
+            },
+            emailRedirectTo: window.location.origin + window.location.pathname
+          }
         });
-        sessionStorage.setItem('northstarDemoSession', demoSession);
-        localStorage.setItem('northstarDemoSession', demoSession);
-        showToast('Demo access ready. No email was sent and no real account was created.');
-        window.location.replace('dashboard.html');
+        if (error) throw error;
+        if (data.session) {
+          sessionStorage.setItem('northstarDashboardHandoff', 'true');
+          window.location.replace('dashboard.html');
+          return;
+        }
+        showToast('Account created. Check your email for the confirmation link, then sign in.');
+        goTo('screen-signin');
       } catch (error) {
-        showToast('Demo access could not be started in this browser. Please allow website storage and try again.');
+        showToast(error.message || 'Account creation could not be completed. Please try again.');
+      } finally {
         if (button) { button.disabled = false; button.textContent = 'Complete Registration'; }
       }
     }
