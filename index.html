@@ -1729,7 +1729,7 @@
       }
       if (password.length < 8) { showToast('Use a password with at least 8 characters.'); return; }
       if (password !== confirmation) { showToast('Your passwords do not match.'); return; }
-      if (!/^\\d{6}$/.test(token) || token !== NORTHSTAR_DEMO_OTP) {
+      if (!/^\d{6}$/.test(token) || token !== NORTHSTAR_DEMO_OTP) {
         showToast('For this demo, enter code 246810.');
         return;
       }
