@@ -70,7 +70,17 @@ function goBackOneStep(fromPopState) {
 
 window.addEventListener('popstate', () => {
   if (isHandlingPop) return;
-  goBackOneStep(true);
+
+  if (navStack.length > 1) {
+    goBackOneStep(true);
+    return;
+  }
+
+  // Keep the signed-in dashboard as the root of the app's back history.
+  // A left-edge iPhone back gesture must never reveal the welcome/sign-in page.
+  try {
+    window.history.pushState({ northstarDashboardGuard: true, depth: 0 }, '');
+  } catch (error) {}
 });
 
 /* Left-Edge Swipe Back */
@@ -1147,7 +1157,12 @@ async function initApp() {
 
   renderList('homePoliciesList', POLICIES.slice(0, 3));
   renderList('allPoliciesList', POLICIES);
-  try { window.history.replaceState({ depth: 0 }, ''); } catch (e) {}
+  // Replace the entry that opened the dashboard, then add a same-page
+  // guard entry so iPhone back gestures stay inside the authenticated app.
+  try {
+    window.history.replaceState({ northstarDashboardRoot: true, depth: 0 }, '');
+    window.history.pushState({ northstarDashboardGuard: true, depth: 0 }, '');
+  } catch (e) {}
   renderDashboardTab('home', 0);
 }
 
