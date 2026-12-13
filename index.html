@@ -1803,11 +1803,12 @@
     function completeToDashboard(msg) {
       showToast(msg);
       if (window.location.protocol !== 'about:' && window.location.hostname !== '') {
+        sessionStorage.setItem('northstarDashboardHandoff', 'true');
         window.location.href = 'dashboard.html';
       } else {
         setTimeout(() => {
+          sessionStorage.setItem('northstarDashboardHandoff', 'true');
           window.location.href = 'dashboard.html';
-          goTo('screen-dashboard-handoff');
         }, 350);
       }
     }
