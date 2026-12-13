@@ -1156,3 +1156,16 @@ if (document.readyState === 'loading') {
 } else {
   initApp();
 }
+
+/* Re-check authentication when iOS Safari restores this page from its back-forward cache. */
+window.addEventListener('pageshow', async event => {
+  if (!event.persisted) return;
+  try {
+    const { data, error } = await window.northstarSupabase.auth.getSession();
+    if (error || !data.session) {
+      window.location.replace('index.html');
+    }
+  } catch (error) {
+    window.location.replace('index.html');
+  }
+});
