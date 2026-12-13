@@ -674,7 +674,7 @@ function buildClaimsTab() {
       ]),
       el('div', { className: 'timeline' }, steps),
       el('button', { type: 'button', className: 'btn-navy', style: 'margin-top:12px;', onClick: openClaimDetail }, ['View Claim Details']),
-      el('button', { type: 'button', className: 'btn-outline', style: 'width:100%;margin-top:8px;', onClick: () => showToast('The approval certificate is available in the claim documents area.') }, ['View Approval Certificate'])
+      el('button', { type: 'button', className: 'btn-navy', style: 'width:100%;margin-top:8px;background:#fff;color:var(--navy);border:1.5px solid var(--navy);box-shadow:none;', onClick: () => showToast('The approval certificate is available in the claim documents area.') }, ['View Approval Certificate'])
     ]),
     roadsideBox,
     el('div', { className: 'section-head' }, [el('h2', null, ['Past Settled Claims'])]),
@@ -1243,7 +1243,7 @@ function openNewClaimModal() {
     }
     if (step <= 4) {
       const actions = el('div', { style: 'display:flex;gap:10px;margin-top:18px;' });
-      if (step > 1) actions.appendChild(el('button', { type: 'button', className: 'btn-outline', style: 'flex:1;height:46px;', onClick: () => { step -= 1; render(); } }, ['Back']));
+      if (step > 1) actions.appendChild(el('button', { type: 'button', className: 'btn-navy', style: 'flex:1;height:46px;background:#fff;color:var(--navy);border:1.5px solid var(--navy);box-shadow:none;', onClick: () => { step -= 1; render(); } }, ['Back']));
       actions.appendChild(el('button', { type: 'button', className: 'btn-navy', style: 'flex:2;', onClick: next }, [step === 4 ? 'Submit Claim Report' : 'Continue']));
       root.appendChild(actions);
       if (step === 1) root.appendChild(el('button', { type: 'button', style: 'width:100%;border:0;background:transparent;color:var(--muted);padding:14px;font-size:13px;', onClick: closeDashboardScreen }, ['Cancel']));
