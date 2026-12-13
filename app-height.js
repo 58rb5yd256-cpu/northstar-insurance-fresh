@@ -31,7 +31,8 @@
       'screen-register-2',
       'screen-forgot'
     ]);
-    let signedIn = sessionStorage.getItem('northstarSignedIn') === 'true';
+    // Public entry always starts signed out; dashboard authorization is checked by app.js.
+    let signedIn = isDashboard;
     let signedOutGuard = sessionStorage.getItem('northstarSignedOutGuard') === 'true';
     let publicStack = [{ screen: 'screen-welcome' }];
     let publicPopLock = false;
@@ -283,7 +284,7 @@
     window.completeToDashboard = function (message) {
       signedIn = true;
       signedOutGuard = false;
-      sessionStorage.setItem('northstarSignedIn', 'true');
+      sessionStorage.setItem('northstarDashboardHandoff', 'true');
       sessionStorage.removeItem('northstarSignedOutGuard');
       publicStack = [{ screen: 'dashboard' }];
       window.history.replaceState({ screen: 'dashboard', signedIn: true }, '');
