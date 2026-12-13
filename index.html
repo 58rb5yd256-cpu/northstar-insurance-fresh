@@ -1093,6 +1093,33 @@
       </div>
     </section>
 
+    <!-- FORGOT PASSWORD: SET A NEW PASSWORD -->
+    <section id="screen-new-password" class="screen">
+      <div class="sub-header">
+        <span class="nav-circle-spacer" aria-hidden="true"></span>
+        <span class="sub-header-title">Create New Password</span>
+        <div style="width:36px;"></div>
+      </div>
+      <div class="sub-body">
+        <div>
+          <h2 class="h1-title" style="font-size:21px;">Choose a new password</h2>
+          <p class="subtitle">Create a strong password you have not used for this account before.</p>
+          <form id="new-password-form" style="margin-top:18px;" onsubmit="handleNewPasswordSubmit(event)">
+            <div class="form-group">
+              <label class="form-label" for="new-password">New Password</label>
+              <input id="new-password" class="form-input" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="confirm-new-password">Confirm New Password</label>
+              <input id="confirm-new-password" class="form-input" type="password" minlength="8" autocomplete="new-password" placeholder="Enter the password again" required />
+            </div>
+            <button type="submit" class="btn-gold">Update Password</button>
+          </form>
+        </div>
+        <div class="link-row">Use at least 8 characters and make it unique.</div>
+      </div>
+    </section>
+
     <!-- =========================================================
          SCREEN 4: CREATE ACCOUNT - STEP 1 (Clean Solid #FFFFFF Top Bar)
     ========================================================== -->
@@ -1787,46 +1814,27 @@
     }
 
     function showPasswordRecoveryForm() {
-      goTo('screen-forgot');
-      const body = document.querySelector('#screen-forgot .sub-body');
-      if (!body) return;
-      body.innerHTML = `
-        <div>
-          <h2 class="h1-title" style="font-size:21px;">Choose a new password</h2>
-          <p class="subtitle">Create a new password for your Northstar account.</p>
-          <form id="new-password-form" style="margin-top:18px;">
-            <div class="form-group">
-              <label class="form-label" for="new-password">New Password</label>
-              <input id="new-password" class="form-input" type="password" minlength="8" autocomplete="new-password" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="confirm-new-password">Confirm New Password</label>
-              <input id="confirm-new-password" class="form-input" type="password" minlength="8" autocomplete="new-password" required />
-            </div>
-            <button type="submit" class="btn-gold">Update Password</button>
-          </form>
-        </div>`;
-      document.getElementById('new-password-form').addEventListener('submit', async function(event) {
-        event.preventDefault();
-        const password = document.getElementById('new-password').value;
-        const confirm = document.getElementById('confirm-new-password').value;
-        if (password.length < 8) { showToast('Use a password with at least 8 characters.'); return; }
-        if (password !== confirm) { showToast('Your passwords do not match.'); return; }
-        const button = event.currentTarget.querySelector('button[type="submit"]');
-        button.disabled = true;
-        button.textContent = 'Updating…';
-        try {
-          const { error } = await window.northstarSupabase.auth.updateUser({ password });
-          if (error) throw error;
-          await window.northstarSupabase.auth.signOut();
-          showToast('Your password has been updated. Please sign in.');
-          goTo('screen-signin');
-        } catch (error) {
-          showToast(error.message || 'Password could not be updated. Request a new reset link.');
-          button.disabled = false;
-          button.textContent = 'Update Password';
-        }
-      });
+      goTo('screen-new-password');
+    }
+
+    async function handleNewPasswordSubmit(e) {
+      e.preventDefault();
+      const password = document.getElementById('new-password').value;
+      const confirmation = document.getElementById('confirm-new-password').value;
+      if (password.length < 8) { showToast('Use a password with at least 8 characters.'); return; }
+      if (password !== confirmation) { showToast('Your passwords do not match.'); return; }
+      const button = e.currentTarget.querySelector('button[type="submit"]');
+      if (button) { button.disabled = true; button.textContent = 'Updating…'; }
+      try {
+        const { error } = await window.northstarSupabase.auth.updateUser({ password });
+        if (error) throw error;
+        await window.northstarSupabase.auth.signOut();
+        goTo('screen-password-success');
+      } catch (error) {
+        showToast(error.message || 'Password could not be updated. Verify your recovery code and try again.');
+      } finally {
+        if (button) { button.disabled = false; button.textContent = 'Update Password'; }
+      }
     }
 
     window.northstarSupabase.auth.onAuthStateChange((event) => {
