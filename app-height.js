@@ -178,17 +178,36 @@
         renderDashboardTab(tabName, 0);
       };
 
-      function signOut() {
-        signedIn = false;
-        sessionStorage.removeItem('northstarSignedIn');
-        sessionStorage.setItem('northstarSignedOutGuard', 'true');
-        navStack.splice(0, navStack.length, { screen: 'screen-welcome' });
-        window.history.replaceState({
-          screen: 'screen-welcome',
-          signedIn: false,
-          signedOutGuard: true
-        }, '');
-        window.location.replace('index.html');
+      let signingOut = false;
+      async function signOut() {
+        if (signingOut) return;
+        signingOut = true;
+
+        try {
+          const client = window.northstarSupabase;
+          if (!client?.auth) throw new Error('Sign out is temporarily unavailable. Please try again.');
+          const { error } = await client.auth.signOut();
+          if (error) throw error;
+
+          signedIn = false;
+          sessionStorage.removeItem('northstarSignedIn');
+          sessionStorage.removeItem('northstarDashboardHandoff');
+          sessionStorage.setItem('northstarSignedOutGuard', 'true');
+          navStack.splice(0, navStack.length, { screen: 'screen-welcome' });
+          window.history.replaceState({
+            screen: 'screen-welcome',
+            signedIn: false,
+            signedOutGuard: true
+          }, '');
+          window.location.replace('index.html');
+        } catch (error) {
+          signingOut = false;
+          const toast = document.getElementById('globalToast');
+          if (toast) {
+            toast.textContent = error.message || 'Sign out could not be completed. Please try again.';
+            toast.classList.add('show');
+          }
+        }
       }
 
       // Catch both dashboard sign-out controls, including handlers created earlier.
