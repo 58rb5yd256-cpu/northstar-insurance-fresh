@@ -19,7 +19,8 @@ document.addEventListener('touchend', e => {
 }, { passive: false });
 
 /* ===== 2. SINGLE DASHBOARD NAVIGATION STACK ===== */
-const navStack = [{ type: 'tab', tab: 'home', scroll: 0 }];
+const navStack = window.NorthstarNavigation.stack;
+window.NorthstarNavigation.reset({ type: 'tab', tab: 'home', scroll: 0 });
 let currentDashTab = 'home';
 let isHandlingPop = false;
 let toastTimer;
