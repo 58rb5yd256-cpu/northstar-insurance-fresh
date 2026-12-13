@@ -1060,12 +1060,36 @@
               <label class="form-label" for="reset-email">Email Address</label>
               <input id="reset-email" class="form-input" type="email" placeholder="Enter the email on your account" autocomplete="email" required />
             </div>
-            <button type="submit" class="btn-gold" style="margin-top: 8px;">Send Reset Link</button>
+            <button type="submit" class="btn-gold" style="margin-top: 8px;">Send Verification Code</button>
           </form>
         </div>
         <div class="link-row">
           Remembered your password? <button onclick="goTo(\'screen-signin\')">Sign In &rarr;</button>
         </div>
+      </div>
+    </section>
+
+    <!-- FORGOT PASSWORD: VERIFICATION CODE -->
+    <section id="screen-forgot-code" class="screen">
+      <div class="sub-header">
+        <span class="nav-circle-spacer" aria-hidden="true"></span>
+        <span class="sub-header-title">Verify Your Email</span>
+        <div style="width:36px;"></div>
+      </div>
+      <div class="sub-body">
+        <div>
+          <h2 class="h1-title" style="font-size:21px;">Enter your verification code</h2>
+          <p class="subtitle">Enter the 6-digit recovery code sent to your email address.</p>
+          <form style="margin-top:18px;" onsubmit="handlePasswordResetCode(event)">
+            <div class="form-group">
+              <label class="form-label" for="password-reset-code">6-digit verification code</label>
+              <input id="password-reset-code" class="form-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code" required />
+            </div>
+            <button type="submit" class="btn-gold">Verify Code</button>
+            <button type="button" class="btn-outline" style="margin-top:9px;" onclick="resendPasswordResetCode()">Resend Code</button>
+          </form>
+        </div>
+        <div class="link-row">Sent to <strong id="password-reset-email-label">your email</strong></div>
       </div>
     </section>
 
@@ -1642,6 +1666,7 @@
     }
 
     let northstarRegistrationEmail = '';
+    let northstarPasswordResetEmail = '';
     let northstarRegistrationLastName = '';
     let northstarRegistrationPolicyNumber = '';
     let northstarRegistrationDateOfBirth = '';
@@ -1716,15 +1741,48 @@
       const button = e.currentTarget.querySelector('button[type="submit"]');
       if (button) { button.disabled = true; button.textContent = 'Sending…'; }
       try {
-        const { error } = await window.northstarSupabase.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin + window.location.pathname + '?password-reset=1'
+        const { error } = await window.northstarSupabase.auth.resetPasswordForEmail(email);
+        if (error) throw error;
+        northstarPasswordResetEmail = email;
+        document.getElementById('password-reset-email-label').textContent = email;
+        goTo('screen-forgot-code');
+        showToast('A recovery code has been requested. Check your email.');
+      } catch (error) {
+        showToast(error.message || 'Unable to send the recovery code. Please try again.');
+      } finally {
+        if (button) { button.disabled = false; button.textContent = 'Send Verification Code'; }
+      }
+    }
+
+    async function handlePasswordResetCode(e) {
+      e.preventDefault();
+      const token = document.getElementById('password-reset-code').value.trim();
+      if (!/^\d{6}$/.test(token)) { showToast('Enter the 6-digit code from your email.'); return; }
+      const button = e.currentTarget.querySelector('button[type="submit"]');
+      if (button) { button.disabled = true; button.textContent = 'Verifying…'; }
+      try {
+        const { error } = await window.northstarSupabase.auth.verifyOtp({
+          email: northstarPasswordResetEmail,
+          token,
+          type: 'recovery'
         });
         if (error) throw error;
-        showToast('If an account exists for that email, a password reset link has been sent.');
+        goTo('screen-new-password');
       } catch (error) {
-        showToast(error.message || 'Unable to send the reset email. Please try again.');
+        showToast(error.message || 'That code could not be verified. Request a new code and try again.');
       } finally {
-        if (button) { button.disabled = false; button.textContent = 'Send Reset Link'; }
+        if (button) { button.disabled = false; button.textContent = 'Verify Code'; }
+      }
+    }
+
+    async function resendPasswordResetCode() {
+      if (!northstarPasswordResetEmail) { goTo('screen-forgot'); return; }
+      try {
+        const { error } = await window.northstarSupabase.auth.resetPasswordForEmail(northstarPasswordResetEmail);
+        if (error) throw error;
+        showToast('A new recovery code has been requested.');
+      } catch (error) {
+        showToast(error.message || 'Unable to resend the recovery code.');
       }
     }
 
