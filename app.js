@@ -1157,11 +1157,19 @@ async function initApp() {
 
   renderList('homePoliciesList', POLICIES.slice(0, 3));
   renderList('allPoliciesList', POLICIES);
-  // Replace the entry that opened the dashboard, then add a same-page
-  // guard entry so iPhone back gestures stay inside the authenticated app.
+  // Make the authenticated dashboard the only reachable back destination.
+  // iOS Home Screen web apps can complete the native edge-swipe before a
+  // popstate handler gets a chance to restore the page. Seed same-page entries
+  // so even that native gesture cannot expose the welcome document.
   try {
     window.history.replaceState({ northstarDashboardRoot: true, depth: 0 }, '');
-    window.history.pushState({ northstarDashboardGuard: true, depth: 0 }, '');
+    for (let guard = 1; guard <= 40; guard += 1) {
+      window.history.pushState({
+        northstarDashboardGuard: true,
+        depth: 0,
+        guard
+      }, '');
+    }
   } catch (e) {}
   renderDashboardTab('home', 0);
 }
