@@ -16,6 +16,29 @@
   });
   document.addEventListener('visibilitychange', updateAppHeight);
 
+  // Shared stack object used by both the public flow and authenticated dashboard.
+  const sharedNavigationStack = [];
+  window.NorthstarNavigation = {
+    stack: sharedNavigationStack,
+    reset(entry) {
+      sharedNavigationStack.splice(0, sharedNavigationStack.length);
+      if (entry) sharedNavigationStack.push(entry);
+    },
+    push(entry) {
+      sharedNavigationStack.push(entry);
+      return sharedNavigationStack.length;
+    },
+    pop() {
+      return sharedNavigationStack.pop();
+    },
+    current() {
+      return sharedNavigationStack[sharedNavigationStack.length - 1] || null;
+    },
+    depth() {
+      return Math.max(0, sharedNavigationStack.length - 1);
+    }
+  };
+
   /* Public welcome, sign-in, registration and guest flows share one stack.
      The authenticated dashboard has its own stack in app.js; the handoff
      replaces this document and resets navigation at the sign-in boundary. */
@@ -25,7 +48,8 @@
     const screens = Array.from(document.querySelectorAll('.screen'));
     if (!screens.length) return;
 
-    let publicStack = [{ screen: 'screen-welcome' }];
+    const publicStack = window.NorthstarNavigation.stack;
+    window.NorthstarNavigation.reset({ screen: 'screen-welcome' });
     let popLock = false;
     let edgeStartX = 0;
     let edgeStartY = 0;
