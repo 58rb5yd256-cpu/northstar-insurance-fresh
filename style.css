@@ -1117,3 +1117,62 @@ input:checked + .slider::before {
 @media (prefers-reduced-motion: reduce) {
   .dashboard-boot-spinner { animation: none; }
 }
+
+
+/* Full-screen dashboard destinations use the same in-app navigation stack. */
+.dashboard-screen-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: none;
+  flex-direction: column;
+  min-height: var(--app-h, 100dvh);
+  height: var(--app-h, 100dvh);
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: #f4f7fb;
+}
+.dashboard-screen-layer.open {
+  display: flex;
+}
+.dashboard-screen-header {
+  flex: 0 0 auto;
+  padding: 18px 20px 15px;
+  color: #fff;
+  background: linear-gradient(135deg, #10264d 0%, #1d3c70 100%);
+  border-bottom: 1px solid rgba(232, 172, 56, .42);
+}
+.dashboard-screen-eyebrow {
+  margin-bottom: 5px;
+  color: #e8c47e;
+  font-size: 10px;
+  line-height: 1.35;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.dashboard-screen-title {
+  margin: 0;
+  color: #fff;
+  font-size: 21px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+.dashboard-screen-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+}
+.dashboard-screen-content > * {
+  max-width: 100%;
+}
+.nav-circle-spacer {
+  display: inline-block;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+}
