@@ -1736,11 +1736,13 @@
 
       if (button) { button.disabled = true; button.textContent = 'Opening Demo…'; }
       try {
-        sessionStorage.setItem('northstarDemoSession', JSON.stringify({
+        const demoSession = JSON.stringify({
           email: northstarRegistrationEmail,
           lastName: northstarRegistrationLastName,
           createdAt: new Date().toISOString()
-        }));
+        });
+        sessionStorage.setItem('northstarDemoSession', demoSession);
+        localStorage.setItem('northstarDemoSession', demoSession);
         showToast('Demo access ready. No email was sent and no real account was created.');
         window.location.replace('dashboard.html');
       } catch (error) {
