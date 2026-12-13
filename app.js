@@ -18,8 +18,8 @@ document.addEventListener('touchend', e => {
   lastTouchEnd = now;
 }, { passive: false });
 
-/* ===== 2. NAVIGATION STACK & DYNAMIC ISLAND WHITE SYNC ===== */
-const navStack = [{ tab: 'home', scroll: 0 }];
+/* ===== 2. SINGLE DASHBOARD NAVIGATION STACK ===== */
+const navStack = [{ type: 'tab', tab: 'home', scroll: 0 }];
 let currentDashTab = 'home';
 let isHandlingPop = false;
 let toastTimer;
@@ -30,9 +30,8 @@ function getActiveScrollContainer() {
 
 function saveCurrentScroll() {
   const container = getActiveScrollContainer();
-  if (container && navStack.length > 0) {
-    navStack[navStack.length - 1].scroll = container.scrollTop;
-  }
+  const root = navStack.findLast ? navStack.findLast(item => item.type === 'tab') : navStack.slice().reverse().find(item => item.type === 'tab');
+  if (container && root) root.scroll = container.scrollTop;
 }
 
 function restoreScroll(scrollPos) {
@@ -42,46 +41,85 @@ function restoreScroll(scrollPos) {
   });
 }
 
-function goBackOneStep(fromPopState) {
+function renderDashboardEntry(entry) {
+  const layer = document.getElementById('dashboardScreenLayer');
+  if (entry && entry.type === 'screen' && layer) {
+    const header = el('div', { className: 'dashboard-screen-header' }, [
+      el('div', { className: 'dashboard-screen-eyebrow' }, [entry.eyebrow || 'Northstar Insurance']),
+      el('h1', { className: 'dashboard-screen-title' }, [entry.title || 'Details'])
+    ]);
+    const content = el('div', { className: 'dashboard-screen-content' }, []);
+    (entry.nodes || []).forEach(node => { if (node) content.appendChild(node); });
+    layer.replaceChildren(header, content);
+    layer.classList.add('open');
+    return;
+  }
+  if (layer) {
+    layer.classList.remove('open');
+    layer.replaceChildren();
+  }
+  const root = entry && entry.type === 'tab' ? entry : navStack[0];
+  renderDashboardTab(root.tab || currentDashTab || 'home', root.scroll || 0);
+}
+
+function openDashboardScreen(title, eyebrow, nodes) {
   if (document.getElementById('modalBackdrop')?.classList.contains('open')) {
     closeModal();
+  }
+  saveCurrentScroll();
+  const entry = {
+    type: 'screen',
+    title,
+    eyebrow,
+    nodes: (nodes || []).filter(Boolean),
+    tab: currentDashTab,
+    scroll: getActiveScrollContainer()?.scrollTop || 0
+  };
+  navStack.push(entry);
+  try { window.history.pushState({ northstarDashboardView: 'screen', depth: navStack.length - 1 }, ''); } catch (e) {}
+  renderDashboardEntry(entry);
+}
+
+function closeDashboardScreen() {
+  const top = navStack[navStack.length - 1];
+  if (!top || top.type !== 'screen') return;
+  navStack.pop();
+  renderDashboardEntry(navStack[navStack.length - 1]);
+  isHandlingPop = true;
+  try { window.history.back(); } catch (e) {}
+  window.setTimeout(() => { isHandlingPop = false; }, 180);
+}
+
+function goBackOneStep(fromPopState) {
+  const top = navStack[navStack.length - 1];
+  if (top && top.type === 'modal') {
+    closeModal(true);
+    return;
+  }
+  if (navStack.length > 1) {
+    navStack.pop();
+    renderDashboardEntry(navStack[navStack.length - 1]);
     if (!fromPopState) {
+      isHandlingPop = true;
       try { window.history.back(); } catch (e) {}
+      window.setTimeout(() => { isHandlingPop = false; }, 180);
     }
     return;
   }
-
-  if (navStack.length <= 1) return;
-
-  navStack.pop();
-  const prev = navStack[navStack.length - 1];
-
-  if (!fromPopState) {
-    isHandlingPop = true;
-    try { window.history.back(); } catch (e) {}
-    setTimeout(() => { isHandlingPop = false; }, 80);
+  if (fromPopState) {
+    try { window.history.pushState({ northstarDashboardGuard: true, depth: 0 }, ''); } catch (e) {}
   }
-
-  renderDashboardTab(prev.tab, prev.scroll);
 }
 
 window.addEventListener('popstate', () => {
-  if (isHandlingPop) return;
-
-  if (navStack.length > 1) {
-    goBackOneStep(true);
+  if (isHandlingPop) {
+    isHandlingPop = false;
     return;
   }
-
-  // Keep the signed-in dashboard as the root of the app's back history.
-  // A left-edge iPhone back gesture must never reveal the welcome/sign-in page.
-  try {
-    window.history.pushState({ northstarDashboardGuard: true, depth: 0 }, '');
-  } catch (error) {}
+  goBackOneStep(true);
 });
 
-/* iOS back navigation is handled through popstate only.
-   A second touch-driven back handler can race the native edge gesture. */
+/* The native iPhone left-edge gesture is the dashboard back action. */
 
 function showToast(msg) {
   const t = document.getElementById('globalToast');
@@ -98,6 +136,8 @@ async function handleLogout() {
   try {
     const { error } = await window.northstarSupabase.auth.signOut();
     if (error) throw error;
+    sessionStorage.setItem('northstarSignedOutGuard', 'true');
+    sessionStorage.removeItem('northstarDashboardHandoff');
     window.location.replace('index.html');
   } catch (error) {
     showToast(error.message || 'Sign out could not be completed.');
@@ -321,11 +361,12 @@ function buildDashboardShell() {
 
   const aiBtn = el('button', { type: 'button', className: 'ai-fab', onClick: () => openAiModal() }, ['✦ Northstar AI']);
   const nav = buildFloatingPillNav();
+  const screenLayer = el('div', { className: 'dashboard-screen-layer', id: 'dashboardScreenLayer', 'aria-live': 'polite' });
   const modal = el('div', { className: 'modal-backdrop', id: 'modalBackdrop', onClick: closeModalOnBg }, [
     el('div', { className: 'modal-sheet', id: 'modalContent' })
   ]);
 
-  host.append(header, main, aiBtn, nav, modal);
+  host.append(header, main, aiBtn, nav, screenLayer, modal);
 }
 /* ===== 5. FLOATING PILL NAVIGATION BAR (5 US INSURANCE TABS) ===== */
 function buildFloatingPillNav() {
@@ -385,10 +426,14 @@ function renderDashboardTab(tabName, scrollPos) {
 }
 
 function switchTab(tabName) {
-  if (tabName === currentDashTab) return;
-  saveCurrentScroll();
-  navStack.push({ tab: tabName, scroll: 0 });
-  try { window.history.pushState({ depth: navStack.length - 1 }, ''); } catch (e) {}
+  if (!tabName) return;
+  const modal = document.getElementById('modalBackdrop');
+  if (modal) modal.classList.remove('open');
+  const layer = document.getElementById('dashboardScreenLayer');
+  if (layer) { layer.classList.remove('open'); layer.replaceChildren(); }
+  navStack.splice(0, navStack.length, { type: 'tab', tab: tabName, scroll: 0 });
+  currentDashTab = tabName;
+  try { window.history.replaceState({ northstarDashboardRoot: true, tab: tabName, depth: 0 }, ''); } catch (e) {}
   renderDashboardTab(tabName, 0);
 }
 /* ===== 6. TAB 1: HOME & TAB 2: POLICIES ===== */
@@ -915,14 +960,34 @@ function filterPolicies(group, btn) {
 }
 
 function openModalNodes(nodes) {
+  const backdrop = document.getElementById('modalBackdrop');
   const box = document.getElementById('modalContent');
-  box.innerHTML = '';
+  if (!backdrop || !box) return;
+  if (!backdrop.classList.contains('open')) {
+    saveCurrentScroll();
+    navStack.push({
+      type: 'modal',
+      tab: currentDashTab,
+      scroll: getActiveScrollContainer()?.scrollTop || 0
+    });
+    try { window.history.pushState({ northstarDashboardView: 'modal', depth: navStack.length - 1 }, ''); } catch (e) {}
+  }
+  box.replaceChildren();
   nodes.forEach(n => { if (n) box.appendChild(n); });
-  document.getElementById('modalBackdrop').classList.add('open');
+  backdrop.classList.add('open');
 }
 
-function closeModal() {
-  document.getElementById('modalBackdrop').classList.remove('open');
+function closeModal(fromPopState = false) {
+  const backdrop = document.getElementById('modalBackdrop');
+  if (!backdrop?.classList.contains('open')) return;
+  backdrop.classList.remove('open');
+  const top = navStack[navStack.length - 1];
+  if (top?.type === 'modal') navStack.pop();
+  if (!fromPopState) {
+    isHandlingPop = true;
+    try { window.history.back(); } catch (e) {}
+    window.setTimeout(() => { isHandlingPop = false; }, 180);
+  }
 }
 
 function closeModalOnBg(e) {
@@ -942,8 +1007,7 @@ function modalHeader(eyebrow, title) {
 function openPolicyDetail(id) {
   const p = POLICIES.find(item => item.id === id);
   if (!p) return;
-  openModalNodes([
-    modalHeader(p.category + ' • #' + p.policyNumber, p.title),
+  openDashboardScreen(p.title, p.category + ' • #' + p.policyNumber, [
     el('div', { className: 'policy-img-wrap', style: 'border-radius:14px;margin-bottom:12px;overflow:hidden;' }, [
       buildPolicyPhoto(p)
     ]),
@@ -962,7 +1026,7 @@ function openPolicyDetail(id) {
     el('button', {
       type: 'button',
       className: 'btn-navy',
-      onClick: () => { closeModal(); switchTab(p.id === 'life' ? 'claims' : 'idcards'); }
+      onClick: () => switchTab(p.id === 'life' ? 'claims' : 'idcards')
     }, [p.id === 'life' ? 'Track $5M Claim' : 'View Digital ID Card'])
   ]);
 }
@@ -974,8 +1038,7 @@ function openNotificationsModal() {
     ['Trust Update', 'Davis Family Living Trust • #NS-EST-9901', 'Successor Trustee access update listed for Eleanor Davis • Nov 15, 2026.', 'UPDATED']
   ];
 
-  openModalNodes([
-    modalHeader('Notifications & Alerts', 'Recent Account Activity'),
+  openDashboardScreen('Recent Account Activity', 'Notifications & Alerts', [
     el('div', { className: 'card-box' }, items.map(([title, amount, detail, status]) => el('div', { className: 'ledger-row', style: 'align-items:flex-start;padding:13px 0;' }, [
       el('div', null, [
         el('div', { style: 'font-size:13px;font-weight:800;color:var(--navy-deep);' }, [title]),
@@ -1005,12 +1068,10 @@ function openProfileModal() {
 }
 
 function openNewClaimModal() {
-  openModalNodes([
-    modalHeader('24/7 Claims Center', 'Start a New Claim'),
+  openDashboardScreen('Start a New Claim', '24/7 Claims Center', [
     el('form', {
       onSubmit: e => {
         e.preventDefault();
-        closeModal();
         switchTab('claims');
         showToast('New claim #CLM-95104 submitted!');
       }
@@ -1025,12 +1086,11 @@ function openNewClaimModal() {
 }
 
 function openRoadsideModal() {
-  openModalNodes([
-    modalHeader('24/7 Emergency Dispatch', 'Roadside Help'),
+  openDashboardScreen('Roadside Help', '24/7 Emergency Dispatch', [
     el('form', {
       onSubmit: e => {
         e.preventDefault();
-        closeModal();
+        closeDashboardScreen();
         showToast('Roadside technician dispatched! ETA: 18 mins.');
       }
     }, [
@@ -1044,14 +1104,13 @@ function openRoadsideModal() {
 }
 
 function openPayModal() {
-  openModalNodes([
-    modalHeader('Express Billing', 'One-Time Payment'),
+  openDashboardScreen('One-Time Payment', 'Express Billing', [
     el('p', { style: 'font-size:13.5px;margin-bottom:14px;' }, ['Confirm payment of $412.80 using Visa Private Client •••• 7741?']),
     el('button', {
       type: 'button',
       className: 'btn-navy',
       onClick: () => {
-        closeModal();
+        closeDashboardScreen();
         showToast('Payment of $412.80 confirmed!');
       }
     }, ['Confirm $412.80 Payment'])
@@ -1101,7 +1160,7 @@ function openAiModal(prefill) {
     input,
     el('button', { type: 'submit', className: 'btn-navy', style: 'width:76px;height:44px;' }, ['Send'])
   ]);
-  openModalNodes([modalHeader('AI Concierge', 'Northstar AI'), chatBox, form]);
+  openDashboardScreen('Northstar AI Concierge', 'Northstar AI', [chatBox, form]);
   if (prefill) setTimeout(() => form.dispatchEvent(new Event('submit')), 200);
 }
 
@@ -1136,6 +1195,7 @@ async function initApp() {
   // Establish one same-document dashboard guard. The popstate handler below
   // restores this guard when the signed-in root is reached; a large stack of
   // duplicate entries is unnecessary and can confuse iOS back navigation.
+  navStack.splice(0, navStack.length, { type: 'tab', tab: 'home', scroll: 0 });
   try {
     window.history.replaceState({ northstarDashboardRoot: true, depth: 0 }, '');
     window.history.pushState({ northstarDashboardGuard: true, depth: 0 }, '');
