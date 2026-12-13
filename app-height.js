@@ -1,4 +1,4 @@
-/* Set the app's CSS height to the physical screen height in standalone mode. */
+/* Keep the app fitted to the available iPhone viewport. */
 (() => {
   function updateAppHeight() {
     const standalone = window.navigator.standalone === true ||
@@ -16,282 +16,92 @@
   });
   document.addEventListener('visibilitychange', updateAppHeight);
 
-  /*
-   * Shared navigation controller for the public welcome flow and signed-in
-   * dashboard. The public screens and dashboard live in separate documents,
-   * so sessionStorage carries only the authentication state across that handoff.
-   */
-  function installNavigation() {
-    const dashboardHost = document.getElementById('dashboardApp');
-    const isDashboard = !!dashboardHost;
-    const authScreens = new Set([
-      'screen-welcome',
-      'screen-signin',
-      'screen-register-1',
-      'screen-register-2',
-      'screen-forgot'
-    ]);
-    // Public entry always starts signed out; dashboard authorization is checked by app.js.
-    let signedIn = isDashboard;
-    let signedOutGuard = sessionStorage.getItem('northstarSignedOutGuard') === 'true';
+  /* Public welcome, sign-in, registration and guest flows share one stack.
+     The authenticated dashboard has its own stack in app.js; the handoff
+     replaces this document and resets navigation at the sign-in boundary. */
+  function installPublicNavigation() {
+    if (document.getElementById('dashboardApp')) return;
+
+    const screens = Array.from(document.querySelectorAll('.screen'));
+    if (!screens.length) return;
+
     let publicStack = [{ screen: 'screen-welcome' }];
-    let publicPopLock = false;
+    let popLock = false;
     let edgeStartX = 0;
     let edgeStartY = 0;
     let edgeTracking = false;
 
-    const publicState = screen => ({
-      screen,
-      signedIn: false,
-      signedOutGuard
-    });
-    const dashboardState = () => ({
-      screen: 'dashboard',
-      signedIn: true,
-      tab: typeof currentDashTab === 'string' ? currentDashTab : 'home'
-    });
-
-    function setPublicScreen(screenId) {
-      document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
-      const target = document.getElementById(screenId);
-      if (target) target.classList.add('active');
+    function setScreen(screenId) {
+      screens.forEach(screen => screen.classList.toggle('active', screen.id === screenId));
     }
 
-    function publicGoBack(fromPopState) {
-      if (signedIn) {
-        if (fromPopState) window.history.pushState(dashboardState(), '');
-        return;
-      }
+    function stateFor(screenId) {
+      return { northstarPublicScreen: screenId, signedIn: false };
+    }
 
-      if (signedOutGuard && fromPopState) {
-        const state = window.history.state;
-        if (state?.signedIn === true || (state?.screen && state.screen !== 'screen-welcome')) {
-          window.history.pushState(publicState('screen-welcome'), '');
-          return;
-        }
-      }
-
+    function goBack(fromPopState = false) {
       if (publicStack.length <= 1) {
-        if (fromPopState) window.history.pushState(publicState(publicStack[0].screen), '');
+        if (fromPopState) {
+          try { window.history.pushState(stateFor('screen-welcome'), ''); } catch (e) {}
+        }
         return;
       }
 
       publicStack.pop();
       const previous = publicStack[publicStack.length - 1];
-      setPublicScreen(previous.screen);
+      setScreen(previous.screen);
 
       if (!fromPopState) {
-        publicPopLock = true;
-        window.history.back();
-        window.setTimeout(() => { publicPopLock = false; }, 180);
+        popLock = true;
+        try { window.history.back(); } catch (e) {}
+        window.setTimeout(() => { popLock = false; }, 220);
       }
     }
 
-    function dashboardGoBack(fromPopState) {
-      const modal = document.getElementById('modalBackdrop');
-      const modalOpen = !!modal?.classList.contains('open');
-
-      if (modalOpen && navStack.length > 1 && navStack[navStack.length - 1].type === 'modal') {
-        if (fromPopState) isHandlingPop = true;
-        closeModal();
-        if (fromPopState) isHandlingPop = false;
-        return;
-      }
-
-      if (navStack.length > 1) {
-        navStack.pop();
-        const previous = navStack[navStack.length - 1];
-        renderDashboardTab(previous.tab || currentDashTab || 'home', previous.scroll || 0);
-        if (!fromPopState) {
-          isHandlingPop = true;
-          window.history.back();
-          window.setTimeout(() => { isHandlingPop = false; }, 180);
-        }
-        return;
-      }
-
-      // The dashboard is the signed-in root. Never reveal public/auth screens.
-      if (fromPopState) window.history.pushState(dashboardState(), '');
-    }
-
-    function goBack(fromPopState = false) {
-      if (isDashboard) dashboardGoBack(fromPopState);
-      else publicGoBack(fromPopState);
-    }
-
-    if (isDashboard) {
-      if (!signedIn) {
-        window.location.replace('index.html');
-        return;
-      }
-
-      // Keep one root item; tab changes replace this root instead of adding history.
-      navStack.splice(0, navStack.length, {
-        tab: currentDashTab || 'home',
-        scroll: 0,
-        type: 'tab'
-      });
-      window.history.replaceState(dashboardState(), '');
-
-      const baseOpenModalNodes = openModalNodes;
-      const baseCloseModal = closeModal;
-
-      openModalNodes = function (nodes) {
-        const alreadyOpen = document.getElementById('modalBackdrop')?.classList.contains('open');
-        if (!alreadyOpen) {
-          saveCurrentScroll();
-          navStack.push({
-            type: 'modal',
-            tab: currentDashTab,
-            scroll: getActiveScrollContainer()?.scrollTop || 0
-          });
-          window.history.pushState({ screen: 'dashboard-detail', signedIn: true }, '');
-        }
-        return baseOpenModalNodes(nodes);
-      };
-
-      closeModal = function () {
-        const wasOpen = document.getElementById('modalBackdrop')?.classList.contains('open');
-        const result = baseCloseModal();
-        if (wasOpen && navStack.length > 1 && navStack[navStack.length - 1].type === 'modal') {
-          navStack.pop();
-          if (!isHandlingPop) {
-            isHandlingPop = true;
-            window.history.back();
-            window.setTimeout(() => { isHandlingPop = false; }, 180);
-          }
-        }
-        return result;
-      };
-
-      // Existing popstate and edge-swipe listeners now share this one handler.
-      goBackOneStep = function (fromPopState) {
-        goBack(!!fromPopState);
-      };
-
-      // Tabs are views, not history entries. Only modal/detail views are stacked.
-      switchTab = function (tabName) {
-        if (!tabName || tabName === currentDashTab) return;
-        saveCurrentScroll();
-        navStack.splice(0, navStack.length, { tab: tabName, scroll: 0, type: 'tab' });
-        window.history.replaceState(dashboardState(), '');
-        renderDashboardTab(tabName, 0);
-      };
-
-      let signingOut = false;
-      async function signOut() {
-        if (signingOut) return;
-        signingOut = true;
-
-        try {
-          const client = window.northstarSupabase;
-          if (!client?.auth) throw new Error('Sign out is temporarily unavailable. Please try again.');
-          const { error } = await client.auth.signOut();
-          if (error) throw error;
-
-          signedIn = false;
-          sessionStorage.removeItem('northstarSignedIn');
-          sessionStorage.removeItem('northstarDashboardHandoff');
-          sessionStorage.setItem('northstarSignedOutGuard', 'true');
-          navStack.splice(0, navStack.length, { screen: 'screen-welcome' });
-          window.history.replaceState({
-            screen: 'screen-welcome',
-            signedIn: false,
-            signedOutGuard: true
-          }, '');
-          window.location.replace('index.html');
-        } catch (error) {
-          signingOut = false;
-          const toast = document.getElementById('globalToast');
-          if (toast) {
-            toast.textContent = error.message || 'Sign out could not be completed. Please try again.';
-            toast.classList.add('show');
-          }
-        }
-      }
-
-      // Catch both dashboard sign-out controls, including handlers created earlier.
-      document.addEventListener('click', event => {
-        const button = event.target.closest('button');
-        if (!button) return;
-        const label = (button.textContent || '').trim();
-        if (label === 'Sign Out' || label === 'Log Out of Northstar Insurance') {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          signOut();
-        }
-      }, true);
-      window.handleLogout = signOut;
-      window.goBack = goBack;
-      return;
-    }
-
-    // A stale signed-in session must never show the public authentication screens.
-    if (signedIn) {
-      window.location.replace('dashboard.html');
-      return;
-    }
-
-    const savedScreen = window.history.state?.screen;
-    const initialScreen = !signedOutGuard && document.getElementById(savedScreen)?.classList.contains('screen')
-      ? savedScreen
-      : 'screen-welcome';
-    publicStack = [{ screen: initialScreen }];
-    setPublicScreen(initialScreen);
-    window.history.replaceState(publicState(initialScreen), '');
+    // Every public entry begins at Welcome, including a fresh Home Screen launch.
+    setScreen('screen-welcome');
+    try { window.history.replaceState(stateFor('screen-welcome'), ''); } catch (e) {}
 
     window.goTo = function (screenId) {
-      if (!document.getElementById(screenId)) return;
-      if (signedIn && authScreens.has(screenId)) return;
+      const target = document.getElementById(screenId);
+      if (!target || !target.classList.contains('screen')) return;
 
       const current = publicStack[publicStack.length - 1]?.screen || 'screen-welcome';
       if (screenId === current) return;
 
-      // Existing Back buttons target the prior screen via goTo(); unwind instead
-      // of creating a duplicate forward entry when that screen is already stacked.
       const priorIndex = publicStack.map(item => item.screen).lastIndexOf(screenId);
       if (priorIndex >= 0) {
         const steps = publicStack.length - 1 - priorIndex;
         publicStack.splice(priorIndex + 1);
-        setPublicScreen(screenId);
+        setScreen(screenId);
         if (steps > 0) {
-          publicPopLock = true;
-          window.history.go(-steps);
-          window.setTimeout(() => { publicPopLock = false; }, 220);
+          popLock = true;
+          try { window.history.go(-steps); } catch (e) {}
+          window.setTimeout(() => { popLock = false; }, 240);
         }
         return;
       }
 
-      if (signedOutGuard && screenId !== 'screen-welcome') {
-        signedOutGuard = false;
-        sessionStorage.removeItem('northstarSignedOutGuard');
-      }
       publicStack.push({ screen: screenId });
-      window.history.pushState(publicState(screenId), '');
-      setPublicScreen(screenId);
+      try { window.history.pushState(stateFor(screenId), ''); } catch (e) {}
+      setScreen(screenId);
     };
 
     window.goBack = goBack;
-    window.addEventListener('popstate', event => {
-      if (publicPopLock) return;
-      if (signedIn || event.state?.signedIn === true) {
-        window.history.pushState(publicState(publicStack[publicStack.length - 1]?.screen || 'screen-welcome'), '');
-        return;
-      }
-      if (signedOutGuard && event.state?.screen !== 'screen-welcome') {
-        window.history.pushState(publicState('screen-welcome'), '');
-        setPublicScreen('screen-welcome');
-        return;
-      }
+
+    window.addEventListener('popstate', () => {
+      if (popLock) return;
       goBack(true);
     });
 
+    // Edge swipe is limited to the left edge and only navigates the stack.
     document.addEventListener('touchstart', event => {
       if (event.touches.length !== 1) return;
       edgeStartX = event.touches[0].clientX;
       edgeStartY = event.touches[0].clientY;
       edgeTracking = edgeStartX <= 24 && publicStack.length > 1;
     }, { passive: true });
+
     document.addEventListener('touchend', event => {
       if (!edgeTracking) return;
       edgeTracking = false;
@@ -301,20 +111,18 @@
     }, { passive: true });
 
     window.completeToDashboard = function (message) {
-      signedIn = true;
-      signedOutGuard = false;
+      publicStack = [];
+      try { window.history.replaceState({ northstarDashboardHandoff: true, signedIn: true }, ''); } catch (e) {}
       sessionStorage.setItem('northstarDashboardHandoff', 'true');
       sessionStorage.removeItem('northstarSignedOutGuard');
-      publicStack = [{ screen: 'dashboard' }];
-      window.history.replaceState({ screen: 'dashboard', signedIn: true }, '');
-      if (message) window.showToast(message);
+      if (message && typeof window.showToast === 'function') window.showToast(message);
       window.location.replace('dashboard.html');
     };
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => window.setTimeout(installNavigation, 0), { once: true });
+    document.addEventListener('DOMContentLoaded', installPublicNavigation, { once: true });
   } else {
-    window.setTimeout(installNavigation, 0);
+    installPublicNavigation();
   }
 })();
