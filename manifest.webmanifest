@@ -1,0 +1,13 @@
+{
+  "name": "Northstar Insurance",
+  "short_name": "Northstar",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone"
+  ],
+  "orientation": "portrait",
+  "background_color": "#0F1E3D",
+  "theme_color": "#0F1E3D"
+}
