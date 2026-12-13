@@ -1055,3 +1055,65 @@ input:checked + .slider::before {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+
+/* Dashboard boot state: keep the signed-in entry from appearing blank while
+   Supabase restores and verifies the existing session. */
+.dashboard-boot {
+  min-height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #f4f7fb;
+}
+.dashboard-boot-card {
+  width: min(100%, 320px);
+  padding: 28px 22px;
+  border: 1px solid rgba(200, 157, 76, 0.38);
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 16px 38px rgba(11, 29, 58, 0.10);
+  text-align: center;
+}
+.dashboard-boot-mark {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: #f8e5b8;
+  background: linear-gradient(145deg, #1d4485, #0b1d3a);
+  border: 1.5px solid #c89d4c;
+  font-size: 23px;
+  font-weight: 800;
+}
+.dashboard-boot-title {
+  color: #0b1d3a;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.dashboard-boot-message {
+  margin-top: 7px;
+  color: #5b677a;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.dashboard-boot-spinner {
+  width: 20px;
+  height: 20px;
+  margin: 18px auto 0;
+  border: 2px solid #e5eaf1;
+  border-top-color: #c89d4c;
+  border-radius: 50%;
+  animation: northstar-boot-spin .8s linear infinite;
+}
+@keyframes northstar-boot-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-boot-spinner { animation: none; }
+}
