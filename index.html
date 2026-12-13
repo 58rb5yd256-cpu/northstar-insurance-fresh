@@ -11,6 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="app-height.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="supabase-client.js"></script>
   <style>
     :root {
       --navy: #132245;
@@ -1026,7 +1028,7 @@
 
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <button type="submit" class="btn-gold">Sign In</button>
-              <button type="button" class="btn-outline" onclick="completeToDashboard('Authenticated with Face ID')">
+              <button type="button" class="btn-outline" onclick="showToast('Face ID sign-in is not enabled yet. Please use your email and password.')">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/><path d="M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0"/></svg>
                 Sign in with Face ID
               </button>
@@ -1055,16 +1057,12 @@
           <h2 class="h1-title" style="font-size: 21px;">Forgot your password?</h2>
           <p class="subtitle">Enter the email or phone number associated with your Northstar Insurance policy to receive a 6-digit verification code.</p>
 
-          <form style="margin-top: 18px;" onsubmit="event.preventDefault(); showToast('Verification code sent! Check your inbox.'); goTo('screen-signin');">
+          <form style="margin-top: 18px;" onsubmit="handlePasswordReset(event)">
             <div class="form-group">
-              <label class="form-label">Email Address or Phone Number</label>
-              <input class="form-input" type="text" placeholder="e.g. name@email.com or (555) 234-5678" required />
+              <label class="form-label" for="reset-email">Email Address</label>
+              <input id="reset-email" class="form-input" type="email" placeholder="Enter the email on your account" autocomplete="email" required />
             </div>
-            <div class="form-group">
-              <label class="form-label">Billing ZIP Code</label>
-              <input class="form-input" type="text" maxlength="5" placeholder="5-digit US ZIP code" required />
-            </div>
-            <button type="submit" class="btn-gold" style="margin-top: 8px;">Send Reset Code</button>
+            <button type="submit" class="btn-gold" style="margin-top: 8px;">Send Reset Link</button>
           </form>
         </div>
         <div class="link-row">
@@ -1094,7 +1092,7 @@
           <h2 class="h1-title" style="font-size: 21px;">Link your insurance policy</h2>
           <p class="subtitle">Enter your policy details to activate your Northstar Insurance online profile.</p>
 
-          <form style="margin-top: 12px;" onsubmit="event.preventDefault(); goTo('screen-register-2');">
+          <form style="margin-top: 12px;" onsubmit="handleRegistrationStep1(event)">
             <div class="form-group">
               <label class="form-label">Policy Number</label>
               <input class="form-input" type="text" placeholder="e.g. NS-90421" required />
@@ -1115,6 +1113,7 @@
               <input class="form-input" type="email" placeholder="Enter your email address" required />
             </div>
             <button type="submit" class="btn-gold" style="margin-top: 4px;">Continue to Step 2</button>
+            <p style="font-size:10.5px;line-height:1.4;color:var(--text-muted);margin-top:8px;">Policy ownership verification is not connected to insurer records in this portal.</p>
           </form>
         </div>
 
@@ -1145,7 +1144,7 @@
           <h2 class="h1-title" style="font-size: 21px;">Secure your account</h2>
           <p class="subtitle">We sent a 6-digit verification code to your email. Enter it below and set your password.</p>
 
-          <form style="margin-top: 14px;" onsubmit="event.preventDefault(); completeToDashboard('Account created! Opening dashboard.html...');">
+          <form id="registration-step-2-form" style="margin-top: 14px;" onsubmit="handleRegistrationStep2(event)">
             <div class="form-group">
               <label class="form-label">6-Digit Verification Code</label>
               <input class="form-input" type="text" maxlength="6" placeholder="000000" required />
@@ -1161,7 +1160,7 @@
             <label class="checkbox-label" style="margin-bottom: 14px;">
               <input type="checkbox" checked /> Enable Face ID / Touch ID for faster sign-in
             </label>
-            <button type="submit" class="btn-gold">Complete Registration</button>
+            <button type="submit" class="btn-gold">Create Account &amp; Send Code</button>
           </form>
         </div>
         <div style="height: 4px;"></div>
@@ -1674,9 +1673,118 @@
     }
 
     // Handle Sign In submission
-    function handleSignIn(e) {
+    async function handleSignIn(e) {
       e.preventDefault();
-      completeToDashboard('Signed in successfully! Opening dashboard.html...');
+      const email = document.getElementById('signin-email').value.trim();
+      const password = document.getElementById('signin-password').value;
+      if (!email.includes('@')) {
+        showToast('Please sign in with the email address on your account.');
+        return;
+      }
+      const button = e.submitter;
+      if (button) { button.disabled = true; button.textContent = 'Signing In…'; }
+      try {
+        const { data, error } = await window.northstarSupabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        if (!data.session) throw new Error('Sign-in did not create a session. Please try again.');
+        window.location.replace('dashboard.html');
+      } catch (error) {
+        showToast(error.message || 'Unable to sign in. Check your details and try again.');
+        if (button) { button.disabled = false; button.textContent = 'Sign In'; }
+      }
+    }
+
+    let northstarRegistrationEmail = '';
+    let northstarRegistrationLastName = '';
+    let northstarSignupPending = false;
+
+    function handleRegistrationStep1(e) {
+      e.preventDefault();
+      const fields = e.currentTarget.querySelectorAll('input');
+      const policyNumber = fields[0].value.trim();
+      const lastName = fields[1].value.trim();
+      const email = fields[3].value.trim().toLowerCase();
+      if (!policyNumber || !lastName || !email) {
+        showToast('Complete all policy details to continue.');
+        return;
+      }
+      northstarRegistrationEmail = email;
+      northstarRegistrationLastName = lastName;
+      goTo('screen-register-2');
+    }
+
+    async function handleRegistrationStep2(e) {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const fields = form.querySelectorAll('input');
+      const token = fields[0].value.trim();
+      const password = fields[1].value;
+      const confirmation = fields[2].value;
+      const button = form.querySelector('button[type="submit"]');
+      if (!northstarRegistrationEmail) {
+        showToast('Please return to Step 1 and enter your email address.');
+        goTo('screen-register-1');
+        return;
+      }
+      if (password.length < 8) { showToast('Use a password with at least 8 characters.'); return; }
+      if (password !== confirmation) { showToast('Your passwords do not match.'); return; }
+      if (button) { button.disabled = true; button.textContent = northstarSignupPending ? 'Verifying…' : 'Sending Code…'; }
+      try {
+        if (!northstarSignupPending) {
+          const { data, error } = await window.northstarSupabase.auth.signUp({
+            email: northstarRegistrationEmail,
+            password,
+            options: { data: { last_name: northstarRegistrationLastName } }
+          });
+          if (error) throw error;
+          if (data.session) {
+            window.location.replace('dashboard.html');
+            return;
+          }
+          northstarSignupPending = true;
+          if (button) button.textContent = 'Verify & Complete Registration';
+          showToast('A verification code has been sent to your email. Enter it above.');
+          return;
+        }
+        if (!/^\d{6}$/.test(token)) {
+          showToast('Enter the 6-digit code sent to your email.');
+          return;
+        }
+        const { data, error } = await window.northstarSupabase.auth.verifyOtp({
+          email: northstarRegistrationEmail,
+          token,
+          type: 'signup'
+        });
+        if (error) throw error;
+        if (!data.session) throw new Error('Email verification completed, but no active session was returned.');
+        window.location.replace('dashboard.html');
+      } catch (error) {
+        showToast(error.message || 'Registration could not be completed. Please try again.');
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = northstarSignupPending ? 'Verify & Complete Registration' : 'Create Account & Send Code';
+        }
+      }
+    }
+
+    async function handlePasswordReset(e) {
+      e.preventDefault();
+      const email = document.getElementById('reset-email').value.trim().toLowerCase();
+      if (!email.includes('@')) { showToast('Enter a valid email address.'); return; }
+      const button = e.currentTarget.querySelector('button[type="submit"]');
+      if (button) { button.disabled = true; button.textContent = 'Sending…'; }
+      try {
+        const { error } = await window.northstarSupabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + window.location.pathname + '?password-reset=1'
+        });
+        if (error) throw error;
+        showToast('If an account exists for that email, a password reset link has been sent.');
+      } catch (error) {
+        showToast(error.message || 'Unable to send the reset email. Please try again.');
+      } finally {
+        if (button) { button.disabled = false; button.textContent = 'Send Reset Link'; }
+      }
     }
 
     // Redirect directly to dashboard.html (with clean fallback if testing standalone in Canvas)
