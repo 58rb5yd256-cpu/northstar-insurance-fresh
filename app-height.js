@@ -32,15 +32,6 @@
       'screen-forgot'
     ]);
     let signedIn = sessionStorage.getItem('northstarSignedIn') === 'true';
-    // Demo registration is a valid local prototype session too.
-    try {
-      signedIn = signedIn || Boolean(
-        sessionStorage.getItem('northstarDemoSession') ||
-        localStorage.getItem('northstarDemoSession')
-      );
-    } catch (storageError) {
-      console.warn('Northstar session state could not be read.', storageError);
-    }
     let signedOutGuard = sessionStorage.getItem('northstarSignedOutGuard') === 'true';
     let publicStack = [{ screen: 'screen-welcome' }];
     let publicPopLock = false;
@@ -189,8 +180,6 @@
       function signOut() {
         signedIn = false;
         sessionStorage.removeItem('northstarSignedIn');
-        sessionStorage.removeItem('northstarDemoSession');
-        localStorage.removeItem('northstarDemoSession');
         sessionStorage.setItem('northstarSignedOutGuard', 'true');
         navStack.splice(0, navStack.length, { screen: 'screen-welcome' });
         window.history.replaceState({
