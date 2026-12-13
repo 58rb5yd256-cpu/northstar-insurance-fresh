@@ -45,6 +45,7 @@ function restoreScroll(scrollPos) {
 function renderDashboardEntry(entry) {
   const layer = document.getElementById('dashboardScreenLayer');
   if (entry && entry.type === 'screen' && layer) {
+    currentDashTab = entry.tab || currentDashTab;
     const header = el('div', { className: 'dashboard-screen-header' }, [
       el('div', { className: 'dashboard-screen-eyebrow' }, [entry.eyebrow || 'Northstar Insurance']),
       el('h1', { className: 'dashboard-screen-title' }, [entry.title || 'Details'])
@@ -436,6 +437,21 @@ function switchTab(tabName) {
   currentDashTab = tabName;
   try { window.history.replaceState({ northstarDashboardRoot: true, tab: tabName, depth: 0 }, ''); } catch (e) {}
   renderDashboardTab(tabName, 0);
+}
+
+// Open a destination tab as a navigable screen when launched from a detail view.
+// This preserves the detail screen as the immediately previous back-stack entry.
+function openDashboardTabFromScreen(tabName) {
+  if (!tabName || navStack[navStack.length - 1]?.type !== 'screen') {
+    switchTab(tabName);
+    return;
+  }
+  saveCurrentScroll();
+  const entry = { type: 'tab', tab: tabName, scroll: 0, fromScreen: true };
+  navStack.push(entry);
+  currentDashTab = tabName;
+  try { window.history.pushState({ northstarDashboardView: 'tab', tab: tabName, depth: navStack.length - 1 }, ''); } catch (e) {}
+  renderDashboardEntry(entry);
 }
 /* ===== 6. TAB 1: HOME & TAB 2: POLICIES ===== */
 function buildHomeTab() {
@@ -1028,7 +1044,7 @@ function openPolicyDetail(id) {
     el('button', {
       type: 'button',
       className: 'btn-navy',
-      onClick: () => switchTab(p.id === 'life' ? 'claims' : 'idcards')
+      onClick: () => p.id === 'life' ? switchTab('claims') : openDashboardTabFromScreen('idcards')
     }, [p.id === 'life' ? 'Track $5M Claim' : 'View Digital ID Card'])
   ]);
 }
