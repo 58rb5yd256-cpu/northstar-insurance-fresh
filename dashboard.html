@@ -10,6 +10,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      const standalone = window.navigator.standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches;
+      let authenticatedHandoff = false;
+      try {
+        authenticatedHandoff = sessionStorage.getItem('northstarDashboardHandoff') === 'true';
+        if (authenticatedHandoff) sessionStorage.removeItem('northstarDashboardHandoff');
+      } catch (error) {}
+      if (standalone && !authenticatedHandoff) {
+        window.location.replace('index.html');
+      }
+    })();
+  </script>
   <script src="app-height.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js"></script>
