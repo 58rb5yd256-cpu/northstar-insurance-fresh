@@ -1142,7 +1142,7 @@
           </div>
 
           <h2 class="h1-title" style="font-size: 21px;">Secure your account</h2>
-          <p class="subtitle">We sent a 6-digit verification code to your email. Enter it below and set your password.</p>
+          <p class="subtitle">Demo registration: enter the demo code <strong>246810</strong> below and set your password. No email will be sent and no real policy details are verified.</p>
 
           <form id="registration-step-2-form" style="margin-top: 14px;" onsubmit="handleRegistrationStep2(event)">
             <div class="form-group">
@@ -1160,7 +1160,7 @@
             <label class="checkbox-label" style="margin-bottom: 14px;">
               <input type="checkbox" checked /> Enable Face ID / Touch ID for faster sign-in
             </label>
-            <button type="submit" class="btn-gold">Create Account &amp; Send Code</button>
+            <button type="submit" class="btn-gold">Complete Demo Registration</button>
           </form>
         </div>
         <div style="height: 4px;"></div>
@@ -1696,7 +1696,7 @@
 
     let northstarRegistrationEmail = '';
     let northstarRegistrationLastName = '';
-    let northstarSignupPending = false;
+    const NORTHSTAR_DEMO_OTP = '246810';
 
     function handleRegistrationStep1(e) {
       e.preventDefault();
@@ -1713,7 +1713,7 @@
       goTo('screen-register-2');
     }
 
-    async function handleRegistrationStep2(e) {
+    function handleRegistrationStep2(e) {
       e.preventDefault();
       const form = e.currentTarget;
       const fields = form.querySelectorAll('input');
@@ -1721,6 +1721,7 @@
       const password = fields[1].value;
       const confirmation = fields[2].value;
       const button = form.querySelector('button[type="submit"]');
+
       if (!northstarRegistrationEmail) {
         showToast('Please return to Step 1 and enter your email address.');
         goTo('screen-register-1');
@@ -1728,43 +1729,23 @@
       }
       if (password.length < 8) { showToast('Use a password with at least 8 characters.'); return; }
       if (password !== confirmation) { showToast('Your passwords do not match.'); return; }
-      if (button) { button.disabled = true; button.textContent = northstarSignupPending ? 'Verifying…' : 'Sending Code…'; }
+      if (!/^\\d{6}$/.test(token) || token !== NORTHSTAR_DEMO_OTP) {
+        showToast('For this demo, enter code 246810.');
+        return;
+      }
+
+      if (button) { button.disabled = true; button.textContent = 'Opening Demo…'; }
       try {
-        if (!northstarSignupPending) {
-          const { data, error } = await window.northstarSupabase.auth.signUp({
-            email: northstarRegistrationEmail,
-            password,
-            options: { data: { last_name: northstarRegistrationLastName } }
-          });
-          if (error) throw error;
-          if (data.session) {
-            window.location.replace('dashboard.html');
-            return;
-          }
-          northstarSignupPending = true;
-          if (button) button.textContent = 'Verify & Complete Registration';
-          showToast('A verification code has been sent to your email. Enter it above.');
-          return;
-        }
-        if (!/^\d{6}$/.test(token)) {
-          showToast('Enter the 6-digit code sent to your email.');
-          return;
-        }
-        const { data, error } = await window.northstarSupabase.auth.verifyOtp({
+        sessionStorage.setItem('northstarDemoSession', JSON.stringify({
           email: northstarRegistrationEmail,
-          token,
-          type: 'signup'
-        });
-        if (error) throw error;
-        if (!data.session) throw new Error('Email verification completed, but no active session was returned.');
+          lastName: northstarRegistrationLastName,
+          createdAt: new Date().toISOString()
+        }));
+        showToast('Demo access ready. No email was sent and no real account was created.');
         window.location.replace('dashboard.html');
       } catch (error) {
-        showToast(error.message || 'Registration could not be completed. Please try again.');
-      } finally {
-        if (button) {
-          button.disabled = false;
-          button.textContent = northstarSignupPending ? 'Verify & Complete Registration' : 'Create Account & Send Code';
-        }
+        showToast('Demo access could not be started in this browser. Please allow website storage and try again.');
+        if (button) { button.disabled = false; button.textContent = 'Complete Demo Registration'; }
       }
     }
 
