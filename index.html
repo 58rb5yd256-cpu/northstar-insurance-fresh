@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0F1E3D" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Northstar" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Northstar Insurance — Private Client &amp; Estate</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,68 +15,6 @@
   <script src="app-height.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js"></script>
-  <script>
-    // If iOS restores the welcome document during its native back gesture,
-    // cover the sign-in document immediately while the saved session is checked.
-    // This prevents the white-page flash before the dashboard handoff completes.
-    (function () {
-      const recoveryFlow = new URLSearchParams(window.location.search).has('password-reset') ||
-        window.location.hash.includes('type=recovery');
-      if (!recoveryFlow) {
-        document.documentElement.classList.add('northstar-session-checking');
-        const guardStyle = document.createElement('style');
-        guardStyle.textContent = `
-          html.northstar-session-checking::before {
-            content: "Returning to your secure dashboard…";
-            position: fixed;
-            inset: 0;
-            z-index: 2147483647;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            background: #0F1E3D;
-            color: #FFFFFF;
-            font: 600 14px/1.5 -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
-            text-align: center;
-          }`;
-        document.head.appendChild(guardStyle);
-      }
-
-      let redirecting = false;
-      let checking = false;
-      function revealWelcomeIfSignedOut() {
-        document.documentElement.classList.remove('northstar-session-checking');
-      }
-
-      async function keepAuthenticatedUserInDashboard() {
-        if (recoveryFlow || redirecting || checking) return;
-        if (!window.northstarSupabase?.auth) {
-          revealWelcomeIfSignedOut();
-          return;
-        }
-        checking = true;
-        try {
-          const { data, error } = await window.northstarSupabase.auth.getSession();
-          if (!error && data?.session) {
-            redirecting = true;
-            try { sessionStorage.setItem('northstarDashboardHandoff', 'true'); } catch (storageError) {}
-            window.location.replace('dashboard.html');
-            return;
-          }
-          revealWelcomeIfSignedOut();
-        } catch (error) {
-          console.error('Northstar sign-in session could not be checked.', error);
-          revealWelcomeIfSignedOut();
-        } finally {
-          checking = false;
-        }
-      }
-
-      window.addEventListener('pageshow', keepAuthenticatedUserInDashboard);
-      keepAuthenticatedUserInDashboard();
-    })();
-  </script>
   <style>
     :root {
       --navy: #132245;
