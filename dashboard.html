@@ -19,7 +19,16 @@
 </head>
 <body>
   <!-- Logged-In Dashboard Shell (Opens directly when redirected from index.html) -->
-  <div id="dashboardApp" class="app-shell"></div>
+  <div id="dashboardApp" class="app-shell">
+    <div class="dashboard-boot" role="status" aria-live="polite">
+      <div class="dashboard-boot-card">
+        <div class="dashboard-boot-mark" aria-hidden="true">✦</div>
+        <div class="dashboard-boot-title">NORTHSTAR INSURANCE</div>
+        <p class="dashboard-boot-message">Securely restoring your session…</p>
+        <div class="dashboard-boot-spinner" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- Global Toast Feedback -->
   <div id="globalToast" class="toast" role="status" aria-live="polite"></div>
