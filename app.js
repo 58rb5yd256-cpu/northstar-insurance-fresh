@@ -106,12 +106,16 @@ function showToast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
 }
 
-function handleLogout() {
+async function handleLogout() {
   closeModal();
-  showToast('Signing out of Northstar Insurance...');
-  setTimeout(() => {
-    window.location.href = 'index.html';
-  }, 250);
+  showToast('Signing out of Northstar Insurance…');
+  try {
+    const { error } = await window.northstarSupabase.auth.signOut();
+    if (error) throw error;
+    window.location.replace('index.html');
+  } catch (error) {
+    showToast(error.message || 'Sign out could not be completed.');
+  }
 }
 
 /* ===== 3. REAL PHOTOGRAPHY FOR ALL POLICY COVERAGES ===== */
@@ -1117,12 +1121,24 @@ function openAiModal(prefill) {
 
 let appInitialized = false;
 
-function initApp() {
+async function initApp() {
   if (appInitialized) return;
 
   const dashboardHost = document.getElementById('dashboardApp');
   if (!dashboardHost) {
     console.error('Northstar dashboard could not start: #dashboardApp was not found.');
+    return;
+  }
+
+  try {
+    const { data, error } = await window.northstarSupabase.auth.getSession();
+    if (error || !data.session) {
+      window.location.replace('index.html');
+      return;
+    }
+  } catch (error) {
+    console.error('Northstar session could not be verified.', error);
+    window.location.replace('index.html');
     return;
   }
 
