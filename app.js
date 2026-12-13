@@ -113,11 +113,33 @@ function goBackOneStep(fromPopState) {
   }
 }
 
-window.addEventListener('popstate', () => {
+window.addEventListener('popstate', (event) => {
   if (isHandlingPop) {
     isHandlingPop = false;
     return;
   }
+
+  // Match the in-memory stack to the history entry Safari actually landed on.
+  // This prevents an older tab/screen entry from being replayed on a later swipe.
+  const targetDepth = Number.isInteger(event.state?.depth) ? event.state.depth : null;
+  if (targetDepth !== null) {
+    const targetLength = Math.max(1, targetDepth + 1);
+    if (targetLength < navStack.length) {
+      navStack.splice(targetLength);
+      const current = navStack[navStack.length - 1];
+      if (current?.type === 'modal') {
+        closeModal(true);
+      } else {
+        renderDashboardEntry(current);
+      }
+      return;
+    }
+    if (targetLength === navStack.length) {
+      renderDashboardEntry(navStack[navStack.length - 1]);
+      return;
+    }
+  }
+
   goBackOneStep(true);
 });
 
