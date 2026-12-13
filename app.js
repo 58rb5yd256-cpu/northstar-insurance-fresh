@@ -108,6 +108,12 @@ function showToast(msg) {
 
 async function handleLogout() {
   closeModal();
+  if (sessionStorage.getItem('northstarDemoSession')) {
+    sessionStorage.removeItem('northstarDemoSession');
+    showToast('Demo session ended.');
+    window.location.replace('index.html');
+    return;
+  }
   showToast('Signing out of Northstar Insurance…');
   try {
     const { error } = await window.northstarSupabase.auth.signOut();
@@ -1130,20 +1136,34 @@ async function initApp() {
     return;
   }
 
-  try {
-    const { data, error } = await window.northstarSupabase.auth.getSession();
-    if (error || !data.session) {
+  const isDemoSession = Boolean(sessionStorage.getItem('northstarDemoSession'));
+
+  if (!isDemoSession) {
+    try {
+      const { data, error } = await window.northstarSupabase.auth.getSession();
+      if (error || !data.session) {
+        window.location.replace('index.html');
+        return;
+      }
+    } catch (error) {
+      console.error('Northstar session could not be verified.', error);
       window.location.replace('index.html');
       return;
     }
-  } catch (error) {
-    console.error('Northstar session could not be verified.', error);
-    window.location.replace('index.html');
-    return;
   }
 
   appInitialized = true;
   buildDashboardShell();
+
+  if (isDemoSession) {
+    const notice = document.createElement('div');
+    notice.setAttribute('role', 'status');
+    notice.textContent = 'DEMO MODE — No real insurance account, policy verification, claim decision or payment is connected.';
+    notice.style.cssText = 'margin:8px 14px 0;padding:10px 12px;border:1px solid #d8b66b;border-radius:12px;background:#fff8e8;color:#604718;font-size:11px;line-height:1.45;font-weight:700;text-align:center;';
+    const host = document.getElementById('dashboardApp');
+    host.insertBefore(notice, host.children[1] || null);
+  }
+
   renderList('homePoliciesList', POLICIES.slice(0, 3));
   renderList('allPoliciesList', POLICIES);
   try { window.history.replaceState({ depth: 0 }, ''); } catch (e) {}
