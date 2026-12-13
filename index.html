@@ -13,6 +13,31 @@
   <script src="app-height.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js"></script>
+  <script>
+    // If iOS restores the welcome document during an edge-swipe/back gesture,
+    // immediately return an authenticated user to the dashboard.
+    (function () {
+      let redirecting = false;
+      async function keepAuthenticatedUserInDashboard() {
+        if (redirecting || !window.northstarSupabase?.auth) return;
+        const recoveryFlow = new URLSearchParams(window.location.search).has('password-reset') ||
+          window.location.hash.includes('type=recovery');
+        if (recoveryFlow) return;
+        try {
+          const { data, error } = await window.northstarSupabase.auth.getSession();
+          if (!error && data?.session) {
+            redirecting = true;
+            try { sessionStorage.setItem('northstarDashboardHandoff', 'true'); } catch (storageError) {}
+            window.location.replace('dashboard.html');
+          }
+        } catch (error) {
+          console.error('Northstar sign-in session could not be checked.', error);
+        }
+      }
+      window.addEventListener('pageshow', keepAuthenticatedUserInDashboard);
+      keepAuthenticatedUserInDashboard();
+    })();
+  </script>
   <style>
     :root {
       --navy: #132245;
