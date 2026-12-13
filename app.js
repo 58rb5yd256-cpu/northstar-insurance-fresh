@@ -841,7 +841,7 @@ function buildIdCardsTab() {
       type: 'button',
       className: 'btn-outline',
       style: 'margin:14px 0 24px;border-color:#b91c1c;color:#b91c1c;',
-      onClick: () => { window.location.href = 'index.html'; }
+      onClick: handleLogout
     }, ['Sign Out'])
   ]);
 
