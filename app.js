@@ -1007,7 +1007,8 @@ function modalHeader(eyebrow, title) {
 function openPolicyDetail(id) {
   const p = POLICIES.find(item => item.id === id);
   if (!p) return;
-  openDashboardScreen(p.title, p.category + ' • #' + p.policyNumber, [
+  openDashboardScreen('Policy Details', p.category + ' • #' + p.policyNumber, [
+    el('h2', { style: 'font-size:16px;font-weight:800;color:var(--navy-deep);margin:0 0 12px;' }, [p.title]),
     el('div', { className: 'policy-img-wrap', style: 'border-radius:14px;margin-bottom:12px;overflow:hidden;' }, [
       buildPolicyPhoto(p)
     ]),
@@ -1038,7 +1039,7 @@ function openNotificationsModal() {
     ['Trust Update', 'Davis Family Living Trust • #NS-EST-9901', 'Successor Trustee access update listed for Eleanor Davis • Nov 15, 2026.', 'UPDATED']
   ];
 
-  openDashboardScreen('Recent Account Activity', 'Notifications & Alerts', [
+  openDashboardScreen('Notifications', 'Recent Account Activity', [
     el('div', { className: 'card-box' }, items.map(([title, amount, detail, status]) => el('div', { className: 'ledger-row', style: 'align-items:flex-start;padding:13px 0;' }, [
       el('div', null, [
         el('div', { style: 'font-size:13px;font-weight:800;color:var(--navy-deep);' }, [title]),
