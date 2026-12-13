@@ -1140,6 +1140,34 @@
       </div>
     </section>
 
+    <!-- CREATE ACCOUNT: EMAIL VERIFICATION -->
+    <section id="screen-register-verify" class="screen">
+      <div class="sub-header">
+        <span class="nav-circle-spacer" aria-hidden="true"></span>
+        <span class="sub-header-title">Verify Your Email</span>
+        <div style="width:36px;"></div>
+      </div>
+      <div class="sub-body">
+        <div>
+          <div class="progress-wrap">
+            <div class="progress-text">Final step • Email verification</div>
+            <div class="progress-track"><div class="progress-fill" style="width:100%;"></div></div>
+          </div>
+          <h2 class="h1-title" style="font-size:21px;">Confirm your email address</h2>
+          <p class="subtitle">Enter the 6-digit code we sent to the email address used for your Northstar account.</p>
+          <form style="margin-top:18px;" onsubmit="handleRegistrationVerification(event)">
+            <div class="form-group">
+              <label class="form-label" for="registration-verification-code">6-digit verification code</label>
+              <input id="registration-verification-code" class="form-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code" required />
+            </div>
+            <button type="submit" class="btn-gold">Verify &amp; Create Account</button>
+            <button type="button" class="btn-outline" style="margin-top:9px;" onclick="resendRegistrationCode()">Resend Code</button>
+          </form>
+        </div>
+        <div class="link-row">Sent to <strong id="registration-email-label">your email</strong></div>
+      </div>
+    </section>
+
     <!-- =========================================================
          SCREEN 4: CREATE ACCOUNT - STEP 1 (Clean Solid #FFFFFF Top Bar)
     ========================================================== -->
@@ -1772,12 +1800,50 @@
           window.location.replace('dashboard.html');
           return;
         }
-        showToast('Account created. Check your email for the confirmation link, then sign in.');
-        goTo('screen-signin');
+        document.getElementById('registration-email-label').textContent = northstarRegistrationEmail;
+        goTo('screen-register-verify');
+        showToast('A verification code has been requested. Check your email.');
       } catch (error) {
         showToast(error.message || 'Account creation could not be completed. Please try again.');
       } finally {
         if (button) { button.disabled = false; button.textContent = 'Complete Registration'; }
+      }
+    }
+
+    async function handleRegistrationVerification(e) {
+      e.preventDefault();
+      const token = document.getElementById('registration-verification-code').value.trim();
+      if (!/^\d{6}$/.test(token)) { showToast('Enter the 6-digit code from your email.'); return; }
+      const button = e.currentTarget.querySelector('button[type="submit"]');
+      if (button) { button.disabled = true; button.textContent = 'Verifying…'; }
+      try {
+        const { data, error } = await window.northstarSupabase.auth.verifyOtp({
+          email: northstarRegistrationEmail,
+          token,
+          type: 'signup'
+        });
+        if (error) throw error;
+        if (!data.session) throw new Error('Email verified, but no sign-in session was returned. Please sign in.');
+        sessionStorage.setItem('northstarDashboardHandoff', 'true');
+        window.location.replace('dashboard.html');
+      } catch (error) {
+        showToast(error.message || 'That code could not be verified. Please try again.');
+      } finally {
+        if (button) { button.disabled = false; button.textContent = 'Verify & Create Account'; }
+      }
+    }
+
+    async function resendRegistrationCode() {
+      if (!northstarRegistrationEmail) { goTo('screen-register-1'); return; }
+      try {
+        const { error } = await window.northstarSupabase.auth.resend({
+          type: 'signup',
+          email: northstarRegistrationEmail
+        });
+        if (error) throw error;
+        showToast('A new verification code has been requested.');
+      } catch (error) {
+        showToast(error.message || 'Unable to resend the verification code.');
       }
     }
 
