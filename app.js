@@ -570,6 +570,64 @@ function buildPoliciesTab() {
   ]);
 }
 /* ===== 7. TAB 3: CLAIMS & TAB 4: BILLING ===== */
+function openClaimDetail() {
+  const steps = [
+    ['First Notice of Loss Submitted', 'Oct 21, 2026 • Completed', 'Eleanor Davis initiated the death-benefit claim under Policy #NS-55108.'],
+    ['Certified Death Certificate Verified', 'Oct 29, 2026 • Completed', 'The supporting vital-record document was recorded as verified.'],
+    ['Beneficiary Identity & Form W-9 Cleared', 'Nov 12, 2026 • Completed', 'Eleanor Davis is recorded as the sole primary beneficiary (100%).'],
+    ['Senior Claims Committee Approval', 'Nov 28, 2026 • Approved', 'Approved payable benefit: $5,000,000.00.'],
+    ['Treasury Disbursement', 'Dec 10–12, 2026 • Awaiting Payment', 'Payment release is shown as pending; no completed payment is recorded.']
+  ];
+  const timeline = el('div', { className: 'timeline' }, steps.map((step, index) => el('div', { className: 'tl-item' }, [
+    el('span', { className: index === steps.length - 1 ? 'tl-dot pending' : 'tl-dot' }),
+    el('div', { className: 'tl-title' }, [step[0]]),
+    el('div', { className: 'tl-date' }, [step[1]]),
+    el('div', { className: 'tl-desc' }, [step[2]])
+  ])));
+  openDashboardScreen('Claim Details', 'Claims Center • Life Insurance', [
+    el('div', { className: 'card-box', style: 'border:1.5px solid var(--gold);' }, [
+      el('div', { style: 'display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;' }, [
+        el('div', null, [
+          el('div', { style: 'font-size:11px;color:var(--muted);font-weight:700;' }, ['CLAIM NUMBER']),
+          el('div', { style: 'font-size:17px;font-weight:800;color:var(--navy-deep);' }, ['#CLM-LF-88410'])
+        ]),
+        el('span', { className: 'status-badge status-pending' }, ['Approved – Awaiting Payment'])
+      ]),
+      el('div', { style: 'margin-top:16px;padding:14px;background:#f8fafc;border-radius:14px;' }, [
+        el('div', { style: 'font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;' }, ['Approved payable benefit']),
+        el('div', { style: 'font-size:27px;font-weight:800;color:var(--navy);margin-top:3px;' }, ['$5,000,000.00']),
+        el('div', { style: 'font-size:11.5px;color:#a16207;font-weight:700;margin-top:4px;' }, ['Payment is pending • Scheduled notice: Dec 10–12, 2026'])
+      ])
+    ]),
+    el('div', { className: 'card-box' }, [
+      el('h3', { style: 'font-size:15px;font-weight:800;color:var(--navy-deep);margin-bottom:12px;' }, ['Claim Information']),
+      ...[
+        ['Insured', 'Ryan Davis (Deceased)'],
+        ['Beneficiary', 'Eleanor Davis (Daughter — 100%)'],
+        ['Policy', 'Term Life • #NS-55108'],
+        ['Claim type', 'Death Benefit'],
+        ['Deduction recorded', '$0.00'],
+        ['Payment destination', 'JPMorgan Private Client •••• 4829']
+      ].map(([label, value]) => el('div', { className: 'ledger-row' }, [
+        el('span', { style: 'font-size:12px;color:var(--muted);' }, [label]),
+        el('strong', { style: 'font-size:12px;text-align:right;max-width:58%;' }, [value])
+      ]))
+    ]),
+    el('div', { className: 'card-box' }, [
+      el('h3', { style: 'font-size:15px;font-weight:800;color:var(--navy-deep);' }, ['Claim Progress']),
+      el('p', { style: 'font-size:12px;color:var(--muted);margin-top:4px;' }, ['Review each recorded milestone. The final payment stage remains pending.']),
+      timeline
+    ]),
+    el('div', { className: 'card-box' }, [
+      el('h3', { style: 'font-size:15px;font-weight:800;color:var(--navy-deep);' }, ['Claims Adjuster Contact']),
+      el('p', { style: 'font-size:13px;font-weight:700;margin-top:8px;' }, ['Northstar Claims Service Team']),
+      el('p', { style: 'font-size:12px;color:var(--muted);margin:3px 0 12px;' }, ['For claim questions and status assistance, contact the 24/7 Claims & Roadside Dispatch line.']),
+      el('a', { href: 'tel:18005550199', className: 'btn-navy', style: 'display:flex;align-items:center;justify-content:center;text-decoration:none;' }, ['Call 1-800-555-0199'])
+    ]),
+    el('button', { type: 'button', className: 'btn-gold', onClick: () => showToast('The approval certificate is available in the claim documents area.') }, ['View Approval Certificate'])
+  ]);
+}
+
 function buildClaimsTab() {
   const steps = [
     ['1. First Notice of Loss Submitted', 'Oct 21, 2026 • Completed', 'Eleanor Davis initiated death-benefit claim under Policy #NS-55108.', false],
@@ -615,7 +673,8 @@ function buildClaimsTab() {
         el('div', { style: 'font-size:11.5px;color:#b45309;font-weight:700;margin-top:4px;' }, ['Fedwire Release: Dec 10–12, 2026 • JPMorgan •••• 4829'])
       ]),
       el('div', { className: 'timeline' }, steps),
-      el('button', { type: 'button', className: 'btn-navy', style: 'margin-top:12px;', onClick: () => showToast('Approval Certificate PDF downloaded.') }, ['Download Approval Certificate'])
+      el('button', { type: 'button', className: 'btn-navy', style: 'margin-top:12px;', onClick: openClaimDetail }, ['View Claim Details']),
+      el('button', { type: 'button', className: 'btn-outline', style: 'width:100%;margin-top:8px;', onClick: () => showToast('The approval certificate is available in the claim documents area.') }, ['View Approval Certificate'])
     ]),
     roadsideBox,
     el('div', { className: 'section-head' }, [el('h2', null, ['Past Settled Claims'])]),
