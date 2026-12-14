@@ -16,8 +16,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js"></script>
   <script>
-    // Verify the session before the dashboard application is allowed to render.
-    window.northstarDashboardAuthCheck = (async function () {
+    // Keep the dashboard hidden until the session check succeeds, including BFCache restores.
+    document.documentElement.classList.add('northstar-auth-pending');
+    async function verifyNorthstarDashboardSession() {
       try {
         const { data, error } = await window.northstarSupabase.auth.getSession();
         if (error || !data || !data.session) {
@@ -25,15 +26,23 @@
           window.location.replace('index.html');
           return false;
         }
+        document.documentElement.classList.remove('northstar-auth-pending');
         return true;
       } catch (e) {
         sessionStorage.removeItem('northstarDashboardHandoff');
         window.location.replace('index.html');
         return false;
       }
-    })();
+    }
+    window.northstarDashboardAuthCheck = verifyNorthstarDashboardSession();
+    window.addEventListener('pageshow', function (event) {
+      if (!event.persisted) return;
+      document.documentElement.classList.add('northstar-auth-pending');
+      window.northstarDashboardAuthCheck = verifyNorthstarDashboardSession();
+    });
   </script>
   <link rel="stylesheet" href="style.css" />
+  <style>html.northstar-auth-pending body { visibility: hidden !important; }</style>
 </head>
 <body>
   <!-- Authenticated dashboard mount; app.js renders after Supabase session validation. -->
