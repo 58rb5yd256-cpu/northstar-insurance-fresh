@@ -1290,6 +1290,46 @@ function openRoadsideModal() {
   ]);
 }
 
+
+/* ===== BATCH C: PAYMENT RECEIPT & LOCAL DEMO PAYMENT STATE ===== */
+const northstarPaymentState = {
+  methods: [{ id: 'visa-7741', type: 'card', label: 'Visa Private Client', last4: '7741', primary: true }],
+  payments: [
+    { id: 'PMT-99281', date: 'Nov 20, 2026', method: 'Visa •••• 7741', amount: '$412.80', status: 'Paid' },
+    { id: 'PMT-98104', date: 'Oct 20, 2026', method: 'Visa •••• 7741', amount: '$412.80', status: 'Paid' },
+    { id: 'PMT-96882', date: 'Sep 20, 2026', method: 'Visa •••• 7741', amount: '$412.80', status: 'Paid' }
+  ],
+  autopay: true,
+  nextPayment: 'Dec 20, 2026'
+};
+let latestDemoReceipt = null;
+
+function openPaymentReceipt(payment) {
+  const item = payment || latestDemoReceipt;
+  if (!item) { showToast('No payment receipt is available yet.'); return; }
+  const receipt = el('div', { className: 'card-box', style: 'padding:18px;' }, [
+    el('div', { style: 'text-align:center;padding:8px 0 16px;' }, [
+      el('div', { style: 'width:54px;height:54px;border-radius:50%;background:#e8f5ed;color:#16834a;display:grid;place-items:center;font-size:28px;font-weight:800;margin:0 auto 10px;' }, ['✓']),
+      el('div', { style: 'font-size:17px;font-weight:800;color:var(--navy-deep);' }, ['Payment receipt']),
+      el('div', { style: 'font-size:12px;color:var(--muted);margin-top:4px;' }, ['Demo record • Not a bank transaction'])
+    ]),
+    el('div', { style: 'text-align:center;padding:12px;border-top:1px dashed var(--border);border-bottom:1px dashed var(--border);margin-bottom:10px;' }, [
+      el('div', { style: 'font-size:11px;color:var(--muted);' }, ['AMOUNT']),
+      el('div', { style: 'font-size:30px;font-weight:800;color:var(--navy);margin-top:3px;' }, [item.amount])
+    ]),
+    ...[['Receipt number', item.id], ['Date', item.date], ['Payment method', item.method], ['Description', 'Northstar monthly policy premium'], ['Status', item.status]].map(([label,value]) => el('div', { className: 'ledger-row' }, [
+      el('span', { style: 'font-size:12px;color:var(--muted);' }, [label]),
+      el('strong', { style: 'font-size:12px;text-align:right;' }, [value])
+    ])),
+    el('p', { style: 'font-size:11px;color:var(--muted);line-height:1.5;margin-top:14px;' }, ['This receipt is generated within the Northstar demonstration app. No funds were transferred and no payment processor was contacted.'])
+  ]);
+  openDashboardScreen('Payment Receipt', 'Billing • Transaction Details', [
+    receipt,
+    el('button', { type: 'button', className: 'btn-navy', onClick: () => showToast('Demo receipt is ready to save from your browser.') }, ['Save Receipt']),
+    el('button', { type: 'button', className: 'btn-outline', onClick: closeDashboardScreen }, ['Back to Billing'])
+  ]);
+}
+
 function openPayModal() {
   openDashboardScreen('One-Time Payment', 'Express Billing', [
     el('p', { style: 'font-size:13.5px;margin-bottom:14px;' }, ['Confirm payment of $412.80 using Visa Private Client •••• 7741?']),
@@ -1297,10 +1337,14 @@ function openPayModal() {
       type: 'button',
       className: 'btn-navy',
       onClick: () => {
+        const date = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const method = northstarPaymentState.methods.find(item => item.primary) || northstarPaymentState.methods[0];
+        latestDemoReceipt = { id: 'DEMO-' + Date.now().toString().slice(-8), date, method: (method?.label || 'Payment method') + ' •••• ' + (method?.last4 || '0000'), amount: '$412.80', status: 'Demo record' };
+        northstarPaymentState.payments.unshift(latestDemoReceipt);
         closeDashboardScreen();
-        showToast('Payment of $412.80 confirmed!');
+        openPaymentReceipt(latestDemoReceipt);
       }
-    }, ['Confirm $412.80 Payment'])
+    }, ['Create Demo Receipt'])
   ]);
 }
 
