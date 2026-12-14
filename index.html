@@ -15,7 +15,24 @@
   <script src="app-height.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js"></script>
+  <script>
+    // Keep the pre-login UI hidden until an existing Supabase session is checked.
+    document.documentElement.classList.add('northstar-auth-pending');
+    window.northstarIndexAuthCheck = (async function () {
+      try {
+        const { data, error } = await window.northstarSupabase.auth.getSession();
+        if (!error && data && data.session) {
+          try { window.history.replaceState({ ns: 'auth-redirect' }, '', window.location.href); } catch (e) {}
+          window.location.replace('dashboard.html');
+          return;
+        }
+      } catch (e) {}
+      document.documentElement.classList.remove('northstar-auth-pending');
+    })();
+  </script>
   <style>
+    html.northstar-auth-pending body { visibility: hidden !important; }
+
     :root {
       --navy: #132245;
       --navy-dark: #0C1730;
@@ -1717,6 +1734,13 @@
       input.type = input.type === 'password' ? 'text' : 'password';
     }
 
+
+    function redirectToDashboard() {
+      try { window.history.replaceState({ ns: 'auth-complete' }, '', window.location.href); } catch (e) {}
+      sessionStorage.setItem('northstarDashboardHandoff', 'true');
+      window.location.replace('dashboard.html');
+    }
+
     // Handle Sign In submission
     async function handleSignIn(e) {
       e.preventDefault();
@@ -1732,8 +1756,7 @@
         const { data, error } = await window.northstarSupabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         if (!data.session) throw new Error('Sign-in did not create a session. Please try again.');
-        sessionStorage.setItem('northstarDashboardHandoff', 'true');
-        window.location.replace('dashboard.html');
+        redirectToDashboard();
       } catch (error) {
         showToast(error.message || 'Unable to sign in. Check your details and try again.');
         if (button) { button.disabled = false; button.textContent = 'Sign In'; }
@@ -1796,8 +1819,7 @@
         });
         if (error) throw error;
         if (data.session) {
-          sessionStorage.setItem('northstarDashboardHandoff', 'true');
-          window.location.replace('dashboard.html');
+          redirectToDashboard();
           return;
         }
         document.getElementById('registration-email-label').textContent = northstarRegistrationEmail;
@@ -1824,8 +1846,7 @@
         });
         if (error) throw error;
         if (!data.session) throw new Error('Email verified, but no sign-in session was returned. Please sign in.');
-        sessionStorage.setItem('northstarDashboardHandoff', 'true');
-        window.location.replace('dashboard.html');
+        redirectToDashboard();
       } catch (error) {
         showToast(error.message || 'That code could not be verified. Please try again.');
       } finally {
@@ -1929,17 +1950,13 @@
       }
     });
 
-    // Redirect directly to dashboard.html (with clean fallback if testing standalone in Canvas)
+    // Complete authentication without retaining a pre-login history entry.
     function completeToDashboard(msg) {
       showToast(msg);
       if (window.location.protocol !== 'about:' && window.location.hostname !== '') {
-        sessionStorage.setItem('northstarDashboardHandoff', 'true');
-        window.location.href = 'dashboard.html';
+        redirectToDashboard();
       } else {
-        setTimeout(() => {
-          sessionStorage.setItem('northstarDashboardHandoff', 'true');
-          window.location.href = 'dashboard.html';
-        }, 350);
+        setTimeout(redirectToDashboard, 350);
       }
     }
 
