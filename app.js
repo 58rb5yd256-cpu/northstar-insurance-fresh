@@ -1232,6 +1232,7 @@ function openProfileModal() {
       ]))
     ]),
     accountActionRow('Terms of Use', 'Read the portal terms', openTermsScreen),
+    accountActionRow('Privacy Notice', 'How information is handled in this portal', openPrivacyScreen),
     accountActionRow('Contact Us', 'Prepare a message for client support', openContactUsScreen),
     accountActionRow('Help & FAQ', 'Answers to common account questions', openHelpFaqScreen),
     accountActionRow('Find an Agent', 'Explore agent support by location', openFindAgentScreen),
@@ -1956,4 +1957,30 @@ function openTermsScreen() {
   ])));
   root.appendChild(el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:14px;' }, ['These terms describe this demonstration portal only and are not a substitute for an insurance contract.']));
   openDashboardScreen('Terms of Use', 'Legal • Portal Terms', [root]);
+}
+
+
+/* ===== BATCH G: PRIVACY NOTICE ===== */
+function openPrivacyScreen() {
+  const sections = [
+    ['Information shown', 'This portal displays sample member details, policy information, claim records, billing examples and contact-form fields. The names, identifiers and account details shown are demonstration data.'],
+    ['Information you enter', 'Text entered into forms may be handled by the browser while you use the page. Some preferences are kept in session storage for the current browser session. Do not enter real financial account numbers, identity documents or sensitive personal information.'],
+    ['Authentication', 'Sign-in is handled by the configured Supabase authentication service. Authentication data is subject to the settings and privacy terms of that service. This portal does not provide a separate production identity-verification process.'],
+    ['Sharing and communications', 'The sample Contact Us form does not send a message. Notification preferences do not trigger real email or push delivery. No sample claim, payment or agent-search action is transmitted to an insurer.'],
+    ['Retention and control', 'Session-based demonstration preferences are cleared when the browser session ends. Authentication and hosting providers may process technical data under their own terms.'],
+    ['Privacy questions', 'This notice describes the demonstration portal only. It is not a complete privacy policy for a licensed insurer or financial institution.']
+  ];
+  const root = el('div', null, [
+    el('div', { className: 'card-box', style: 'padding:15px;margin-bottom:12px;' }, [
+      el('div', { style: 'font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--navy-mid);' }, ['NORTHSTAR INSURANCE']),
+      el('h2', { style: 'font-size:18px;font-weight:850;color:var(--navy-deep);margin:6px 0;' }, ['Privacy Notice']),
+      el('div', { style: 'font-size:11px;color:var(--muted);' }, ['Portal information • Updated December 14, 2026'])
+    ])
+  ]);
+  sections.forEach(([heading, body]) => root.appendChild(el('section', { style: 'padding:12px 2px;border-bottom:1px solid var(--border);' }, [
+    el('h3', { style: 'font-size:13px;font-weight:800;color:var(--navy-deep);margin:0 0 6px;' }, [heading]),
+    el('p', { style: 'font-size:12px;line-height:1.65;color:var(--muted);margin:0;' }, [body])
+  ])));
+  root.appendChild(el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:14px;' }, ['This notice is limited to the sample portal and does not describe the privacy practices of a real insurer.']));
+  openDashboardScreen('Privacy Notice', 'Legal • Privacy', [root]);
 }
