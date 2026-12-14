@@ -15,6 +15,24 @@
   <script src="app-height.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js"></script>
+  <script>
+    // Verify the session before the dashboard application is allowed to render.
+    window.northstarDashboardAuthCheck = (async function () {
+      try {
+        const { data, error } = await window.northstarSupabase.auth.getSession();
+        if (error || !data || !data.session) {
+          sessionStorage.removeItem('northstarDashboardHandoff');
+          window.location.replace('index.html');
+          return false;
+        }
+        return true;
+      } catch (e) {
+        sessionStorage.removeItem('northstarDashboardHandoff');
+        window.location.replace('index.html');
+        return false;
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
