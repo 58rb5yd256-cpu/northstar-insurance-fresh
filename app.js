@@ -1192,8 +1192,8 @@ function openNotificationsModal() {
 }
 
 const northstarAccountPrefs = {
-  notifications: { claims: true, billing: true, policy: true, security: true },
-  faceId: false
+  notifications: (() => { try { return { claims: true, billing: true, policy: true, security: true, ...JSON.parse(sessionStorage.getItem('northstarNotificationPrefs') || '{}') }; } catch (e) { return { claims: true, billing: true, policy: true, security: true }; } })(),
+  faceId: sessionStorage.getItem('northstarFaceIdPreference') === 'true'
 };
 
 function accountActionRow(title, subtitle, action, danger = false) {
