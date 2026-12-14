@@ -1191,19 +1191,157 @@ function openNotificationsModal() {
   ]);
 }
 
+const northstarAccountPrefs = {
+  notifications: { claims: true, billing: true, policy: true, security: true },
+  faceId: false
+};
+
+function accountActionRow(title, subtitle, action, danger = false) {
+  return el('button', {
+    type: 'button',
+    className: danger ? 'btn-outline' : 'btn-navy',
+    style: 'width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;margin:0 0 9px;' + (danger ? 'border-color:#b91c1c;color:#b91c1c;' : ''),
+    onClick: action
+  }, [
+    el('span', null, [
+      el('span', { style: 'display:block;font-size:13px;font-weight:800;' }, [title]),
+      el('span', { style: 'display:block;font-size:10.5px;font-weight:500;opacity:.75;margin-top:3px;' }, [subtitle])
+    ]),
+    el('strong', { style: 'font-size:18px;' }, ['›'])
+  ]);
+}
+
 function openProfileModal() {
-  openModalNodes([
-    modalHeader('Account & Security', 'Eleanor Davis'),
+  openDashboardScreen('Account Profile', 'Account & Security', [
     el('div', { className: 'card-box' }, [
-      ['Account Holder', 'Eleanor Davis'],
-      ['Member ID', 'NS-904821'],
-      ['Email', 'eleanordavis088@gmail.com'],
-      ['Verified Payout Bank', 'JPMorgan Private Client •••• 4829']
-    ].map(([k, v]) => el('div', { className: 'ledger-row' }, [
-      el('span', { style: 'font-size:12.5px;color:var(--muted);' }, [k]),
-      el('strong', null, [v])
-    ]))),
-    el('button', { type: 'button', className: 'btn-navy', style: 'background:#b91c1c;', onClick: handleLogout }, ['Log Out of Northstar Insurance'])
+      el('div', { style: 'display:flex;align-items:center;gap:12px;margin-bottom:15px;' }, [
+        el('div', { className: 'avatar-btn', style: 'width:48px;height:48px;display:grid;place-items:center;' }, ['ED']),
+        el('div', null, [
+          el('div', { style: 'font-size:16px;font-weight:850;color:var(--navy-deep);' }, ['Eleanor Davis']),
+          el('div', { style: 'font-size:11px;color:var(--muted);margin-top:3px;' }, ['Private Client & Estate'])
+        ])
+      ]),
+      ...[
+        ['Account Holder', 'Eleanor Davis'],
+        ['Member ID', 'NS-904821'],
+        ['Email Address', 'eleanordavis088@gmail.com'],
+        ['Verified Payout Account', 'JPMorgan Private Client •••• 4829']
+      ].map(([k, v]) => el('div', { className: 'ledger-row' }, [
+        el('span', { style: 'font-size:12px;color:var(--muted);' }, [k]),
+        el('strong', { style: 'font-size:12px;text-align:right;max-width:60%;' }, [v])
+      ]))
+    ]),
+    accountActionRow('Change Password', 'Update your sign-in password', openChangePasswordScreen),
+    accountActionRow('Notification Settings', 'Choose the alerts you receive', openNotificationSettingsScreen),
+    accountActionRow('Face ID & Device Security', 'Manage this device preference', openFaceIdSettingsScreen),
+    accountActionRow('Sign Out', 'End this Northstar session', handleLogout, true),
+    el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);' }, ['Profile information is sample account data in this prototype.'])
+  ]);
+}
+
+function accountFieldLabel(value) {
+  return el('label', { style: 'display:block;font-size:12px;font-weight:750;color:var(--navy-deep);margin:13px 0 6px;' }, [value]);
+}
+
+function accountInput(type, placeholder, autocomplete) {
+  return el('input', {
+    type,
+    placeholder,
+    autocomplete: autocomplete || 'off',
+    style: 'display:block;width:100%;min-height:48px;border:1.5px solid #cbd5e1;border-radius:11px;padding:11px 13px;background:#fff;font-size:16px;color:#0f172a;box-sizing:border-box;'
+  });
+}
+
+function openChangePasswordScreen() {
+  const current = accountInput('password', 'Current password', 'current-password');
+  const next = accountInput('password', 'New password (at least 8 characters)', 'new-password');
+  const confirm = accountInput('password', 'Confirm new password', 'new-password');
+  const status = el('p', { style: 'font-size:12px;line-height:1.5;color:var(--muted);margin-top:10px;' }, ['Your new password will be sent to the connected sign-in service for update.']);
+  const save = el('button', { type: 'button', className: 'btn-navy', style: 'width:100%;margin-top:15px;' }, ['Update Password']);
+  save.addEventListener('click', async () => {
+    const oldPassword = current.value;
+    const newPassword = next.value;
+    if (!oldPassword || !newPassword || !confirm.value) { status.textContent = 'Enter all three password fields.'; return; }
+    if (newPassword.length < 8) { status.textContent = 'Use at least 8 characters for your new password.'; return; }
+    if (newPassword !== confirm.value) { status.textContent = 'The new passwords do not match.'; return; }
+    if (newPassword === oldPassword) { status.textContent = 'Choose a password different from your current password.'; return; }
+    save.disabled = true; save.textContent = 'Updating…';
+    try {
+      const { error: verifyError } = await window.northstarSupabase.auth.signInWithPassword({
+        email: 'eleanordavis088@gmail.com', password: oldPassword
+      });
+      if (verifyError) throw verifyError;
+      const { error } = await window.northstarSupabase.auth.updateUser({ password: newPassword });
+      if (error) throw error;
+      current.value = ''; next.value = ''; confirm.value = '';
+      status.textContent = 'Password updated successfully.';
+      showToast('Your password has been updated.');
+    } catch (error) {
+      status.textContent = error.message || 'Password could not be updated. Please try again.';
+    } finally {
+      save.disabled = false; save.textContent = 'Update Password';
+    }
+  });
+  openDashboardScreen('Change Password', 'Account Security', [
+    el('div', { className: 'card-box' }, [
+      accountFieldLabel('Current password'), current,
+      accountFieldLabel('New password'), next,
+      accountFieldLabel('Confirm new password'), confirm,
+      status, save
+    ]),
+    el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);' }, ['Password changes require a valid connected Supabase session.'])
+  ]);
+}
+
+function openNotificationSettingsScreen() {
+  const descriptions = {
+    claims: ['Claims & Updates', 'Claim status changes and adjuster messages'],
+    billing: ['Billing & Payments', 'Statements, due dates and payment notices'],
+    policy: ['Policy & Coverage', 'Renewals, documents and coverage changes'],
+    security: ['Security Alerts', 'Sign-in and account security activity']
+  };
+  const rows = Object.entries(descriptions).map(([key, [title, subtitle]]) => {
+    const input = el('input', { type: 'checkbox', checked: northstarAccountPrefs.notifications[key], style: 'width:22px;height:22px;accent-color:var(--navy);' });
+    input.addEventListener('change', () => {
+      northstarAccountPrefs.notifications[key] = input.checked;
+      sessionStorage.setItem('northstarNotificationPrefs', JSON.stringify(northstarAccountPrefs.notifications));
+      showToast(title + (input.checked ? ' enabled' : ' muted'));
+    });
+    return el('div', { className: 'ledger-row', style: 'align-items:center;gap:12px;' }, [
+      el('div', { style: 'flex:1;' }, [
+        el('div', { style: 'font-size:13px;font-weight:800;color:var(--navy-deep);' }, [title]),
+        el('div', { style: 'font-size:11px;color:var(--muted);margin-top:3px;' }, [subtitle])
+      ]), input
+    ]);
+  });
+  openDashboardScreen('Notification Settings', 'Preferences', [
+    el('div', { className: 'card-box' }, rows),
+    el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:10px;' }, ['These notification preferences are saved for this browser session only. Push and email delivery are not connected in this prototype.'])
+  ]);
+}
+
+function openFaceIdSettingsScreen() {
+  const input = el('input', { type: 'checkbox', checked: northstarAccountPrefs.faceId, style: 'width:24px;height:24px;accent-color:var(--navy);' });
+  const state = el('div', { style: 'font-size:12px;color:var(--muted);margin-top:8px;' }, [northstarAccountPrefs.faceId ? 'Preference enabled on this screen.' : 'Preference currently off.']);
+  input.addEventListener('change', () => {
+    northstarAccountPrefs.faceId = input.checked;
+    sessionStorage.setItem('northstarFaceIdPreference', input.checked ? 'true' : 'false');
+    state.textContent = input.checked ? 'Face ID preference enabled for this prototype.' : 'Face ID preference turned off.';
+    showToast(input.checked ? 'Face ID preference enabled' : 'Face ID preference disabled');
+  });
+  openDashboardScreen('Face ID & Security', 'Device Preferences', [
+    el('div', { className: 'card-box' }, [
+      el('div', { className: 'ledger-row', style: 'align-items:center;gap:12px;' }, [
+        el('div', { style: 'flex:1;' }, [
+          el('div', { style: 'font-size:14px;font-weight:800;color:var(--navy-deep);' }, ['Use Face ID']),
+          el('div', { style: 'font-size:11px;color:var(--muted);margin-top:4px;' }, ['Remember this preference for this browser session'])
+        ]), input
+      ]),
+      state
+    ]),
+    el('div', { style: 'font-size:11px;line-height:1.55;color:var(--muted);background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:10px;' }, [
+      'This is a demonstration preference only. The app does not invoke Apple LocalAuthentication, enroll biometrics, or use Face ID to unlock the account.'
+    ])
   ]);
 }
 
