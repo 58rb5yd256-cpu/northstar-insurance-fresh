@@ -1231,6 +1231,7 @@ function openProfileModal() {
         el('strong', { style: 'font-size:12px;text-align:right;max-width:60%;' }, [v])
       ]))
     ]),
+    accountActionRow('Find an Agent', 'Explore agent support by location', openFindAgentScreen),
     accountActionRow('Documents Center', 'View and download policy documents', openDocumentsCenter),
     accountActionRow('Change Password', 'Update your sign-in password', openChangePasswordScreen),
     accountActionRow('Notification Settings', 'Choose the alerts you receive', openNotificationSettingsScreen),
@@ -1801,4 +1802,48 @@ function openDocumentsCenter() {
   );
   render();
   openDashboardScreen('Documents Center', 'Policies • Document Vault', [root]);
+}
+
+
+/* ===== BATCH F: FIND AN AGENT ===== */
+function openFindAgentScreen() {
+  const root = el('div', null, []);
+  const zip = el('input', { type: 'text', className: 'form-input', placeholder: 'Enter ZIP code or city', autocomplete: 'postal-code', style: 'font-size:16px;width:100%;box-sizing:border-box;' });
+  const results = el('div', null, []);
+  const directory = [
+    { name: 'Jordan Miller', role: 'Senior Personal Lines Agent', area: 'Austin, TX', zip: '78701', specialties: 'Auto • Home • Umbrella' },
+    { name: 'Taylor Brooks', role: 'Life & Estate Planning Agent', area: 'West Lake Hills, TX', zip: '78746', specialties: 'Life • Estate • Beneficiary Support' },
+    { name: 'Morgan Reed', role: 'Health Benefits Agent', area: 'Round Rock, TX', zip: '78664', specialties: 'Health • Dental • Vision' }
+  ];
+  const render = () => {
+    const q = zip.value.trim().toLowerCase();
+    results.replaceChildren();
+    if (!q) {
+      results.appendChild(el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;' }, ['Enter a ZIP code or city to view matching sample agent profiles.']));
+      return;
+    }
+    const matches = directory.filter(item => (item.area + ' ' + item.zip + ' ' + item.specialties).toLowerCase().includes(q));
+    if (!matches.length) {
+      results.appendChild(el('div', { className: 'card-box', style: 'padding:16px;' }, [
+        el('strong', { style: 'font-size:13px;color:var(--navy-deep);' }, ['No sample agent match']),
+        el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;margin-top:5px;' }, ['The demonstration directory has no matching profile. Contact the service team for assistance.']),
+        el('button', { type: 'button', className: 'btn-outline', onClick: openContactUsScreen }, ['Contact Northstar'])
+      ]));
+      return;
+    }
+    matches.forEach(item => results.appendChild(el('div', { className: 'card-box', style: 'padding:15px;margin-bottom:10px;' }, [
+      el('div', { style: 'font-size:14px;font-weight:800;color:var(--navy-deep);' }, [item.name]),
+      el('div', { style: 'font-size:11px;color:var(--navy-mid);margin-top:3px;' }, [item.role]),
+      el('div', { style: 'font-size:12px;color:var(--muted);margin-top:8px;' }, [item.area + ' • ' + item.zip]),
+      el('div', { style: 'font-size:12px;color:var(--muted);margin-top:4px;' }, [item.specialties])
+    ])));
+    results.appendChild(el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:8px;' }, ['Sample directory profiles for this prototype only. They are not real licensed agents or verified appointments.']));
+  };
+  const form = el('form', { onSubmit: event => { event.preventDefault(); render(); } }, [
+    el('label', { className: 'form-label' }, ['ZIP code or city']),
+    zip,
+    el('button', { type: 'submit', className: 'btn-navy', style: 'margin-top:12px;' }, ['Find Agents'])
+  ]);
+  root.append(form, results);
+  openDashboardScreen('Find an Agent', 'Support • Agent Directory', [root]);
 }
