@@ -1711,13 +1711,13 @@
     }
 
     // Show clean toast feedback instead of alert()
-    let toastTimer;
+    let publicToastTimer;
     function showToast(message) {
       const toast = document.getElementById('toast');
       toast.textContent = message;
       toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
+      clearTimeout(publicToastTimer);
+      publicToastTimer = setTimeout(() => {
         toast.classList.remove('show');
       }, 3200);
     }
