@@ -705,13 +705,9 @@ function buildBillingTab() {
     ])
   ]);
 
-  const history = el('div', { className: 'card-box' }, [
-    ['Nov 20, 2026 • Visa •••• 7741', '#PMT-99281', '$412.80'],
-    ['Oct 20, 2026 • Visa •••• 7741', '#PMT-98104', '$412.80'],
-    ['Sep 20, 2026 • Visa •••• 7741', '#PMT-96882', '$412.80']
-  ].map(([t, ref, amt]) => el('div', { className: 'ledger-row' }, [
-    el('div', null, [el('div', { style: 'font-size:13px;font-weight:700;' }, [t]), el('div', { style: 'font-size:11px;color:var(--muted);' }, [ref])]),
-    el('strong', { style: 'color:var(--green);' }, [amt])
+  const history = el('div', { className: 'card-box' }, northstarPaymentState.payments.slice(0, 3).map(payment => el('div', { className: 'ledger-row' }, [
+    el('div', null, [el('div', { style: 'font-size:13px;font-weight:700;' }, [payment.date + ' • ' + payment.method]), el('div', { style: 'font-size:11px;color:var(--muted);' }, [payment.id])]),
+    el('strong', { style: 'color:var(--green);' }, [payment.amount])
   ])));
 
   return el('section', { className: 'tab-view', id: 'tab-billing' }, [
@@ -727,7 +723,7 @@ function buildBillingTab() {
     settingsBox,
     el('div', { className: 'section-head' }, [el('h2', null, ['Policy Breakdown'])]),
     el('div', { className: 'card-box' }, breakdown),
-    el('div', { className: 'section-head' }, [el('h2', null, ['Payment History'])]),
+    el('div', { className: 'section-head' }, [el('h2', null, ['Payment History']), el('button', { type: 'button', className: 'section-link', onClick: openPaymentHistory }, ['View All ›'])]),
     history
   ]);
 }
@@ -1310,6 +1306,29 @@ let latestDemoReceipt = null;
 /* ===== BATCH C: PAYMENT METHODS ===== */
 
 /* ===== BATCH C: AUTOPAY SETUP ===== */
+
+/* ===== BATCH C: PAYMENT HISTORY ===== */
+function openPaymentHistory() {
+  const root = el('div', null, []);
+  const rows = northstarPaymentState.payments.map(payment => el('div', { className: 'card-box', style: 'padding:13px;margin-bottom:10px;' }, [
+    el('div', { className: 'ledger-row' }, [
+      el('div', null, [
+        el('div', { style: 'font-size:13px;font-weight:800;color:var(--navy-deep);' }, [payment.date]),
+        el('div', { style: 'font-size:11px;color:var(--muted);margin-top:3px;' }, [payment.id + ' • ' + payment.method])
+      ]),
+      el('div', { style: 'text-align:right;' }, [
+        el('strong', { style: 'font-size:13px;color:var(--green);' }, [payment.amount]),
+        el('div', { style: 'font-size:10px;color:var(--muted);margin-top:3px;' }, [payment.status])
+      ])
+    ]),
+    el('button', { type: 'button', className: 'text-link-btn', style: 'margin-top:8px;', onClick: () => openPaymentReceipt(payment) }, ['View Receipt ›'])
+  ]));
+  if (!rows.length) root.appendChild(el('div', { className: 'card-box', style: 'padding:18px;text-align:center;color:var(--muted);' }, ['No payments to display yet.']));
+  else rows.forEach(row => root.appendChild(row));
+  root.appendChild(el('p', { style: 'font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px;' }, ['Payment history contains sample records and any receipts created during this browser session. It is not connected to a payment processor or insurer ledger.']));
+  openDashboardScreen('Payment History', 'Billing • Past Transactions', [root]);
+}
+
 function openAutopaySetup() {
   const root = el('div', null, []);
   const enabled = el('input', { type: 'checkbox', checked: northstarPaymentState.autopay ? 'checked' : null, style: 'width:20px;height:20px;accent-color:var(--navy);' });
