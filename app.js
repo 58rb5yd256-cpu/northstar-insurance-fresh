@@ -1234,6 +1234,7 @@ function openProfileModal() {
     accountActionRow('Terms of Use', 'Read the portal terms', openTermsScreen),
     accountActionRow('Privacy Notice', 'How information is handled in this portal', openPrivacyScreen),
     accountActionRow('Settings', 'Account preferences and app information', openSettingsScreen),
+    accountActionRow('Northstar Rewards', 'View sample member rewards', openRewardsScreen),
     accountActionRow('Contact Us', 'Prepare a message for client support', openContactUsScreen),
     accountActionRow('Help & FAQ', 'Answers to common account questions', openHelpFaqScreen),
     accountActionRow('Find an Agent', 'Explore agent support by location', openFindAgentScreen),
@@ -2013,4 +2014,43 @@ function openSettingsScreen() {
   ]);
   root.appendChild(el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:14px;' }, ['Some preferences are stored only for this browser session.']));
   openDashboardScreen('Settings', 'Account • Preferences', [root]);
+}
+
+
+/* ===== BATCH G: NORTHSTAR REWARDS ===== */
+let northstarRewardsPoints = 2450;
+function openRewardsScreen() {
+  const root = el('div', null, []);
+  const pointsValue = el('div', { style: 'font-size:34px;font-weight:900;letter-spacing:-.04em;color:white;' }, [northstarRewardsPoints.toLocaleString('en-US')]);
+  const updatePoints = () => { pointsValue.textContent = northstarRewardsPoints.toLocaleString('en-US'); };
+  root.append(
+    el('div', { className: 'life-hero-card', style: 'padding:20px;' }, [
+      el('div', { style: 'font-size:11px;font-weight:800;letter-spacing:.08em;color:#d8b063;text-transform:uppercase;' }, ['NORTHSTAR REWARDS']),
+      pointsValue,
+      el('div', { style: 'font-size:12px;color:rgba(255,255,255,.8);margin-top:2px;' }, ['Sample points balance']),
+      el('div', { style: 'font-size:11px;color:rgba(255,255,255,.75);margin-top:12px;' }, ['Member • Eleanor Davis'])
+    ]),
+    el('div', { className: 'section-head' }, [el('h2', null, ['Ways to Use Points'])]),
+    ...[
+      ['Digital Gift Card', '2,000 points', 'Sample reward'],
+      ['Travel Credit', '3,500 points', 'Sample reward'],
+      ['Wellness Credit', '1,500 points', 'Sample reward']
+    ].map(([name, cost, label]) => el('div', { className: 'card-box', style: 'padding:14px;margin-bottom:9px;' }, [
+      el('div', { className: 'ledger-row' }, [
+        el('div', null, [
+          el('div', { style: 'font-size:13px;font-weight:800;color:var(--navy-deep);' }, [name]),
+          el('div', { style: 'font-size:11px;color:var(--muted);margin-top:4px;' }, [cost + ' • ' + label])
+        ]),
+        el('button', { type: 'button', className: 'btn-outline', style: 'width:auto;padding:8px 11px;', onClick: () => {
+          const amount = Number(cost.replace(/\D/g, ''));
+          if (northstarRewardsPoints < amount) { showToast('You do not have enough sample points for this reward.'); return; }
+          northstarRewardsPoints -= amount;
+          updatePoints();
+          showToast('Sample reward selected. No reward was issued.');
+        } }, ['Use Points'])
+      ])
+    ])),
+    el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:8px;' }, ['Rewards, points and redemption options are illustrative sample data only. No real points are earned, deducted from an insurer account or exchanged for a reward.'])
+  );
+  openDashboardScreen('Northstar Rewards', 'Member Benefits • Rewards', [root]);
 }
