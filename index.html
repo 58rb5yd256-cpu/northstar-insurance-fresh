@@ -11,27 +11,18 @@
   <title>Northstar Insurance — Private Client &amp; Estate</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
   <script src="app-height.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-client.js"></script>
-  <script>
-    // Keep the pre-login UI hidden until an existing Supabase session is checked.
-    document.documentElement.classList.add('northstar-auth-pending');
-    window.northstarIndexAuthCheck = (async function () {
-      try {
-        const { data, error } = await window.northstarSupabase.auth.getSession();
-        if (!error && data && data.session) {
-          try { window.history.replaceState({ ns: 'auth-redirect' }, '', window.location.href); } catch (e) {}
-          window.location.replace('dashboard.html');
-          return;
-        }
-      } catch (e) {}
-      document.documentElement.classList.remove('northstar-auth-pending');
-    })();
-  </script>
+  <link rel="stylesheet" href="style.css" />
   <style>
     html.northstar-auth-pending body { visibility: hidden !important; }
+
+    .public-shell { z-index: 2; }
+    #dashboardApp { display: none; }
+    body.northstar-authenticated .public-shell { display: none; }
+    body.northstar-authenticated #dashboardApp { display: flex; }
 
     :root {
       --navy: #132245;
@@ -79,7 +70,7 @@
     }
 
     /* Fixed App Shell: Fills 100% of any iPhone screen without zooming or scrolling */
-    .app-shell {
+    .public-shell {
       position: fixed;
       top: 0;
       left: 0;
@@ -902,7 +893,7 @@
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="public-shell">
     <!-- =========================================================
          SCREEN 1: PUBLIC WELCOME SCREEN (Full-Bleed Top Hero)
     ========================================================== -->
@@ -1707,13 +1698,16 @@
       e.preventDefault();
     });
 
-    // Navigate between screens smoothly
+    // Public screens share the same navigation stack and document history as the dashboard.
     function goTo(screenId) {
-      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
       const target = document.getElementById(screenId);
-      if (target) {
-        target.classList.add('active');
-      }
+      if (!target || !target.classList.contains('screen')) return;
+      const stack = window.NorthstarNavigation.stack;
+      const current = stack[stack.length - 1];
+      if (current && current.type === 'public' && current.screen === screenId) return;
+      stack.push({ type: 'public', screen: screenId });
+      try { window.history.pushState({ ns: 'view', screen: screenId }, '', window.location.pathname); } catch (e) {}
+      document.querySelectorAll('.screen').forEach(el => el.classList.toggle('active', el.id === screenId));
     }
 
     // Show clean toast feedback instead of alert()
@@ -1736,9 +1730,11 @@
 
 
     function redirectToDashboard() {
-      try { window.history.replaceState({ ns: 'auth-complete' }, '', window.location.href); } catch (e) {}
-      sessionStorage.setItem('northstarDashboardHandoff', 'true');
-      window.location.replace('dashboard.html');
+      if (typeof window.northstarEnterDashboard === 'function') {
+        window.northstarEnterDashboard();
+      } else {
+        showToast('Your sign-in was accepted. Please wait for the portal to finish loading.');
+      }
     }
 
     // Handle Sign In submission
@@ -1950,14 +1946,10 @@
       }
     });
 
-    // Complete authentication without retaining a pre-login history entry.
+    // Complete authentication in this document; no page redirect is used.
     function completeToDashboard(msg) {
-      showToast(msg);
-      if (window.location.protocol !== 'about:' && window.location.hostname !== '') {
-        redirectToDashboard();
-      } else {
-        setTimeout(redirectToDashboard, 350);
-      }
+      if (msg) showToast(msg);
+      redirectToDashboard();
     }
 
     // Multi-select coverage cards on Quote screen
@@ -2004,6 +1996,20 @@
       switchIdTab('card');
     }
   </script>
+  <!-- Authenticated dashboard lives in this same document as the public screens. -->
+  <div id="dashboardApp" class="app-shell" aria-live="polite">
+    <div class="dashboard-boot" role="status" aria-live="polite">
+      <div class="dashboard-boot-card">
+        <div class="dashboard-boot-mark" aria-hidden="true">✦</div>
+        <div class="dashboard-boot-title">NORTHSTAR INSURANCE</div>
+        <p class="dashboard-boot-message">Securely restoring your session…</p>
+        <div class="dashboard-boot-spinner" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+  <div id="globalToast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
   <script src="debug-panel.js"></script>
 </body>
 </html>
