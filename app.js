@@ -722,6 +722,7 @@ function buildBillingTab() {
       el('button', { type: 'button', className: 'btn-gold', style: 'width:100%;margin-top:12px;', onClick: openPayModal }, ['Make One-Time Payment'])
     ]),
     el('div', { className: 'section-head' }, [el('h2', null, ['Payment Methods & Paperless'])]),
+    el('button', { type: 'button', className: 'btn-navy', style: 'margin-bottom:12px;', onClick: openPaymentMethods }, ['Manage Payment Methods']),
     settingsBox,
     el('div', { className: 'section-head' }, [el('h2', null, ['Policy Breakdown'])]),
     el('div', { className: 'card-box' }, breakdown),
@@ -1303,6 +1304,64 @@ const northstarPaymentState = {
   nextPayment: 'Dec 20, 2026'
 };
 let latestDemoReceipt = null;
+
+
+/* ===== BATCH C: PAYMENT METHODS ===== */
+function openPaymentMethods() {
+  const root = el('div', null, []);
+  const render = () => {
+    root.replaceChildren();
+    root.appendChild(el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px;' }, ['Manage the demo cards and bank accounts available for premium payments. Full account details are never saved in this prototype.']));
+    northstarPaymentState.methods.forEach(method => {
+      root.appendChild(el('div', { className: 'card-box', style: 'padding:13px;margin-bottom:10px;' }, [
+        el('div', { className: 'ledger-row' }, [
+          el('div', null, [
+            el('div', { style: 'font-size:13px;font-weight:800;color:var(--navy-deep);' }, [method.label]),
+            el('div', { style: 'font-size:11px;color:var(--muted);margin-top:3px;' }, [(method.type === 'bank' ? 'Bank account' : 'Card') + ' •••• ' + method.last4])
+          ]),
+          method.primary ? el('span', { className: 'status-badge status-active' }, ['Default']) : el('button', { type: 'button', className: 'text-link-btn', onClick: () => { northstarPaymentState.methods.forEach(x => x.primary = x.id === method.id); render(); showToast('Default payment method updated.'); } }, ['Set default'])
+        ]),
+        el('button', { type: 'button', className: 'text-link-btn', style: 'margin-top:9px;color:#b42318;', onClick: () => {
+          if (northstarPaymentState.methods.length === 1) { showToast('Keep at least one payment method on file.'); return; }
+          northstarPaymentState.methods = northstarPaymentState.methods.filter(x => x.id !== method.id);
+          if (!northstarPaymentState.methods.some(x => x.primary)) northstarPaymentState.methods[0].primary = true;
+          render();
+        } }, ['Remove'])
+      ]));
+    });
+    const type = el('select', { className: 'form-input' }, [
+      el('option', { value: 'card' }, ['Debit or credit card']),
+      el('option', { value: 'bank' }, ['Bank account'])
+    ]);
+    const holder = el('input', { className: 'form-input', placeholder: 'Name on account', autocomplete: 'name', required: 'true' });
+    const number = el('input', { className: 'form-input', placeholder: 'Card or account number', inputmode: 'numeric', autocomplete: 'off', required: 'true' });
+    const expiry = el('input', { className: 'form-input', placeholder: 'Expiry (MM/YY) — cards only', autocomplete: 'off' });
+    const form = el('form', { className: 'card-box', style: 'padding:14px;margin-top:14px;', onSubmit: event => {
+      event.preventDefault();
+      const digits = number.value.replace(/\D/g, '');
+      if (digits.length < 4 || (type.value === 'card' && digits.length < 12)) { showToast('Enter valid payment details to continue.'); return; }
+      if (type.value === 'card' && !/^\d{2}\/\d{2}$/.test(expiry.value.trim())) { showToast('Enter the card expiry as MM/YY.'); return; }
+      const method = { id: 'method-' + Date.now(), type: type.value, label: holder.value.trim() + (type.value === 'card' ? ' • Card' : ' • Bank'), last4: digits.slice(-4), primary: northstarPaymentState.methods.length === 0 };
+      northstarPaymentState.methods.push(method);
+      number.value = '';
+      expiry.value = '';
+      holder.value = '';
+      render();
+      showToast('Demo payment method added on this device.');
+    } }, [
+      el('div', { style: 'font-size:14px;font-weight:800;color:var(--navy-deep);margin-bottom:10px;' }, ['Add a payment method']),
+      el('label', { className: 'form-label' }, ['Method type']), type,
+      el('label', { className: 'form-label', style: 'margin-top:10px;' }, ['Account holder']), holder,
+      el('label', { className: 'form-label', style: 'margin-top:10px;' }, ['Card or account number']), number,
+      el('label', { className: 'form-label', style: 'margin-top:10px;' }, ['Card expiry (MM/YY)']), expiry,
+      el('button', { type: 'submit', className: 'btn-navy', style: 'margin-top:12px;' }, ['Add Method'])
+    ]);
+    root.appendChild(form);
+    root.appendChild(el('p', { style: 'font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px;' }, ['Prototype only: no card verification, bank connection, tokenization or payment processing occurs. Only the account name and last four digits remain in this page session.']));
+  };
+  render();
+  openDashboardScreen('Payment Methods', 'Billing • Wallet', [root]);
+}
 
 function openPaymentReceipt(payment) {
   const item = payment || latestDemoReceipt;
