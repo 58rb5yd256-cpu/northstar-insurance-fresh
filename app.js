@@ -775,9 +775,18 @@ function openFullScreenIdCard(kind) {
   const isAuto = kind === 'auto';
   const title = isAuto ? 'Auto Insurance ID Card' : 'Health & Rx ID Card';
   const mount = el('div', { className: 'id-card-fullscreen-mount' });
-  const note = el('div', { style: 'font-size:11px;line-height:1.5;color:var(--muted);padding:10px 4px 2px;' }, [
-    'Sample member card for this Northstar prototype. Confirm current coverage with the insurer before relying on this display.'
+  const note = el('div', { className: 'card-box', style: 'margin-top:12px;padding:14px;' }, isAuto ? [
+    el('div', { style: 'font-size:11px;font-weight:800;color:var(--gold-dark);text-transform:uppercase;letter-spacing:.06em;' }, ['Auto coverage']),
+    el('div', { style: 'font-size:13px;font-weight:750;color:var(--navy-deep);margin-top:5px;' }, ['Policy NS-88412 • 2025 Honda Accord Touring and 2024 BMW X5 xDrive40i']),
+    el('div', { style: 'font-size:11px;color:var(--muted);margin-top:4px;' }, ['Named insured: Eleanor Davis • Coverage dates shown on card'])
+  ] : [
+    el('div', { style: 'font-size:11px;font-weight:800;color:var(--gold-dark);text-transform:uppercase;letter-spacing:.06em;' }, ['Medical coverage']),
+    el('div', { style: 'font-size:13px;font-weight:750;color:var(--navy-deep);margin-top:5px;' }, ['Northstar Platinum PPO • Group GRP-77410-TX']),
+    el('div', { style: 'font-size:11px;color:var(--muted);margin-top:4px;' }, ['Member: Eleanor Davis • Member ID: NST88492014 • Nationwide PPO Network'])
   ]);
+  note.appendChild(el('p', { style: 'font-size:11px;line-height:1.5;color:var(--muted);margin-top:10px;' }, [
+    'Sample member card for this Northstar prototype. Confirm current coverage with the insurer before relying on this display.'
+  ]));
   const wallet = buildAppleWalletBadge(title);
   const actions = el('div', { className: 'id-action-toolbar' }, [
     el('button', { type: 'button', className: 'id-util-btn', onClick: () => shareIdCard(title) }, ['↗ Share']),
