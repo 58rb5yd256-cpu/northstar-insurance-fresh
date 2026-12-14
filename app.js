@@ -1231,6 +1231,7 @@ function openProfileModal() {
         el('strong', { style: 'font-size:12px;text-align:right;max-width:60%;' }, [v])
       ]))
     ]),
+    accountActionRow('Terms of Use', 'Read the portal terms', openTermsScreen),
     accountActionRow('Contact Us', 'Prepare a message for client support', openContactUsScreen),
     accountActionRow('Help & FAQ', 'Answers to common account questions', openHelpFaqScreen),
     accountActionRow('Find an Agent', 'Explore agent support by location', openFindAgentScreen),
@@ -1929,4 +1930,30 @@ function openContactUsScreen() {
     el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:10px;' }, ['Prototype notice: this form creates a local confirmation only. It does not send email, create a service ticket or contact an insurer.'])
   );
   openDashboardScreen('Contact Us', 'Support • Client Services', [root]);
+}
+
+
+/* ===== BATCH G: TERMS OF USE ===== */
+function openTermsScreen() {
+  const sections = [
+    ['Using this portal', 'This portal is a demonstration interface for viewing sample insurance policies, claims, billing information and member services. The account records and people shown are sample data.'],
+    ['Coverage and policy documents', 'The screens in this portal do not create, amend, renew or interpret an insurance contract. Coverage, exclusions, limits, deductibles and eligibility would be governed by the applicable issued policy documents and endorsements.'],
+    ['Claims and payments', 'A status, receipt, payment method or claim confirmation displayed here is not proof that an insurer accepted a real claim, transferred funds or received a premium. No payment processor or insurer claims system is connected.'],
+    ['Account and security features', 'Password changes require the configured sign-in service. Notification and Face ID preferences shown in this portal are local demonstration settings and do not guarantee delivery or biometric protection.'],
+    ['Availability and changes', 'Demonstration features may be changed, unavailable or reset. Do not rely on this portal for emergency assistance, policy decisions, legal advice or financial transactions.'],
+    ['Questions', 'For this demonstration, use the Contact Us screen to prepare a sample support message. It is not transmitted to a real service team.']
+  ];
+  const root = el('div', null, [
+    el('div', { className: 'card-box', style: 'padding:15px;margin-bottom:12px;' }, [
+      el('div', { style: 'font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--navy-mid);' }, ['NORTHSTAR INSURANCE']),
+      el('h2', { style: 'font-size:18px;font-weight:850;color:var(--navy-deep);margin:6px 0;' }, ['Terms of Use']),
+      el('div', { style: 'font-size:11px;color:var(--muted);' }, ['Portal information • Updated December 14, 2026'])
+    ])
+  ]);
+  sections.forEach(([heading, body]) => root.appendChild(el('section', { style: 'padding:12px 2px;border-bottom:1px solid var(--border);' }, [
+    el('h3', { style: 'font-size:13px;font-weight:800;color:var(--navy-deep);margin:0 0 6px;' }, [heading]),
+    el('p', { style: 'font-size:12px;line-height:1.65;color:var(--muted);margin:0;' }, [body])
+  ])));
+  root.appendChild(el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:14px;' }, ['These terms describe this demonstration portal only and are not a substitute for an insurance contract.']));
+  openDashboardScreen('Terms of Use', 'Legal • Portal Terms', [root]);
 }
