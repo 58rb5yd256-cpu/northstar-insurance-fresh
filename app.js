@@ -86,6 +86,13 @@ function openDashboardScreen(title, eyebrow, nodes) {
   renderDashboardEntry(entry);
 }
 
+function closeDashboardScreen() {
+  const top = navStack[navStack.length - 1];
+  if (!top || top.type !== 'screen') return;
+  // The popstate handler performs the single stack pop and screen render.
+  try { window.history.back(); } catch (e) {}
+}
+
 /* All native and in-app back actions resolve through this one function. */
 function goBack() {
   const top = navStack[navStack.length - 1];
