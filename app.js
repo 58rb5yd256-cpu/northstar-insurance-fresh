@@ -1,3 +1,7 @@
+/* Lock the authenticated document into a same-URL root/guard history pair. */
+window.history.replaceState({ ns: "root" }, "", window.location.href);
+window.history.pushState({ ns: "guard" }, "", window.location.href);
+
 /* ===== 1. STRICT NO-ZOOM & PINCH BLOCKERS (iOS SAFARI) ===== */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(evtName => {
   document.addEventListener(evtName, e => e.preventDefault(), { passive: false });
@@ -78,7 +82,7 @@ function openDashboardScreen(title, eyebrow, nodes) {
     scroll: getActiveScrollContainer()?.scrollTop || 0
   };
   navStack.push(entry);
-  try { window.history.pushState({ northstarDashboardView: 'screen', depth: navStack.length - 1 }, ''); } catch (e) {}
+  try { window.history.pushState({ ns: 'view', northstarDashboardView: 'screen', depth: navStack.length - 1 }, '', window.location.href); } catch (e) {}
   renderDashboardEntry(entry);
 }
 
@@ -108,9 +112,12 @@ function goBackOneStep(fromPopState) {
     }
     return;
   }
-  if (fromPopState) {
-    try { window.history.pushState({ northstarDashboardGuard: true, depth: 0 }, ''); } catch (e) {}
-  }
+  // Main tabs are the dashboard root; there is no further in-app destination.
+}
+
+function goBack() {
+  // Close one modal or return one in-app screen. Main tabs remain at the root.
+  goBackOneStep(true);
 }
 
 window.addEventListener('popstate', (event) => {
@@ -119,28 +126,12 @@ window.addEventListener('popstate', (event) => {
     return;
   }
 
-  // Match the in-memory stack to the history entry Safari actually landed on.
-  // This prevents an older tab/screen entry from being replayed on a later swipe.
-  const targetDepth = Number.isInteger(event.state?.depth) ? event.state.depth : null;
-  if (targetDepth !== null) {
-    const targetLength = Math.max(1, targetDepth + 1);
-    if (targetLength < navStack.length) {
-      navStack.splice(targetLength);
-      const current = navStack[navStack.length - 1];
-      if (current?.type === 'modal') {
-        closeModal(true);
-      } else {
-        renderDashboardEntry(current);
-      }
-      return;
-    }
-    if (targetLength === navStack.length) {
-      renderDashboardEntry(navStack[navStack.length - 1]);
-      return;
-    }
+  // If Safari reaches the document root, immediately restore the guard first.
+  if (!event.state || event.state.ns === 'root') {
+    try { window.history.pushState({ ns: 'guard' }, '', window.location.href); } catch (e) {}
   }
 
-  goBackOneStep(true);
+  goBack();
 });
 
 /* The native iPhone left-edge gesture is the dashboard back action. */
@@ -457,7 +448,7 @@ function switchTab(tabName) {
   if (layer) { layer.classList.remove('open'); layer.replaceChildren(); }
   navStack.splice(0, navStack.length, { type: 'tab', tab: tabName, scroll: 0 });
   currentDashTab = tabName;
-  try { window.history.replaceState({ northstarDashboardRoot: true, tab: tabName, depth: 0 }, ''); } catch (e) {}
+  try { window.history.replaceState({ ns: 'guard', tab: tabName }, '', window.location.href); } catch (e) {}
   renderDashboardTab(tabName, 0);
 }
 
@@ -472,7 +463,7 @@ function openDashboardTabFromScreen(tabName) {
   const entry = { type: 'tab', tab: tabName, scroll: 0, fromScreen: true };
   navStack.push(entry);
   currentDashTab = tabName;
-  try { window.history.pushState({ northstarDashboardView: 'tab', tab: tabName, depth: navStack.length - 1 }, ''); } catch (e) {}
+  try { window.history.pushState({ ns: 'view', northstarDashboardView: 'tab', tab: tabName, depth: navStack.length - 1 }, '', window.location.href); } catch (e) {}
   renderDashboardEntry(entry);
 }
 /* ===== 6. TAB 1: HOME & TAB 2: POLICIES ===== */
@@ -1109,7 +1100,7 @@ function openModalNodes(nodes) {
       tab: currentDashTab,
       scroll: getActiveScrollContainer()?.scrollTop || 0
     });
-    try { window.history.pushState({ northstarDashboardView: 'modal', depth: navStack.length - 1 }, ''); } catch (e) {}
+    try { window.history.pushState({ ns: 'view', northstarDashboardView: 'modal', depth: navStack.length - 1 }, '', window.location.href); } catch (e) {}
   }
   box.replaceChildren();
   nodes.forEach(n => { if (n) box.appendChild(n); });
@@ -1725,6 +1716,9 @@ let appInitialized = false;
 async function initApp() {
   if (appInitialized) return;
 
+  const authAllowed = await (window.northstarDashboardAuthCheck || Promise.resolve(true));
+  if (!authAllowed) return;
+
   const dashboardHost = document.getElementById('dashboardApp');
   if (!dashboardHost) {
     console.error('Northstar dashboard could not start: #dashboardApp was not found.');
@@ -1748,14 +1742,8 @@ async function initApp() {
 
   renderList('homePoliciesList', POLICIES.slice(0, 3));
   renderList('allPoliciesList', POLICIES);
-  // Establish one same-document dashboard guard. The popstate handler below
-  // restores this guard when the signed-in root is reached; a large stack of
-  // duplicate entries is unnecessary and can confuse iOS back navigation.
+  // The root/guard history pair was installed synchronously at the top of app.js.
   navStack.splice(0, navStack.length, { type: 'tab', tab: 'home', scroll: 0 });
-  try {
-    window.history.replaceState({ northstarDashboardRoot: true, depth: 0 }, '');
-    window.history.pushState({ northstarDashboardGuard: true, depth: 0 }, '');
-  } catch (e) {}
   renderDashboardTab('home', 0);
 }
 
