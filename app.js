@@ -1231,6 +1231,7 @@ function openProfileModal() {
         el('strong', { style: 'font-size:12px;text-align:right;max-width:60%;' }, [v])
       ]))
     ]),
+    accountActionRow('Contact Us', 'Prepare a message for client support', openContactUsScreen),
     accountActionRow('Help & FAQ', 'Answers to common account questions', openHelpFaqScreen),
     accountActionRow('Find an Agent', 'Explore agent support by location', openFindAgentScreen),
     accountActionRow('Documents Center', 'View and download policy documents', openDocumentsCenter),
@@ -1884,4 +1885,48 @@ function openHelpFaqScreen() {
     ])
   );
   openDashboardScreen('Help & FAQ', 'Support • Help Center', [root]);
+}
+
+
+/* ===== BATCH F: CONTACT US ===== */
+function openContactUsScreen() {
+  const root = el('div', null, []);
+  const name = el('input', { type: 'text', className: 'form-input', value: 'Eleanor Davis', autocomplete: 'name', required: 'true', style: 'font-size:16px;width:100%;box-sizing:border-box;' });
+  const email = el('input', { type: 'email', className: 'form-input', value: 'eleanordavis088@gmail.com', autocomplete: 'email', required: 'true', style: 'font-size:16px;width:100%;box-sizing:border-box;' });
+  const topic = el('select', { className: 'form-input', style: 'font-size:16px;width:100%;box-sizing:border-box;' }, [
+    el('option', { value: 'Policy question' }, ['Policy question']),
+    el('option', { value: 'Claims support' }, ['Claims support']),
+    el('option', { value: 'Billing question' }, ['Billing question']),
+    el('option', { value: 'Technical support' }, ['Technical support']),
+    el('option', { value: 'Other' }, ['Other'])
+  ]);
+  const message = el('textarea', { className: 'form-input', rows: '4', placeholder: 'How can we help?', required: 'true', style: 'font-size:16px;width:100%;box-sizing:border-box;resize:vertical;' });
+  const form = el('form', { className: 'card-box', style: 'padding:15px;', onSubmit: event => {
+    event.preventDefault();
+    const ref = 'DEMO-SVC-' + Date.now().toString().slice(-6);
+    root.replaceChildren(
+      el('div', { className: 'card-box', style: 'padding:20px;text-align:center;' }, [
+        el('div', { style: 'width:54px;height:54px;border-radius:50%;background:#e8f5ed;color:#16834a;display:grid;place-items:center;font-size:27px;font-weight:800;margin:0 auto 12px;' }, ['✓']),
+        el('h3', { style: 'font-size:17px;font-weight:800;color:var(--navy-deep);' }, ['Message prepared']),
+        el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0;' }, ['Your local demo reference is ' + ref + '. No message was transmitted to Northstar.']),
+        el('button', { type: 'button', className: 'btn-navy', onClick: closeDashboardScreen }, ['Done'])
+      ])
+    );
+    showToast('Demo contact request prepared.');
+  } }, [
+    el('label', { className: 'form-label' }, ['Your name']), name,
+    el('label', { className: 'form-label', style: 'margin-top:12px;' }, ['Email address']), email,
+    el('label', { className: 'form-label', style: 'margin-top:12px;' }, ['What do you need help with?']), topic,
+    el('label', { className: 'form-label', style: 'margin-top:12px;' }, ['Message']), message,
+    el('button', { type: 'submit', className: 'btn-navy', style: 'margin-top:14px;' }, ['Prepare Message'])
+  ]);
+  root.append(
+    el('div', { className: 'card-box', style: 'padding:14px;margin-bottom:12px;' }, [
+      el('div', { style: 'font-size:13px;font-weight:800;color:var(--navy-deep);' }, ['Northstar Client Support']),
+      el('p', { style: 'font-size:12px;line-height:1.5;color:var(--muted);margin:6px 0 0;' }, ['Use the form to prepare a support request, or visit Help & FAQ for common questions.'])
+    ]),
+    form,
+    el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:10px;' }, ['Prototype notice: this form creates a local confirmation only. It does not send email, create a service ticket or contact an insurer.'])
+  );
+  openDashboardScreen('Contact Us', 'Support • Client Services', [root]);
 }
