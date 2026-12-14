@@ -1231,6 +1231,7 @@ function openProfileModal() {
         el('strong', { style: 'font-size:12px;text-align:right;max-width:60%;' }, [v])
       ]))
     ]),
+    accountActionRow('Documents Center', 'View and download policy documents', openDocumentsCenter),
     accountActionRow('Change Password', 'Update your sign-in password', openChangePasswordScreen),
     accountActionRow('Notification Settings', 'Choose the alerts you receive', openNotificationSettingsScreen),
     accountActionRow('Face ID & Device Security', 'Manage this device preference', openFaceIdSettingsScreen),
@@ -1766,3 +1767,38 @@ window.addEventListener('pageshow', async event => {
     window.location.replace('index.html');
   }
 });
+
+
+/* ===== BATCH F: DOCUMENTS CENTER ===== */
+function openDocumentsCenter() {
+  const root = el('div', null, []);
+  const all = POLICIES.flatMap(policy => (policy.documents || []).map(title => ({ title, policy })));
+  const search = el('input', { type: 'search', className: 'form-input', placeholder: 'Search policy documents', autocomplete: 'off', style: 'font-size:16px;width:100%;box-sizing:border-box;' });
+  const list = el('div', null, []);
+  const render = () => {
+    const q = search.value.trim().toLowerCase();
+    const matches = all.filter(item => (item.title + ' ' + item.policy.category + ' ' + item.policy.policyNumber).toLowerCase().includes(q));
+    list.replaceChildren();
+    if (!matches.length) {
+      list.appendChild(el('div', { className: 'card-box', style: 'padding:18px;text-align:center;color:var(--muted);' }, ['No documents match your search.']));
+      return;
+    }
+    matches.forEach(item => list.appendChild(el('button', { type: 'button', className: 'card-box', style: 'width:100%;text-align:left;padding:14px;margin-bottom:9px;display:flex;align-items:center;gap:12px;border:1px solid var(--border);' , onClick: () => openVaultDocumentPreview(item.title) }, [
+      el('span', { style: 'width:38px;height:42px;border-radius:9px;background:#edf2fa;color:var(--navy);display:grid;place-items:center;font-size:19px;flex:none;' }, ['▤']),
+      el('span', { style: 'min-width:0;flex:1;' }, [
+        el('span', { style: 'display:block;font-size:13px;font-weight:800;color:var(--navy-deep);' }, [item.title]),
+        el('span', { style: 'display:block;font-size:11px;color:var(--muted);margin-top:4px;' }, [item.policy.category + ' • ' + item.policy.policyNumber])
+      ]),
+      el('span', { style: 'color:var(--navy);font-size:18px;' }, ['›'])
+    ])));
+  };
+  search.addEventListener('input', render);
+  root.append(
+    el('p', { style: 'font-size:12px;line-height:1.5;color:var(--muted);margin-bottom:12px;' }, ['Browse the policy schedules and coverage documents available in this member portal. Select a document to review or download its HTML summary.']),
+    search,
+    el('div', { className: 'section-head', style: 'margin-top:16px;' }, [el('h2', null, ['Available Documents']), el('span', { style: 'font-size:11px;color:var(--muted);' }, [all.length + ' files'])]),
+    list
+  );
+  render();
+  openDashboardScreen('Documents Center', 'Policies • Document Vault', [root]);
+}
