@@ -722,7 +722,8 @@ function buildBillingTab() {
       el('button', { type: 'button', className: 'btn-gold', style: 'width:100%;margin-top:12px;', onClick: openPayModal }, ['Make One-Time Payment'])
     ]),
     el('div', { className: 'section-head' }, [el('h2', null, ['Payment Methods & Paperless'])]),
-    el('button', { type: 'button', className: 'btn-navy', style: 'margin-bottom:12px;', onClick: openPaymentMethods }, ['Manage Payment Methods']),
+    el('button', { type: 'button', className: 'btn-navy', style: 'margin-bottom:8px;', onClick: openPaymentMethods }, ['Manage Payment Methods']),
+    el('button', { type: 'button', className: 'btn-outline', style: 'margin-bottom:12px;', onClick: openAutopaySetup }, ['Set Up Auto-Pay']),
     settingsBox,
     el('div', { className: 'section-head' }, [el('h2', null, ['Policy Breakdown'])]),
     el('div', { className: 'card-box' }, breakdown),
@@ -1307,6 +1308,48 @@ let latestDemoReceipt = null;
 
 
 /* ===== BATCH C: PAYMENT METHODS ===== */
+
+/* ===== BATCH C: AUTOPAY SETUP ===== */
+function openAutopaySetup() {
+  const root = el('div', null, []);
+  const enabled = el('input', { type: 'checkbox', checked: northstarPaymentState.autopay ? 'checked' : null, style: 'width:20px;height:20px;accent-color:var(--navy);' });
+  const day = el('select', { className: 'form-input' }, [
+    el('option', { value: '20' }, ['20th of each month']),
+    el('option', { value: '15' }, ['15th of each month']),
+    el('option', { value: '25' }, ['25th of each month'])
+  ]);
+  day.value = northstarPaymentState.autopayDay || '20';
+  const method = el('select', { className: 'form-input' }, northstarPaymentState.methods.map(item => el('option', { value: item.id }, [(item.label + ' •••• ' + item.last4)])));
+  const selected = northstarPaymentState.methods.find(item => item.primary) || northstarPaymentState.methods[0];
+  if (selected) method.value = selected.id;
+  root.append(
+    el('div', { className: 'card-box', style: 'padding:16px;margin-bottom:14px;' }, [
+      el('div', { className: 'ledger-row' }, [
+        el('div', null, [
+          el('div', { style: 'font-size:14px;font-weight:800;color:var(--navy-deep);' }, ['Automatic premium payments']),
+          el('div', { style: 'font-size:11px;color:var(--muted);margin-top:4px;' }, ['Choose whether the monthly statement is marked for automatic payment.'])
+        ]),
+        enabled
+      ]),
+      el('div', { style: 'font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px;' }, ['Current statement: $412.80 • Next scheduled date: ' + northstarPaymentState.nextPayment])
+    ]),
+    el('label', { className: 'form-label' }, ['Payment day']),
+    day,
+    el('label', { className: 'form-label', style: 'margin-top:12px;' }, ['Payment method']),
+    method,
+    el('button', { type: 'button', className: 'btn-navy', style: 'margin-top:18px;', onClick: () => {
+      northstarPaymentState.autopay = enabled.checked;
+      northstarPaymentState.autopayDay = day.value;
+      northstarPaymentState.methods.forEach(item => item.primary = item.id === method.value);
+      northstarPaymentState.nextPayment = 'Dec ' + day.value + ', 2026';
+      showToast(enabled.checked ? 'Demo Auto-Pay preferences saved.' : 'Demo Auto-Pay turned off.');
+      closeDashboardScreen();
+    } }, ['Save Auto-Pay Settings']),
+    el('p', { style: 'font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px;' }, ['This setting changes only the local demonstration state. It does not authorize recurring withdrawals or contact a bank.'])
+  );
+  openDashboardScreen('Auto-Pay Setup', 'Billing • Recurring Payments', [root]);
+}
+
 function openPaymentMethods() {
   const root = el('div', null, []);
   const render = () => {
