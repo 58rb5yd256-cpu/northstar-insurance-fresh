@@ -1236,6 +1236,7 @@ function openProfileModal() {
     accountActionRow('Settings', 'Account preferences and app information', openSettingsScreen),
     accountActionRow('Northstar Rewards', 'View sample member rewards', openRewardsScreen),
     accountActionRow('Empty States', 'Preview no-record and empty-list screens', openEmptyStatesScreen),
+    accountActionRow('Connection Status', 'View current network availability', openOfflineStateScreen),
     accountActionRow('Contact Us', 'Prepare a message for client support', openContactUsScreen),
     accountActionRow('Help & FAQ', 'Answers to common account questions', openHelpFaqScreen),
     accountActionRow('Find an Agent', 'Explore agent support by location', openFindAgentScreen),
@@ -2073,4 +2074,57 @@ function openEmptyStatesScreen() {
     emptyCard('＋', 'No saved payment methods', 'Add a payment method to see it listed in your billing wallet.', 'Manage Payment Methods', openPaymentMethods)
   );
   openDashboardScreen('Empty States', 'App States • No Records', [root]);
+}
+
+
+/* ===== BATCH G: OFFLINE STATE ===== */
+function openOfflineStateScreen() {
+  const root = el('div', null, []);
+  const status = el('div', { className: 'card-box', style: 'padding:18px;text-align:center;' }, []);
+  const refresh = () => {
+    const online = navigator.onLine;
+    status.replaceChildren(
+      el('div', { style: 'width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;background:' + (online ? '#e8f5ed' : '#fff1e8') + ';color:' + (online ? '#16834a' : '#b54708') + ';font-size:24px;font-weight:900;' }, [online ? '✓' : '!']),
+      el('h3', { style: 'font-size:15px;font-weight:850;color:var(--navy-deep);margin:0 0 6px;' }, [online ? 'You are online' : 'You are offline']),
+      el('p', { style: 'font-size:12px;line-height:1.55;color:var(--muted);margin:0;' }, [online ? 'Your device reports an active network connection. This does not guarantee that every service is reachable.' : 'The device reports no network connection. Some account and server features may be unavailable until you reconnect.'])
+    );
+  };
+  const retry = el('button', { type: 'button', className: 'btn-navy', onClick: async () => {
+    retry.disabled = true;
+    retry.textContent = 'Checking…';
+    try {
+      await fetch(window.location.href, { method: 'HEAD', cache: 'no-store' });
+      showToast('The portal page responded to the connection check.');
+    } catch (error) {
+      showToast('The portal could not be reached. Check your connection.');
+    } finally {
+      retry.disabled = false;
+      retry.textContent = 'Retry Connection';
+      refresh();
+    }
+  } }, ['Retry Connection']);
+  const onlineHandler = () => refresh();
+  window.addEventListener('online', onlineHandler);
+  window.addEventListener('offline', onlineHandler);
+  root.append(status, retry,
+    el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:12px;' }, ['The status follows your device network events. Previously loaded screens may remain visible, but new server requests require connectivity.'])
+  );
+  const cleanup = () => {
+    window.removeEventListener('online', onlineHandler);
+    window.removeEventListener('offline', onlineHandler);
+  };
+  const originalClose = closeDashboardScreen;
+  refresh();
+  openDashboardScreen('Connection Status', 'App States • Network', [root]);
+  // The screen listener is short-lived and is also removed on navigation away.
+  const layer = document.getElementById('dashboardScreenLayer');
+  if (layer) {
+    const observer = new MutationObserver(() => {
+      if (!layer.classList.contains('open') || !layer.contains(root)) {
+        cleanup();
+        observer.disconnect();
+      }
+    });
+    observer.observe(layer, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
 }
