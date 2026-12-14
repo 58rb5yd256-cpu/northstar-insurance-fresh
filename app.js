@@ -697,7 +697,7 @@ function buildBillingTab() {
   const settingsBox = el('div', { className: 'card-box' }, [
     el('div', { className: 'ledger-row' }, [
       el('div', null, [el('strong', { style: 'font-size:13.5px;' }, ['Auto-Pay Enrolled']), el('div', { style: 'font-size:11.5px;color:var(--muted);' }, ['Visa Private Client •••• 7741'])]),
-      el('label', { className: 'switch' }, [el('input', { type: 'checkbox', checked: 'true', onChange: () => showToast('Auto-Pay preference updated.') }), el('span', { className: 'slider' })])
+      el('label', { className: 'switch' }, [el('input', { type: 'checkbox', checked: 'true', onChange: checked => { northstarPaymentState.autopay = checked; showToast('Auto-Pay preference updated.'); } }), el('span', { className: 'slider' })])
     ]),
     el('div', { className: 'ledger-row' }, [
       el('div', null, [el('strong', { style: 'font-size:13.5px;' }, ['Paperless Billing & eStatements']), el('div', { style: 'font-size:11.5px;color:var(--muted);' }, ['eleanordavis088@gmail.com'])]),
@@ -1331,7 +1331,8 @@ function openPaymentHistory() {
 
 function openAutopaySetup() {
   const root = el('div', null, []);
-  const enabled = el('input', { type: 'checkbox', checked: northstarPaymentState.autopay ? 'checked' : null, style: 'width:20px;height:20px;accent-color:var(--navy);' });
+  const enabled = el('input', { type: 'checkbox', style: 'width:20px;height:20px;accent-color:var(--navy);' });
+  enabled.checked = !!northstarPaymentState.autopay;
   const day = el('select', { className: 'form-input' }, [
     el('option', { value: '20' }, ['20th of each month']),
     el('option', { value: '15' }, ['15th of each month']),
