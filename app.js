@@ -1233,6 +1233,7 @@ function openProfileModal() {
     ]),
     accountActionRow('Terms of Use', 'Read the portal terms', openTermsScreen),
     accountActionRow('Privacy Notice', 'How information is handled in this portal', openPrivacyScreen),
+    accountActionRow('Settings', 'Account preferences and app information', openSettingsScreen),
     accountActionRow('Contact Us', 'Prepare a message for client support', openContactUsScreen),
     accountActionRow('Help & FAQ', 'Answers to common account questions', openHelpFaqScreen),
     accountActionRow('Find an Agent', 'Explore agent support by location', openFindAgentScreen),
@@ -1983,4 +1984,33 @@ function openPrivacyScreen() {
   ])));
   root.appendChild(el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:14px;' }, ['This notice is limited to the sample portal and does not describe the privacy practices of a real insurer.']));
   openDashboardScreen('Privacy Notice', 'Legal • Privacy', [root]);
+}
+
+
+/* ===== BATCH G: SETTINGS HUB ===== */
+function openSettingsScreen() {
+  const root = el('div', null, []);
+  const group = (heading, rows) => {
+    root.appendChild(el('div', { className: 'section-head', style: 'margin-top:14px;' }, [el('h2', null, [heading])]));
+    rows.forEach(([title, subtitle, action]) => root.appendChild(accountActionRow(title, subtitle, action)));
+  };
+  group('Account & Security', [
+    ['Account Profile', 'Personal and member details', openProfileModal],
+    ['Change Password', 'Update your sign-in password', openChangePasswordScreen],
+    ['Notification Settings', 'Choose which alerts are enabled', openNotificationSettingsScreen],
+    ['Face ID & Device Security', 'Manage the device preference', openFaceIdSettingsScreen]
+  ]);
+  group('Support & Information', [
+    ['Help & FAQ', 'Answers to common questions', openHelpFaqScreen],
+    ['Contact Us', 'Prepare a support message', openContactUsScreen],
+    ['Terms of Use', 'Review portal terms', openTermsScreen],
+    ['Privacy Notice', 'Review information practices', openPrivacyScreen]
+  ]);
+  group('App States', [
+    ['Empty States', 'Preview empty-list screens', openEmptyStatesScreen],
+    ['Connection Status', 'Check online or offline state', openOfflineStateScreen],
+    ['Session Timeout', 'Preview the signed-out state', openSessionTimeoutScreen]
+  ]);
+  root.appendChild(el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:14px;' }, ['Some preferences are stored only for this browser session.']));
+  openDashboardScreen('Settings', 'Account • Preferences', [root]);
 }
