@@ -1234,8 +1234,19 @@ function openProfileModal() {
     accountActionRow('Change Password', 'Update your sign-in password', openChangePasswordScreen),
     accountActionRow('Notification Settings', 'Choose the alerts you receive', openNotificationSettingsScreen),
     accountActionRow('Face ID & Device Security', 'Manage this device preference', openFaceIdSettingsScreen),
-    accountActionRow('Sign Out', 'End this Northstar session', handleLogout, true),
+    accountActionRow('Sign Out', 'End this Northstar session', openSignOutScreen, true),
     el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);' }, ['Profile information is sample account data in this prototype.'])
+  ]);
+}
+
+function openSignOutScreen() {
+  openDashboardScreen('Sign Out', 'Account Security', [
+    el('div', { className: 'card-box' }, [
+      el('div', { style: 'font-size:15px;font-weight:850;color:var(--navy-deep);' }, ['Are you sure you want to sign out?']),
+      el('p', { style: 'font-size:12px;line-height:1.55;color:var(--muted);margin-top:8px;' }, ['You will be returned to the Northstar sign-in screen. Any unsaved changes in this demo session may be lost.']),
+      el('button', { type: 'button', className: 'btn-navy', style: 'width:100%;margin-top:14px;background:#b91c1c;', onClick: handleLogout }, ['Sign Out']),
+      el('button', { type: 'button', className: 'btn-outline', style: 'width:100%;margin-top:9px;', onClick: closeDashboardScreen }, ['Stay Signed In'])
+    ])
   ]);
 }
 
