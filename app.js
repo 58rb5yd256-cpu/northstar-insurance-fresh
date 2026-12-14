@@ -95,10 +95,15 @@ function closeDashboardScreen() {
 
 /* All native and in-app back actions resolve through this one function. */
 function goBack() {
-  const top = navStack[navStack.length - 1];
-
-  if (top && top.type === 'modal') {
+  const modal = document.getElementById('modalBackdrop');
+  if (modal?.classList.contains('open')) {
     closeModal(true);
+    return;
+  }
+
+  const top = navStack[navStack.length - 1];
+  if (top && top.type === 'modal') {
+    navStack.pop();
     return;
   }
 
@@ -121,9 +126,12 @@ function goBack() {
 }
 
 window.addEventListener('popstate', () => {
-  goBack();
-  // Restore the guard immediately, including when already at a main/root screen.
-  try { window.history.pushState({ ns: 'guard' }, '', window.location.pathname); } catch (e) {}
+  try {
+    goBack();
+  } finally {
+    // Restore the guard on every path, including modal and root-tab back actions.
+    try { window.history.pushState({ ns: 'guard' }, '', window.location.pathname); } catch (e) {}
+  }
 });
 
 /* The native iPhone left-edge gesture is the dashboard back action. */
