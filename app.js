@@ -731,8 +731,8 @@ function buildBillingTab() {
 let autoCardFlipped = false;
 let healthCardFlipped = false;
 
-function renderAutoIdCard() {
-  const mount = document.getElementById('autoIdCardMount');
+function renderAutoIdCard(mountOverride = null) {
+  const mount = mountOverride || document.getElementById('autoIdCardMount');
   if (!mount) return;
   mount.innerHTML = '';
 
@@ -744,7 +744,7 @@ function renderAutoIdCard() {
         el('div', { style: 'font-size:10px;color:rgba(255,255,255,.78);' }, [autoCardFlipped ? 'CARD BACK • COVERAGE & ROADSIDE' : 'TEXAS LIABILITY INSURANCE CARD'])
       ])
     ]),
-    el('button', { type: 'button', className: 'flip-toggle-btn', onClick: () => { autoCardFlipped = !autoCardFlipped; renderAutoIdCard(); } }, [autoCardFlipped ? '↻ View Front' : '↻ View Back'])
+    el('button', { type: 'button', className: 'flip-toggle-btn', onClick: () => { autoCardFlipped = !autoCardFlipped; renderAutoIdCard(mount); } }, [autoCardFlipped ? '↻ View Front' : '↻ View Back'])
   ]);
 
   const front = el('div', { className: 'id-data-grid' }, [
@@ -771,12 +771,44 @@ function renderAutoIdCard() {
   mount.appendChild(el('div', { className: 'us-id-card' }, [header, autoCardFlipped ? back : front, footer]));
 }
 
+function openFullScreenIdCard(kind) {
+  const isAuto = kind === 'auto';
+  const title = isAuto ? 'Auto Insurance ID Card' : 'Health & Rx ID Card';
+  const mount = el('div', { className: 'id-card-fullscreen-mount' });
+  const note = el('div', { style: 'font-size:11px;line-height:1.5;color:var(--muted);padding:10px 4px 2px;' }, [
+    'Sample member card for this Northstar prototype. Confirm current coverage with the insurer before relying on this display.'
+  ]);
+  const wallet = buildAppleWalletBadge(title);
+  const actions = el('div', { className: 'id-action-toolbar' }, [
+    el('button', { type: 'button', className: 'id-util-btn', onClick: () => shareIdCard(title) }, ['↗ Share']),
+    el('button', { type: 'button', className: 'id-util-btn', onClick: () => window.print() }, ['⎙ Print'])
+  ]);
+  openDashboardScreen(title, 'Digital insurance card', [mount, actions, wallet, note]);
+  if (isAuto) renderAutoIdCard(mount);
+  else renderHealthIdCard(mount);
+}
+
+function explainWalletUnavailable(cardTitle) {
+  openModalNodes([
+    modalHeader('Apple Wallet', 'Wallet pass not available'),
+    el('div', { className: 'card-box' }, [
+      el('p', { style: 'font-size:13px;line-height:1.6;color:#334155;' }, [
+        'This prototype does not yet have a signed Apple Wallet pass. A real Add to Apple Wallet flow requires an insurer-issued pass file and signing certificate. Nothing has been added to Wallet.'
+      ]),
+      el('p', { style: 'font-size:12px;line-height:1.5;color:var(--muted);margin-top:10px;' }, [
+        cardTitle + ' remains viewable and shareable in this app.'
+      ])
+    ]),
+    el('button', { type: 'button', className: 'btn-navy', onClick: closeModal }, ['Close'])
+  ]);
+}
+
 function buildAppleWalletBadge(cardTitle) {
   return el('button', {
     type: 'button',
     className: 'apple-wallet-badge',
     'aria-label': `Add ${cardTitle} to Apple Wallet`,
-    onClick: () => showToast(`${cardTitle} added to Apple Wallet!`)
+    onClick: () => explainWalletUnavailable(cardTitle)
   }, [
     el('span', {
       innerHTML: '<svg width="26" height="20" viewBox="0 0 28 22" fill="none" aria-hidden="true"><rect x="1" y="1" width="26" height="20" rx="4" fill="#1c1c1e" stroke="#666" stroke-width="1"/><path d="M1 6h26v3H1z" fill="#ff3b30"/><path d="M1 9h26v3H1z" fill="#ffcc00"/><path d="M1 12h26v3H1z" fill="#34c759"/><path d="M1 15h26v4a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-4z" fill="#007aff"/><path d="M9 11h10a2 2 0 0 1 2 2v1H7v-1a2 2 0 0 1 2-2z" fill="#ffffff"/></svg>'
@@ -917,10 +949,12 @@ function buildIdCardsTab() {
   const container = el('section', { className: 'tab-view', id: 'tab-idcards' }, [
     el('div', { className: 'section-head' }, [el('h2', null, ['Account & Wallet'])]),
     el('div', { className: 'section-head' }, [el('h2', null, ['Auto Liability Digital ID Card'])]),
+    el('button', { type: 'button', className: 'btn-navy', style: 'width:100%;margin:0 0 10px;', onClick: () => openFullScreenIdCard('auto') }, ['View Full-Screen Auto ID Card']),
     autoCardContainer,
     buildCardActionToolbar('Auto Insurance ID Card'),
     buildAppleWalletBadge('Auto Insurance ID Card'),
     el('div', { className: 'section-head' }, [el('h2', null, ['Health & Rx Digital ID Card'])]),
+    el('button', { type: 'button', className: 'btn-navy', style: 'width:100%;margin:0 0 10px;', onClick: () => openFullScreenIdCard('health') }, ['View Full-Screen Health ID Card']),
     healthCardContainer,
     buildCardActionToolbar('Health Insurance ID Card'),
     buildAppleWalletBadge('Health Insurance ID Card'),
@@ -947,8 +981,8 @@ function buildIdCardsTab() {
 }
 
 
-function renderHealthIdCard() {
-  const mount = document.getElementById('healthIdCardMount');
+function renderHealthIdCard(mountOverride = null) {
+  const mount = mountOverride || document.getElementById('healthIdCardMount');
   if (!mount) return;
   mount.innerHTML = '';
 
@@ -965,7 +999,7 @@ function renderHealthIdCard() {
       className: 'flip-toggle-btn',
       onClick: () => {
         healthCardFlipped = !healthCardFlipped;
-        renderHealthIdCard();
+        renderHealthIdCard(mount);
       }
     }, [healthCardFlipped ? '↻ View Front' : '↻ View Back'])
   ]);
