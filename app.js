@@ -1231,6 +1231,7 @@ function openProfileModal() {
         el('strong', { style: 'font-size:12px;text-align:right;max-width:60%;' }, [v])
       ]))
     ]),
+    accountActionRow('Help & FAQ', 'Answers to common account questions', openHelpFaqScreen),
     accountActionRow('Find an Agent', 'Explore agent support by location', openFindAgentScreen),
     accountActionRow('Documents Center', 'View and download policy documents', openDocumentsCenter),
     accountActionRow('Change Password', 'Update your sign-in password', openChangePasswordScreen),
@@ -1846,4 +1847,41 @@ function openFindAgentScreen() {
   ]);
   root.append(form, results);
   openDashboardScreen('Find an Agent', 'Support • Agent Directory', [root]);
+}
+
+
+/* ===== BATCH F: HELP & FAQ ===== */
+function openHelpFaqScreen() {
+  const root = el('div', null, []);
+  const faqs = [
+    ['Where can I find my policy number?', 'Open Policies and select a coverage card. Your policy number and coverage details appear in the policy summary.'],
+    ['How do I download a policy document?', 'Open Documents Center, search for the document, then select it to review the available summary and download option.'],
+    ['How do I file a claim?', 'Open Claims and choose File a Claim. Follow the guided steps to describe the incident and review the information before creating the demo confirmation.'],
+    ['When will an approved claim be paid?', 'The claim detail screen shows the current status and any payment timing recorded in the account. An approved status is not proof that funds have been received.'],
+    ['How do I update my payment method?', 'Open Billing, then Payment Methods. You can add or remove a demonstration payment method in this prototype.'],
+    ['Can I add my ID card to Apple Wallet?', 'The portal can display and share the sample ID card. A real Apple Wallet pass requires an insurer-issued, signed pass and is not available in this prototype.'],
+    ['How do I change my password?', 'Open Account Profile and choose Change Password. This requires an active Supabase sign-in session.']
+  ];
+  faqs.forEach(([question, answer]) => {
+    const answerBox = el('div', { style: 'display:none;padding:0 13px 13px;font-size:12px;line-height:1.55;color:var(--muted);' }, [answer]);
+    const button = el('button', { type: 'button', className: 'card-box', style: 'width:100%;text-align:left;padding:13px;margin-bottom:8px;border:1px solid var(--border);' , 'aria-expanded': 'false', onClick: () => {
+      const open = answerBox.style.display !== 'none';
+      answerBox.style.display = open ? 'none' : 'block';
+      button.setAttribute('aria-expanded', String(!open));
+      icon.textContent = open ? '+' : '−';
+    } }, []);
+    const icon = el('span', { style: 'font-size:18px;font-weight:700;color:var(--navy);' }, ['+']);
+    button.append(el('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;' }, [
+      el('span', { style: 'font-size:12.5px;font-weight:800;color:var(--navy-deep);' }, [question]), icon
+    ]));
+    root.append(button, answerBox);
+  });
+  root.append(
+    el('div', { className: 'card-box', style: 'padding:15px;margin-top:10px;' }, [
+      el('strong', { style: 'font-size:13px;color:var(--navy-deep);' }, ['Still need help?']),
+      el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;margin:6px 0 12px;' }, ['Send a message to the Northstar service team.']),
+      el('button', { type: 'button', className: 'btn-navy', onClick: openContactUsScreen }, ['Contact Us'])
+    ])
+  );
+  openDashboardScreen('Help & FAQ', 'Support • Help Center', [root]);
 }
