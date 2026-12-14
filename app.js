@@ -1235,6 +1235,7 @@ function openProfileModal() {
     accountActionRow('Privacy Notice', 'How information is handled in this portal', openPrivacyScreen),
     accountActionRow('Settings', 'Account preferences and app information', openSettingsScreen),
     accountActionRow('Northstar Rewards', 'View sample member rewards', openRewardsScreen),
+    accountActionRow('Empty States', 'Preview no-record and empty-list screens', openEmptyStatesScreen),
     accountActionRow('Contact Us', 'Prepare a message for client support', openContactUsScreen),
     accountActionRow('Help & FAQ', 'Answers to common account questions', openHelpFaqScreen),
     accountActionRow('Find an Agent', 'Explore agent support by location', openFindAgentScreen),
@@ -2053,4 +2054,23 @@ function openRewardsScreen() {
     el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:8px;' }, ['Rewards, points and redemption options are illustrative sample data only. No real points are earned, deducted from an insurer account or exchanged for a reward.'])
   );
   openDashboardScreen('Northstar Rewards', 'Member Benefits • Rewards', [root]);
+}
+
+
+/* ===== BATCH G: EMPTY STATES ===== */
+function openEmptyStatesScreen() {
+  const root = el('div', null, []);
+  const emptyCard = (icon, title, message, actionLabel, action) => el('div', { className: 'card-box', style: 'padding:18px;text-align:center;margin-bottom:12px;' }, [
+    el('div', { style: 'width:48px;height:48px;border-radius:15px;background:#edf2fa;color:var(--navy);display:grid;place-items:center;font-size:22px;font-weight:800;margin:0 auto 11px;' }, [icon]),
+    el('h3', { style: 'font-size:14px;font-weight:850;color:var(--navy-deep);margin:0 0 6px;' }, [title]),
+    el('p', { style: 'font-size:11.5px;line-height:1.55;color:var(--muted);margin:0 0 13px;' }, [message]),
+    el('button', { type: 'button', className: 'btn-outline', onClick: action }, [actionLabel])
+  ]);
+  root.append(
+    el('p', { style: 'font-size:12px;line-height:1.5;color:var(--muted);margin-bottom:12px;' }, ['Examples of how the portal responds when a list has no matching records.']),
+    emptyCard('▤', 'No documents found', 'There are no documents matching the selected search or filter.', 'Browse Documents', openDocumentsCenter),
+    emptyCard('◷', 'No recent activity', 'New account activity will appear here when records become available.', 'Go to Home', () => { closeDashboardScreen(); switchTab('home'); }),
+    emptyCard('＋', 'No saved payment methods', 'Add a payment method to see it listed in your billing wallet.', 'Manage Payment Methods', openPaymentMethods)
+  );
+  openDashboardScreen('Empty States', 'App States • No Records', [root]);
 }
