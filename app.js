@@ -1237,6 +1237,7 @@ function openProfileModal() {
     accountActionRow('Northstar Rewards', 'View sample member rewards', openRewardsScreen),
     accountActionRow('Empty States', 'Preview no-record and empty-list screens', openEmptyStatesScreen),
     accountActionRow('Connection Status', 'View current network availability', openOfflineStateScreen),
+    accountActionRow('Session Timeout', 'Preview the expired-session screen', openSessionTimeoutScreen),
     accountActionRow('Contact Us', 'Prepare a message for client support', openContactUsScreen),
     accountActionRow('Help & FAQ', 'Answers to common account questions', openHelpFaqScreen),
     accountActionRow('Find an Agent', 'Explore agent support by location', openFindAgentScreen),
@@ -2127,4 +2128,19 @@ function openOfflineStateScreen() {
     });
     observer.observe(layer, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   }
+}
+
+
+/* ===== BATCH G: SESSION TIMEOUT STATE ===== */
+function openSessionTimeoutScreen() {
+  const root = el('div', { className: 'card-box', style: 'padding:20px;text-align:center;' }, [
+    el('div', { style: 'width:58px;height:58px;border-radius:50%;background:#fff4e5;color:#b54708;display:grid;place-items:center;font-size:25px;font-weight:900;margin:0 auto 13px;' }, ['!']),
+    el('h2', { style: 'font-size:17px;font-weight:850;color:var(--navy-deep);margin:0 0 7px;' }, ['Your session has ended']),
+    el('p', { style: 'font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 16px;' }, ['For your security, sign in again to continue to your Northstar account. Any unsaved changes on the previous screen may not be retained.']),
+    el('button', { type: 'button', className: 'btn-navy', onClick: () => {
+      sessionStorage.removeItem('northstarDashboardHandoff');
+      window.location.replace('index.html');
+    } }, ['Return to Sign In'])
+  ]);
+  openDashboardScreen('Session Timeout', 'Security • Sign-In Required', [root]);
 }
