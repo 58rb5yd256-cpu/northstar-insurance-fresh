@@ -1706,7 +1706,7 @@
       const current = stack[stack.length - 1];
       if (current && current.type === 'public' && current.screen === screenId) return;
       stack.push({ type: 'public', screen: screenId });
-      try { window.history.pushState({ ns: 'view', screen: screenId }, '', window.location.pathname); } catch (e) {}
+      try { window.history.pushState({ ns: 'ns', kind: 'public', depth: stack.length - 1 }, '', window.location.pathname); } catch (e) {}
       document.querySelectorAll('.screen').forEach(el => el.classList.toggle('active', el.id === screenId));
     }
 

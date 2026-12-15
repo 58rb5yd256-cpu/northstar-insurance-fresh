@@ -1,8 +1,9 @@
 /* One document, one shared navigation stack, and one history guard. */
 const navStack = window.NorthstarNavigation.stack;
 window.NorthstarNavigation.reset({ type: 'public', screen: 'screen-welcome' });
-window.history.replaceState({ ns: 'root' }, '', window.location.pathname);
-window.history.pushState({ ns: 'guard' }, '', window.location.pathname);
+/* Every history entry carries its stack depth; popstate syncs the stack to that depth. */
+function nsState(kind) { return { ns: 'ns', kind: kind, depth: navStack.length - 1 }; }
+window.history.replaceState(nsState('public'), '', window.location.pathname);
 
 /* ===== 1. STRICT NO-ZOOM & PINCH BLOCKERS (iOS SAFARI) ===== */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(evtName => {
@@ -68,10 +69,8 @@ function renderDashboardEntry(entry) {
 }
 
 function openDashboardScreen(title, eyebrow, nodes) {
-  if (document.getElementById('modalBackdrop')?.classList.contains('open')) {
-    closeModal(true);
-    try { window.history.replaceState({ ns: 'guard' }, '', window.location.pathname); } catch (e) {}
-  }
+  const replaceModalEntry = !!document.getElementById('modalBackdrop')?.classList.contains('open');
+  if (replaceModalEntry) closeModal(true);
   saveCurrentScroll();
   const entry = {
     type: 'screen',
@@ -82,56 +81,73 @@ function openDashboardScreen(title, eyebrow, nodes) {
     scroll: getActiveScrollContainer()?.scrollTop || 0
   };
   navStack.push(entry);
-  try { window.history.pushState({ ns: 'view', view: 'screen', depth: navStack.length - 1 }, '', window.location.pathname); } catch (e) {}
+  try { window.history[replaceModalEntry ? 'replaceState' : 'pushState'](nsState('app'), '', window.location.pathname); } catch (e) {}
   renderDashboardEntry(entry);
 }
 
 function closeDashboardScreen() {
   const top = navStack[navStack.length - 1];
   if (!top || top.type !== 'screen') return;
-  // The popstate handler performs the single stack pop and screen render.
+  historyBackWithFallback();
+}
+
+/* history.back(), with a fallback if the browser does not move (entry skipped or missing). */
+function historyBackWithFallback() {
+  const before = navStack.length - 1;
+  if (before < 1) return;
   try { window.history.back(); } catch (e) {}
-}
-
-/* All native and in-app back actions resolve through this one function. */
-function goBack() {
-  const modal = document.getElementById('modalBackdrop');
-  if (modal?.classList.contains('open')) {
-    closeModal(true);
-    return;
-  }
-
-  const top = navStack[navStack.length - 1];
-  if (top && top.type === 'modal') {
-    navStack.pop();
-    return;
-  }
-
-  if (top && top.type === 'public') {
-    if (navStack.length > 1) {
-      navStack.pop();
-      const previous = navStack[navStack.length - 1];
-      const screenId = previous && previous.screen ? previous.screen : 'screen-welcome';
-      document.querySelectorAll('.screen').forEach(screen => {
-        screen.classList.toggle('active', screen.id === screenId);
-      });
+  setTimeout(() => {
+    if (navStack.length - 1 === before) {
+      syncToDepth(before - 1);
+      try { window.history.replaceState(nsState(document.body.classList.contains('northstar-authenticated') ? 'app' : 'public'), '', window.location.pathname); } catch (e) {}
     }
-    return;
-  }
+  }, 400);
+}
 
-  if (navStack.length > 1) {
-    navStack.pop();
-    renderDashboardEntry(navStack[navStack.length - 1]);
+function goBack() { historyBackWithFallback(); }
+
+/* Bring the JS stack and the screen to the depth stored in the history entry. */
+function syncToDepth(target) {
+  const modal = document.getElementById('modalBackdrop');
+  let poppedScreen = false;
+  while (navStack.length - 1 > target && navStack.length > 1) {
+    const removed = navStack.pop();
+    if (removed.type !== 'modal') poppedScreen = true;
+  }
+  const top = navStack[navStack.length - 1];
+  if (top.type !== 'modal' && modal?.classList.contains('open')) modal.classList.remove('open');
+  if (top.type === 'public') {
+    document.querySelectorAll('.screen').forEach(screen => {
+      screen.classList.toggle('active', screen.id === top.screen);
+    });
+  } else if (poppedScreen && top.type !== 'modal') {
+    renderDashboardEntry(top);
   }
 }
 
-window.addEventListener('popstate', () => {
-  try {
-    goBack();
-  } finally {
-    // Restore the guard on every path, including modal and root-tab back actions.
-    try { window.history.pushState({ ns: 'guard' }, '', window.location.pathname); } catch (e) {}
+let pendingTab = null;
+let pendingTabTimer;
+
+window.addEventListener('popstate', (event) => {
+  if (pendingTab) { finishTabSwitch(); return; }
+  const state = event.state;
+  const signedIn = document.body.classList.contains('northstar-authenticated');
+  if (signedIn) {
+    // Public pages behind the dashboard are never shown again: step forward to the dashboard entry.
+    if (!state || state.ns !== 'ns' || state.kind !== 'app') {
+      try { window.history.go(1); } catch (e) {}
+      return;
+    }
+    syncToDepth(state.depth);
+    return;
   }
+  if (state && state.ns === 'ns' && state.kind === 'public') {
+    syncToDepth(state.depth);
+    return;
+  }
+  // Signed out and landed on an old dashboard entry: treat it as the Welcome page.
+  syncToDepth(0);
+  try { window.history.replaceState(nsState('public'), '', window.location.pathname); } catch (e) {}
 });
 
 /* The native iPhone left-edge gesture is the dashboard back action. */
@@ -444,13 +460,33 @@ function renderDashboardTab(tabName, scrollPos) {
 
 function switchTab(tabName) {
   if (!tabName) return;
+  const depth = navStack.length - 1;
+  if (depth > 0 && !pendingTab) {
+    // Unwind the history entries of the open screens/modals first, so swipe-back stays in step.
+    pendingTab = tabName;
+    clearTimeout(pendingTabTimer);
+    pendingTabTimer = setTimeout(finishTabSwitch, 450);
+    try { window.history.go(-depth); } catch (e) { finishTabSwitch(); }
+    return;
+  }
+  applyTab(tabName);
+}
+
+function finishTabSwitch() {
+  clearTimeout(pendingTabTimer);
+  const tabName = pendingTab;
+  pendingTab = null;
+  if (tabName) applyTab(tabName);
+}
+
+function applyTab(tabName) {
   const modal = document.getElementById('modalBackdrop');
   if (modal) modal.classList.remove('open');
   const layer = document.getElementById('dashboardScreenLayer');
   if (layer) { layer.classList.remove('open'); layer.replaceChildren(); }
   navStack.splice(0, navStack.length, { type: 'tab', tab: tabName, scroll: 0 });
   currentDashTab = tabName;
-  try { window.history.replaceState({ ns: 'guard', tab: tabName }, '', window.location.pathname); } catch (e) {}
+  try { window.history.replaceState(nsState('app'), '', window.location.pathname); } catch (e) {}
   renderDashboardTab(tabName, 0);
 }
 
@@ -1094,7 +1130,7 @@ function openModalNodes(nodes) {
       tab: currentDashTab,
       scroll: getActiveScrollContainer()?.scrollTop || 0
     });
-    try { window.history.pushState({ ns: 'view', northstarDashboardView: 'modal', depth: navStack.length - 1 }, '', window.location.pathname); } catch (e) {}
+    try { window.history.pushState(nsState('app'), '', window.location.pathname); } catch (e) {}
   }
   box.replaceChildren();
   nodes.forEach(n => { if (n) box.appendChild(n); });
@@ -1106,7 +1142,7 @@ function closeModal(fromPopState = false) {
   if (!backdrop?.classList.contains('open')) return;
   if (!fromPopState) {
     // Let the single popstate handler close the modal and update the JS stack.
-    try { window.history.back(); } catch (e) {}
+    historyBackWithFallback();
     return;
   }
   backdrop.classList.remove('open');
@@ -1725,10 +1761,11 @@ function northstarEnterDashboard() {
   const dashboardHost = document.getElementById('dashboardApp');
   if (!dashboardHost) return;
 
-  // This exact root/guard pair replaces the public flow at authentication success.
-  window.history.replaceState({ ns: "root" }, "", window.location.pathname);
-  window.history.pushState({ ns: "guard" }, "", window.location.pathname);
+  const cameFromPublicScreens = navStack.length > 1;
   navStack.splice(0, navStack.length, { type: 'tab', tab: 'home', scroll: 0 });
+  try {
+    window.history[cameFromPublicScreens ? 'pushState' : 'replaceState'](nsState('app'), '', window.location.pathname);
+  } catch (e) {}
 
   currentDashTab = 'home';
   document.body.classList.add('northstar-authenticated');
@@ -1740,10 +1777,9 @@ window.northstarEnterDashboard = northstarEnterDashboard;
 
 window.northstarShowWelcome = function () {
   // Sign-out clears the authenticated stack and replaces the current history state.
-  window.history.replaceState({ ns: 'root', signedIn: false }, '', window.location.pathname);
-  window.history.pushState({ ns: 'guard', signedIn: false }, '', window.location.pathname);
   navStack.splice(0, navStack.length, { type: 'public', screen: 'screen-welcome' });
   document.body.classList.remove('northstar-authenticated');
+  try { window.history.pushState(nsState('public'), '', window.location.pathname); } catch (e) {}
   document.querySelectorAll('.screen').forEach(screen => {
     screen.classList.toggle('active', screen.id === 'screen-welcome');
   });
