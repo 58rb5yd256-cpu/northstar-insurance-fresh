@@ -128,7 +128,31 @@ function syncToDepth(target) {
 let pendingTab = null;
 let pendingTabTimer;
 
+/* After sign-in or sign-out, walk the history back to its first entry and rewrite it,
+   so no old Welcome / Sign In / dashboard page is left behind the current root. */
+function historyDepth() {
+  const st = window.history.state;
+  return st && st.ns === 'ns' && typeof st.depth === 'number' ? st.depth : navStack.length - 1;
+}
+let pendingReset = null;
+let pendingResetTimer;
+function resetHistoryTo(kind, steps) {
+  const apply = () => {
+    clearTimeout(pendingResetTimer);
+    pendingReset = null;
+    try { window.history.replaceState(nsState(kind), '', window.location.pathname); } catch (e) {}
+  };
+  if (steps > 0) {
+    pendingReset = apply;
+    pendingResetTimer = setTimeout(() => { if (pendingReset) pendingReset(); }, 500);
+    try { window.history.go(-steps); } catch (e) { apply(); }
+  } else {
+    apply();
+  }
+}
+
 window.addEventListener('popstate', (event) => {
+  if (pendingReset) { pendingReset(); return; }
   if (pendingTab) { finishTabSwitch(); return; }
   const state = event.state;
   const signedIn = document.body.classList.contains('northstar-authenticated');
@@ -1761,11 +1785,9 @@ function northstarEnterDashboard() {
   const dashboardHost = document.getElementById('dashboardApp');
   if (!dashboardHost) return;
 
-  const cameFromPublicScreens = navStack.length > 1;
+  const publicSteps = historyDepth();
   navStack.splice(0, navStack.length, { type: 'tab', tab: 'home', scroll: 0 });
-  try {
-    window.history[cameFromPublicScreens ? 'pushState' : 'replaceState'](nsState('app'), '', window.location.pathname);
-  } catch (e) {}
+  resetHistoryTo('app', publicSteps);
 
   currentDashTab = 'home';
   document.body.classList.add('northstar-authenticated');
@@ -1777,9 +1799,10 @@ window.northstarEnterDashboard = northstarEnterDashboard;
 
 window.northstarShowWelcome = function () {
   // Sign-out clears the authenticated stack and replaces the current history state.
+  const appSteps = historyDepth();
   navStack.splice(0, navStack.length, { type: 'public', screen: 'screen-welcome' });
   document.body.classList.remove('northstar-authenticated');
-  try { window.history.pushState(nsState('public'), '', window.location.pathname); } catch (e) {}
+  resetHistoryTo('public', appSteps);
   document.querySelectorAll('.screen').forEach(screen => {
     screen.classList.toggle('active', screen.id === 'screen-welcome');
   });
@@ -1791,12 +1814,9 @@ window.northstarShowWelcome = function () {
 
 async function initApp() {
   try {
-    const { data, error } = await window.northstarSupabase.auth.getSession();
-    if (!error && data && data.session) {
-      northstarEnterDashboard();
-    } else {
-      window.northstarShowWelcome();
-    }
+    // Every fresh launch starts on Welcome: clear any saved sign-in on this device.
+    try { await window.northstarSupabase.auth.signOut({ scope: 'local' }); } catch (e) {}
+    window.northstarShowWelcome();
   } catch (error) {
     console.error('Northstar session check failed.', error);
     window.northstarShowWelcome();
