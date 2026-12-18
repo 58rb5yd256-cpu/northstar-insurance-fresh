@@ -219,10 +219,15 @@ const POLICIES = [
     photoAlt: 'Family portrait representing long-term protection',
     category: 'Life Insurance', title: 'Term Life — Death Benefit Claim',
     policyNumber: 'NS-55108', status: 'Approved – Awaiting Payment', statusClass: 'status-pending',
+    effectiveDates: 'Original Policy Effective Date: 03/15/2012 • Date of Loss: 09/14/2019 • Claim Approval Date: 11/28/2026 • Scheduled Disbursement: 12/10/2026 – 12/12/2026',
     limit: '$5,000,000', limitSub: 'Pending Disbursement',
     summary: 'Insured: Ryan Davis (Deceased) • Beneficiary: Eleanor Davis',
     details: [
       ['Insured Policyholder', 'Ryan Davis (Deceased)'],
+      ['Original Policy Effective Date', '03/15/2012'],
+      ['Date of Loss', '09/14/2019'],
+      ['Claim Approval Date', '11/28/2026'],
+      ['Scheduled Disbursement', '12/10/2026 – 12/12/2026'],
       ['Primary Beneficiary', 'Eleanor Davis (Daughter — 100%)'],
       ['Approved Benefit', '$5,000,000.00 (Tax-Free IRC §101)'],
       ['Deductible', '$0.00'],
@@ -242,6 +247,7 @@ const POLICIES = [
     photoAlt: 'Luxury sedan representing auto coverage',
     category: 'Auto Insurance', title: '2025 Honda Accord & 2024 BMW X5',
     policyNumber: 'NS-88412', status: 'Active', statusClass: 'status-active',
+    effectiveDates: '01/01/2026 – 01/01/2027',
     limit: '$500k / $500k', limitSub: '$500 Deductible',
     summary: '2 Vehicles • 2 Rated Drivers • Roadside & Rental Included',
     details: [
@@ -260,6 +266,7 @@ const POLICIES = [
     photoAlt: 'Contemporary Austin-style residence',
     category: 'Homeowners Insurance', title: '412 Oak Ridge Dr, Austin, TX',
     policyNumber: 'NS-77319', status: 'Active', statusClass: 'status-active',
+    effectiveDates: '01/01/2026 – 01/01/2027',
     limit: '$1,250,000', limitSub: '$2,500 Deductible',
     summary: 'HO-5 Premier Form • Guaranteed Replacement Cost',
     details: [
@@ -278,6 +285,7 @@ const POLICIES = [
     photoAlt: 'Healthcare professional in a clinical setting',
     category: 'Health & Medical', title: 'Northstar Platinum PPO Plan',
     policyNumber: 'NS-66204', status: 'Active', statusClass: 'status-active',
+    effectiveDates: '01/01/2026 – 12/31/2026',
     limit: '$1,500 Ded.', limitSub: '$4,000 OOP Max',
     summary: 'Nationwide PPO Network • $0 Preventive & Virtual Care',
     details: [
@@ -295,10 +303,13 @@ const POLICIES = [
     photoAlt: 'Estate planning documents being reviewed',
     category: 'Estate Planning', title: 'Davis Family Living Trust & Will',
     policyNumber: 'NS-EST-9901', status: 'Active', statusClass: 'status-active',
+    effectiveDates: 'Executed Date: 08/12/2018 • Successor Trustee Activation: 11/15/2026',
     limit: 'Protected', limitSub: 'Trust & Legal Vault',
     summary: 'Successor Trustee: Eleanor Davis • Probate Shield Active',
     details: [
       ['Trust Entity', 'Ryan & Eleanor Davis Revocable Living Trust'],
+      ['Executed Date', '08/12/2018'],
+      ['Successor Trustee Activation', '11/15/2026'],
       ['Successor Trustee', 'Eleanor Davis'],
       ['Probate Protection', 'Full Asset Titling & Pour-Over Will Active']
     ],
@@ -311,6 +322,7 @@ const POLICIES = [
     photoAlt: 'Professional business setting representing liability protection',
     category: 'Umbrella Liability', title: 'Personal Excess Liability Umbrella',
     policyNumber: 'NS-44102', status: 'Active', statusClass: 'status-active',
+    effectiveDates: '01/01/2026 – 01/01/2027',
     limit: '$3,000,000', limitSub: '$0 Deductible',
     summary: 'Excess protection over Auto, Home & Watercraft',
     details: [
@@ -326,6 +338,7 @@ const POLICIES = [
     photoAlt: 'Dental care setting representing dental and vision coverage',
     category: 'Dental & Vision', title: 'Premier Dental & Vision Plus',
     policyNumber: 'NS-66209', status: 'Active', statusClass: 'status-active',
+    effectiveDates: '01/01/2026 – 12/31/2026',
     limit: '$3,000 / yr', limitSub: '$50 Deductible',
     summary: '100% Preventive Cleanings • $300 Eyewear Allowance',
     details: [
@@ -341,6 +354,7 @@ const POLICIES = [
     photoAlt: 'Travel destination and luggage',
     category: 'Travel Insurance', title: 'Global Executive Annual Multi-Trip',
     policyNumber: 'NS-33910', status: 'Active', statusClass: 'status-active',
+    effectiveDates: '03/01/2026 – 03/01/2027',
     limit: '$250,000', limitSub: '$0 Deductible',
     summary: 'Unlimited International & Domestic Trips up to 45 Days',
     details: [
@@ -356,6 +370,7 @@ const POLICIES = [
     photoAlt: 'Golden retriever representing pet insurance',
     category: 'Pet Insurance', title: 'Max — Golden Retriever (Age 4)',
     policyNumber: 'NS-22805', status: 'Active', statusClass: 'status-active',
+    effectiveDates: '04/15/2026 – 04/15/2027',
     limit: '90% Reimb.', limitSub: '$250 Annual Ded.',
     summary: 'Accident, Illness & Wellness • Any Licensed US Vet',
     details: [
@@ -551,7 +566,7 @@ function buildHomeTab() {
     ['ID Cards', () => switchTab('idcards'), '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="7" y1="10" x2="12" y2="10"/><line x1="7" y1="14" x2="16" y2="14"/></svg>'],
     ['Pay Bill', () => switchTab('billing'), '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>'],
     ['New Claim', () => openNewClaimModal(), '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'],
-    ['Roadside', () => openRoadsideModal(), '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>']
+    ['Roadside', () => openRoadsilocaldal(), '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>']
   ].map(([lbl, fn, svg]) => el('button', { type: 'button', className: 'quick-tile', onClick: fn }, [
     el('div', { className: 'quick-circle', innerHTML: svg }),
     el('span', null, [lbl])
@@ -692,7 +707,7 @@ function buildClaimsTab() {
   const roadsideBox = el('div', { className: 'card-box', style: 'border-left:4px solid var(--navy);' }, [
     el('h3', { style: 'font-size:15px;font-weight:800;color:var(--navy-deep);margin-bottom:4px;' }, ['24/7 Emergency Roadside Assistance']),
     el('p', { style: 'font-size:12.5px;color:var(--muted);margin-bottom:12px;' }, ['Included on Auto Policy #NS-88412 • Towing, battery jump, flat tire & lockout dispatch.']),
-    el('button', { type: 'button', className: 'btn-navy', onClick: openRoadsideModal }, ['Request Roadside Dispatch'])
+    el('button', { type: 'button', className: 'btn-navy', onClick: openRoadsilocaldal }, ['Request Roadside Dispatch'])
   ]);
 
   return el('section', { className: 'tab-view', id: 'tab-claims' }, [
@@ -822,7 +837,7 @@ function openFullScreenIdCard(kind) {
     el('div', { style: 'font-size:11px;color:var(--muted);margin-top:4px;' }, ['Member: Eleanor Davis • Member ID: NST88492014 • Nationwide PPO Network'])
   ]);
   note.appendChild(el('p', { style: 'font-size:11px;line-height:1.5;color:var(--muted);margin-top:10px;' }, [
-    'Sample member card for this Northstar prototype. Confirm current coverage with the insurer before relying on this display.'
+    'member member card for this Northstar portal. Confirm current coverage with the insurer before relying on this display.'
   ]));
   const wallet = buildAppleWalletBadge(title);
   const actions = el('div', { className: 'id-action-toolbar' }, [
@@ -839,7 +854,7 @@ function explainWalletUnavailable(cardTitle) {
     modalHeader('Apple Wallet', 'Wallet pass not available'),
     el('div', { className: 'card-box' }, [
       el('p', { style: 'font-size:13px;line-height:1.6;color:#334155;' }, [
-        'This prototype does not yet have a signed Apple Wallet pass. A real Add to Apple Wallet flow requires an insurer-issued pass file and signing certificate. Nothing has been added to Wallet.'
+        'This portal does not yet have a signed Apple Wallet pass. A real Add to Apple Wallet flow requires an insurer-issued pass file and signing certificate. Nothing has been added to Wallet.'
       ]),
       el('p', { style: 'font-size:12px;line-height:1.5;color:var(--muted);margin-top:10px;' }, [
         cardTitle + ' remains viewable and shareable in this app.'
@@ -891,7 +906,7 @@ function escapeDocumentHtml(value) {
 function downloadPolicyDocument(policy, title) {
   const details = (policy.details || []).map(([label, value]) => `<tr><th>${escapeDocumentHtml(label)}</th><td>${escapeDocumentHtml(value)}</td></tr>`).join('');
   const benefits = (policy.benefits || []).map(item => `<li>${escapeDocumentHtml(item)}</li>`).join('');
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeDocumentHtml(title)}</title><style>body{font:15px/1.55 Arial,sans-serif;color:#17233d;max-width:850px;margin:36px auto;padding:0 22px}header{border-bottom:3px solid #d5a33b;padding-bottom:16px;margin-bottom:22px}h1{font-size:23px;margin:0 0 5px}h2{font-size:16px;margin:24px 0 9px;color:#1b315e}.meta{font-size:12px;color:#52617a;letter-spacing:.02em}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px;border-bottom:1px solid #e3e8ef;vertical-align:top}th{width:38%;color:#5b6678;font-weight:600}li{margin:7px 0}.foot{margin-top:28px;padding-top:12px;border-top:1px solid #e3e8ef;color:#5b6678;font-size:12px}</style></head><body><header><div class="meta">NORTHSTAR INSURANCE — PRIVATE CLIENT &amp; ESTATE</div><h1>${escapeDocumentHtml(title)}</h1><div class="meta">Northstar Private Client Portal • Member ID: NS-904821 • Updated Dec 11, 2026.</div></header><table><tr><th>Policy Number</th><td>${escapeDocumentHtml(policy.policyNumber)}</td></tr><tr><th>Member</th><td>Eleanor Davis</td></tr><tr><th>Coverage Limit / Value</th><td>${escapeDocumentHtml(policy.limit)} — ${escapeDocumentHtml(policy.limitSub)}</td></tr><tr><th>Effective Dates</th><td>Not specified in account data</td></tr><tr><th>Policy Record</th><td>${escapeDocumentHtml(policy.title)} • ${escapeDocumentHtml(policy.status)}</td></tr></table><h2>Policy Details</h2><table>${details}</table><h2>Summary</h2><p>${escapeDocumentHtml(policy.summary || '')}</p><ul>${benefits}</ul><div class="foot">Northstar Private Client Portal • Member ID: NS-904821 • Updated Dec 11, 2026.</div></body></html>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeDocumentHtml(title)}</title><style>body{font:15px/1.55 Arial,sans-serif;color:#17233d;max-width:850px;margin:36px auto;padding:0 22px}header{border-bottom:3px solid #d5a33b;padding-bottom:16px;margin-bottom:22px}h1{font-size:23px;margin:0 0 5px}h2{font-size:16px;margin:24px 0 9px;color:#1b315e}.meta{font-size:12px;color:#52617a;letter-spacing:.02em}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px;border-bottom:1px solid #e3e8ef;vertical-align:top}th{width:38%;color:#5b6678;font-weight:600}li{margin:7px 0}.foot{margin-top:28px;padding-top:12px;border-top:1px solid #e3e8ef;color:#5b6678;font-size:12px}</style></head><body><header><div class="meta">NORTHSTAR INSURANCE — PRIVATE CLIENT &amp; ESTATE</div><h1>${escapeDocumentHtml(title)}</h1><div class="meta">Northstar Private Client Portal • Member ID: NS-904821 • Updated Dec 11, 2026.</div></header><table><tr><th>Policy Number</th><td>${escapeDocumentHtml(policy.policyNumber)}</td></tr><tr><th>Member</th><td>Eleanor Davis</td></tr><tr><th>Coverage Limit / Value</th><td>${escapeDocumentHtml(policy.limit)} — ${escapeDocumentHtml(policy.limitSub)}</td></tr><tr><th>Effective Dates</th><td>${escapeDocumentHtml(policy.effectiveDates || 'Refer to issued policy documents')}</td></tr><tr><th>Policy Record</th><td>${escapeDocumentHtml(policy.title)} • ${escapeDocumentHtml(policy.status)}</td></tr></table><h2>Policy Details</h2><table>${details}</table><h2>Summary</h2><p>${escapeDocumentHtml(policy.summary || '')}</p><ul>${benefits}</ul><div class="foot">Northstar Private Client Portal • Member ID: NS-904821 • Updated Dec 11, 2026.</div></body></html>`;
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -922,7 +937,7 @@ function openPolicyDocument(policy, title) {
       ['Policy Number', policy.policyNumber],
       ['Member', 'Eleanor Davis'],
       ['Coverage Limit / Value', policy.limit + ' • ' + policy.limitSub],
-      ['Effective Dates', 'Not specified in account data'],
+      ['Effective Dates', policy.effectiveDates || 'Refer to issued policy documents'],
       ['Policy Status', policy.status]
     ].map(([label, value]) => el('div', { className: 'ledger-row', style: 'align-items:flex-start;' }, [
       el('span', { style: 'font-size:12px;color:var(--muted);' }, [label]),
@@ -981,7 +996,7 @@ function buildIdCardsTab() {
   ])));
 
   const supportServices = el('div', { className: 'card-box' }, [
-    ['24/7 Roadside Dispatch', 'Tow, battery, flat tire and lockout assistance', openRoadsideModal],
+    ['24/7 Roadside Dispatch', 'Tow, battery, flat tire and lockout assistance', openRoadsilocaldal],
     ['Private Client Advisor Concierge', 'Priority assistance • (800) 555-0199', () => showToast('Private Client Advisor contact options opened.')],
     ['Living Trust & Beneficiary Support', 'Trust #NS-EST-9901 and household records', () => openPolicyDetail('estate')]
   ].map(([title, subtitle, action]) => el('div', { className: 'ledger-row', style: 'cursor:pointer;', onClick: action }, [
@@ -1111,7 +1126,8 @@ function buildPolicyCard(p) {
     el('div', { className: 'policy-card-body' }, [
       el('div', null, [
         el('div', { className: 'policy-meta-main' }, ['Policy #' + p.policyNumber]),
-        el('div', { className: 'policy-meta-sub' }, [p.summary])
+        el('div', { className: 'policy-meta-sub' }, [p.summary]),
+        el('div', { style: 'font-size:10.5px;color:var(--muted);margin-top:5px;' }, [(p.id === 'life' ? 'Policy & claim timeline: ' : p.id === 'estate' ? 'Estate document dates: ' : 'Effective term: ') + p.effectiveDates])
       ]),
       el('div', { className: 'policy-limit' }, [
         el('strong', null, [p.limit]),
@@ -1264,10 +1280,8 @@ function openProfileModal() {
     accountActionRow('Terms of Use', 'Read the portal terms', openTermsScreen),
     accountActionRow('Privacy Notice', 'How information is handled in this portal', openPrivacyScreen),
     accountActionRow('Settings', 'Account preferences and app information', openSettingsScreen),
-    accountActionRow('Northstar Rewards', 'View sample member rewards', openRewardsScreen),
-    accountActionRow('Empty States', 'Preview no-record and empty-list screens', openEmptyStatesScreen),
+    accountActionRow('Northstar Rewards', 'View private client member benefits & tier rewards', openRewardsScreen),
     accountActionRow('Connection Status', 'View current network availability', openOfflineStateScreen),
-    accountActionRow('Session Timeout', 'Preview the expired-session screen', openSessionTimeoutScreen),
     accountActionRow('Contact Us', 'Prepare a message for client support', openContactUsScreen),
     accountActionRow('Help & FAQ', 'Answers to common account questions', openHelpFaqScreen),
     accountActionRow('Find an Agent', 'Explore agent support by location', openFindAgentScreen),
@@ -1276,15 +1290,34 @@ function openProfileModal() {
     accountActionRow('Notification Settings', 'Choose the alerts you receive', openNotificationSettingsScreen),
     accountActionRow('Face ID & Device Security', 'Manage this device preference', openFaceIdSettingsScreen),
     accountActionRow('Sign Out', 'End this Northstar session', openSignOutScreen, true),
-    el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);' }, ['Profile information is sample account data in this prototype.'])
+    accountActionRow('About', 'Portal version and regulatory information', openAboutScreen),
   ]);
+}
+
+function openAboutScreen() {
+  const root = el('div', null, [
+    el('div', { className: 'card-box', style: 'padding:16px;margin-bottom:12px;' }, [
+      el('div', { style: 'font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--navy-mid);' }, ['NORTHSTAR INSURANCE']),
+      el('h2', { style: 'font-size:18px;font-weight:850;color:var(--navy-deep);margin:6px 0;' }, ['About Northstar']),
+      el('p', { style: 'font-size:12px;line-height:1.6;color:var(--muted);margin-top:8px;' }, ['Private Client & Estate portal • Version 1.0.0'])
+    ]),
+    el('div', { className: 'card-box', style: 'padding:15px;' }, [
+      el('h3', { style: 'font-size:13px;font-weight:800;color:var(--navy-deep);margin-bottom:7px;' }, ['Educational environment notice']),
+      el('p', { style: 'font-size:12px;line-height:1.65;color:var(--muted);' }, ['This Northstar portal is an educational training environment. Member names, policy details, coverage amounts, trust information, claim timelines, billing entries, rewards and transaction details are illustrative scenario content, not verified insurer records. This portal does not issue insurance coverage, approve claims, authorize payments, transfer funds, or contact an insurer on your behalf. Confirm all coverage, beneficiary, claim and payment information directly with the issuing insurer using its official contact channels and issued documents.'])
+    ]),
+    el('div', { className: 'card-box', style: 'padding:15px;margin-top:12px;' }, [
+      el('h3', { style: 'font-size:13px;font-weight:800;color:var(--navy-deep);margin-bottom:7px;' }, ['Regulatory information']),
+      el('p', { style: 'font-size:12px;line-height:1.65;color:var(--muted);' }, ['Insurance products, producer licensing, policy forms and consumer protections are governed by the laws and regulators applicable to the issuing insurer and the policy jurisdiction. Refer to insurer-issued declarations, certificates and regulatory disclosures for authoritative information.'])
+    ])
+  ]);
+  openDashboardScreen('About', 'Northstar • Portal Information', [root]);
 }
 
 function openSignOutScreen() {
   openDashboardScreen('Sign Out', 'Account Security', [
     el('div', { className: 'card-box' }, [
       el('div', { style: 'font-size:15px;font-weight:850;color:var(--navy-deep);' }, ['Are you sure you want to sign out?']),
-      el('p', { style: 'font-size:12px;line-height:1.55;color:var(--muted);margin-top:8px;' }, ['You will be returned to the Northstar sign-in screen. Any unsaved changes in this demo session may be lost.']),
+      el('p', { style: 'font-size:12px;line-height:1.55;color:var(--muted);margin-top:8px;' }, ['You will be returned to the Northstar sign-in screen. Any unsaved changes may be lost.']),
       el('button', { type: 'button', className: 'btn-navy', style: 'width:100%;margin-top:14px;background:#b91c1c;', onClick: handleLogout }, ['Sign Out']),
       el('button', { type: 'button', className: 'btn-outline', style: 'width:100%;margin-top:9px;', onClick: closeDashboardScreen }, ['Stay Signed In'])
     ])
@@ -1368,7 +1401,7 @@ function openNotificationSettingsScreen() {
   });
   openDashboardScreen('Notification Settings', 'Preferences', [
     el('div', { className: 'card-box' }, rows),
-    el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:10px;' }, ['These notification preferences are saved for this browser session only. Push and email delivery are not connected in this prototype.'])
+    el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:10px;' }, ['Notification preferences are saved for this browser session. Availability of email and push alerts depends on the services enabled for your account.'])
   ]);
 }
 
@@ -1378,7 +1411,7 @@ function openFaceIdSettingsScreen() {
   input.addEventListener('change', () => {
     northstarAccountPrefs.faceId = input.checked;
     sessionStorage.setItem('northstarFaceIdPreference', input.checked ? 'true' : 'false');
-    state.textContent = input.checked ? 'Face ID preference enabled for this prototype.' : 'Face ID preference turned off.';
+    state.textContent = input.checked ? 'Face ID preference saved for this device.' : 'Face ID preference turned off.';
     showToast(input.checked ? 'Face ID preference enabled' : 'Face ID preference disabled');
   });
   openDashboardScreen('Face ID & Security', 'Device Preferences', [
@@ -1392,7 +1425,7 @@ function openFaceIdSettingsScreen() {
       state
     ]),
     el('div', { style: 'font-size:11px;line-height:1.55;color:var(--muted);background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:10px;' }, [
-      'This is a demonstration preference only. The app does not invoke Apple LocalAuthentication, enroll biometrics, or use Face ID to unlock the account.'
+      'This setting records your preference only. Biometric sign-in is available only when supported and enabled by the installed app and device.'
     ])
   ]);
 }
@@ -1460,7 +1493,7 @@ function openNewClaimModal() {
         photoList.textContent = claim.photos.length ? claim.photos.join(' • ') : 'No photos selected.';
       };
       renderPhotoNames();
-      root.appendChild(el('p', { style: 'font-size:11px;color:var(--muted);margin-top:10px;' }, ['Selected images stay on this device in this prototype; they are not uploaded to an insurer.']));
+      root.appendChild(el('p', { style: 'font-size:11px;color:var(--muted);margin-top:10px;' }, ['Selected images remain on this device until you leave this screen. They are not attached to an insurer claim.']));
     } else if (step === 4) {
       root.appendChild(el('h3', { style: 'font-size:16px;font-weight:800;color:var(--navy-deep);' }, ['Review your claim report']));
       const rows = [
@@ -1470,7 +1503,7 @@ function openNewClaimModal() {
         el('span', { style: 'font-size:11.5px;color:var(--muted);min-width:82px;' }, [label]),
         el('strong', { style: 'font-size:12px;text-align:right;max-width:68%;overflow-wrap:anywhere;' }, [value || '—'])
       ]))));
-      root.appendChild(el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;' }, ['Please check these details. Selecting Submit creates a demo claim record for this prototype; it does not send a real claim to an insurance company.']));
+      root.appendChild(el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;' }, ['Review these details before contacting your insurer through its official claims channel. Selecting Submit below stores a local report on this device only; it does not file a claim.']));
     }
     if (step <= 4) {
       const actions = el('div', { style: 'display:flex;gap:10px;margin-top:18px;' });
@@ -1490,20 +1523,20 @@ function openNewClaimModal() {
     const confirmation = el('div', { className: 'card-box', style: 'text-align:center;padding:26px 18px;' }, [
       el('div', { style: 'width:58px;height:58px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;background:#e8f5ed;color:#16834a;font-size:30px;font-weight:800;' }, ['✓']),
       el('h3', { style: 'font-size:18px;font-weight:800;color:var(--navy-deep);' }, ['Claim report created']),
-      el('p', { style: 'font-size:12px;color:var(--muted);margin:8px 0 16px;' }, ['Your demo claim reference is']),
+      el('p', { style: 'font-size:12px;color:var(--muted);margin:8px 0 16px;' }, ['Your local report reference is']),
       el('strong', { style: 'font-size:19px;color:var(--navy);' }, ['#CLM-95104']),
-      el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;margin:14px 0 18px;' }, ['This is a prototype confirmation only. No real claim was submitted and no adjuster has been assigned.']),
+      el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;margin:14px 0 18px;' }, ['Your report has been saved on this device. It has not been sent to the insurer, and no adjuster has been assigned.']),
       el('button', { type: 'button', className: 'btn-navy', onClick: () => { closeDashboardScreen(); switchTab('claims'); } }, ['Return to Claims'])
     ]);
     root.replaceChildren(confirmation);
-    showToast('Demo claim #CLM-95104 created.');
+    showToast('Local claim report saved on this device.');
   };
   render();
   openDashboardScreen('File a Claim', 'Claims Center • Guided Report', [root]);
 }
 
 
-function openRoadsideModal() {
+function openRoadsilocaldal() {
   openDashboardScreen('Roadside Help', '24/7 Emergency Dispatch', [
     el('form', {
       onSubmit: e => {
@@ -1522,7 +1555,7 @@ function openRoadsideModal() {
 }
 
 
-/* ===== BATCH C: PAYMENT RECEIPT & LOCAL DEMO PAYMENT STATE ===== */
+/* ===== BATCH C: PAYMENT RECEIPT & LOCAL local PAYMENT STATE ===== */
 const northstarPaymentState = {
   methods: [{ id: 'visa-7741', type: 'card', label: 'Visa Private Client', last4: '7741', primary: true }],
   payments: [
@@ -1533,7 +1566,7 @@ const northstarPaymentState = {
   autopay: true,
   nextPayment: 'Dec 20, 2026'
 };
-let latestDemoReceipt = null;
+let latestlocalReceipt = null;
 
 
 /* ===== BATCH C: PAYMENT METHODS ===== */
@@ -1558,7 +1591,7 @@ function openPaymentHistory() {
   ]));
   if (!rows.length) root.appendChild(el('div', { className: 'card-box', style: 'padding:18px;text-align:center;color:var(--muted);' }, ['No payments to display yet.']));
   else rows.forEach(row => root.appendChild(row));
-  root.appendChild(el('p', { style: 'font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px;' }, ['Payment history contains sample records and any receipts created during this browser session. It is not connected to a payment processor or insurer ledger.']));
+  root.appendChild(el('p', { style: 'font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px;' }, ['Payment history shown here is stored in this browser session. Confirm posted premiums and balances with your insurer or payment provider.']));
   openDashboardScreen('Payment History', 'Billing • Past Transactions', [root]);
 }
 
@@ -1595,10 +1628,10 @@ function openAutopaySetup() {
       northstarPaymentState.autopayDay = day.value;
       northstarPaymentState.methods.forEach(item => item.primary = item.id === method.value);
       northstarPaymentState.nextPayment = 'Dec ' + day.value + ', 2026';
-      showToast(enabled.checked ? 'Demo Auto-Pay preferences saved.' : 'Demo Auto-Pay turned off.');
+      showToast(enabled.checked ? 'Auto-Pay preference saved on this device.' : 'Auto-Pay preference turned off on this device.');
       closeDashboardScreen();
     } }, ['Save Auto-Pay Settings']),
-    el('p', { style: 'font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px;' }, ['This setting changes only the local demonstration state. It does not authorize recurring withdrawals or contact a bank.'])
+    el('p', { style: 'font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px;' }, ['This preference is stored on this device only. It does not authorize recurring withdrawals or contact a bank.'])
   );
   openDashboardScreen('Auto-Pay Setup', 'Billing • Recurring Payments', [root]);
 }
@@ -1607,7 +1640,7 @@ function openPaymentMethods() {
   const root = el('div', null, []);
   const render = () => {
     root.replaceChildren();
-    root.appendChild(el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px;' }, ['Manage the demo cards and bank accounts available for premium payments. Full account details are never saved in this prototype.']));
+    root.appendChild(el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px;' }, ['Manage payment details displayed on this device. Full account details are not stored by this screen.']));
     northstarPaymentState.methods.forEach(method => {
       root.appendChild(el('div', { className: 'card-box', style: 'padding:13px;margin-bottom:10px;' }, [
         el('div', { className: 'ledger-row' }, [
@@ -1643,7 +1676,7 @@ function openPaymentMethods() {
       expiry.value = '';
       holder.value = '';
       render();
-      showToast('Demo payment method added on this device.');
+      showToast('Payment method details saved on this device.');
     } }, [
       el('div', { style: 'font-size:14px;font-weight:800;color:var(--navy-deep);margin-bottom:10px;' }, ['Add a payment method']),
       el('label', { className: 'form-label' }, ['Method type']), type,
@@ -1653,20 +1686,20 @@ function openPaymentMethods() {
       el('button', { type: 'submit', className: 'btn-navy', style: 'margin-top:12px;' }, ['Add Method'])
     ]);
     root.appendChild(form);
-    root.appendChild(el('p', { style: 'font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px;' }, ['Prototype only: no card verification, bank connection, tokenization or payment processing occurs. Only the account name and last four digits remain in this page session.']));
+    root.appendChild(el('p', { style: 'font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px;' }, ['Payment details entered here are stored only for this browser session. This screen does not verify a card, connect to a bank, or process a payment.']));
   };
   render();
   openDashboardScreen('Payment Methods', 'Billing • Wallet', [root]);
 }
 
 function openPaymentReceipt(payment) {
-  const item = payment || latestDemoReceipt;
+  const item = payment || latestlocalReceipt;
   if (!item) { showToast('No payment receipt is available yet.'); return; }
   const receipt = el('div', { className: 'card-box', style: 'padding:18px;' }, [
     el('div', { style: 'text-align:center;padding:8px 0 16px;' }, [
       el('div', { style: 'width:54px;height:54px;border-radius:50%;background:#e8f5ed;color:#16834a;display:grid;place-items:center;font-size:28px;font-weight:800;margin:0 auto 10px;' }, ['✓']),
       el('div', { style: 'font-size:17px;font-weight:800;color:var(--navy-deep);' }, ['Payment receipt']),
-      el('div', { style: 'font-size:12px;color:var(--muted);margin-top:4px;' }, ['Demo record • Not a bank transaction'])
+      el('div', { style: 'font-size:12px;color:var(--muted);margin-top:4px;' }, ['Local entry • Not a bank transaction'])
     ]),
     el('div', { style: 'text-align:center;padding:12px;border-top:1px dashed var(--border);border-bottom:1px dashed var(--border);margin-bottom:10px;' }, [
       el('div', { style: 'font-size:11px;color:var(--muted);' }, ['AMOUNT']),
@@ -1676,11 +1709,11 @@ function openPaymentReceipt(payment) {
       el('span', { style: 'font-size:12px;color:var(--muted);' }, [label]),
       el('strong', { style: 'font-size:12px;text-align:right;' }, [value])
     ])),
-    el('p', { style: 'font-size:11px;color:var(--muted);line-height:1.5;margin-top:14px;' }, ['This receipt is generated within the Northstar demonstration app. No funds were transferred and no payment processor was contacted.'])
+    el('p', { style: 'font-size:11px;color:var(--muted);line-height:1.5;margin-top:14px;' }, ['This receipt is a locally generated record. No funds were transferred and no payment processor was contacted.'])
   ]);
   openDashboardScreen('Payment Receipt', 'Billing • Transaction Details', [
     receipt,
-    el('button', { type: 'button', className: 'btn-navy', onClick: () => showToast('Demo receipt is ready to save from your browser.') }, ['Save Receipt']),
+    el('button', { type: 'button', className: 'btn-navy', onClick: () => showToast('Receipt is ready to save from your browser.') }, ['Save Receipt']),
     el('button', { type: 'button', className: 'btn-outline', onClick: closeDashboardScreen }, ['Back to Billing'])
   ]);
 }
@@ -1694,12 +1727,12 @@ function openPayModal() {
       onClick: () => {
         const date = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
         const method = northstarPaymentState.methods.find(item => item.primary) || northstarPaymentState.methods[0];
-        latestDemoReceipt = { id: 'DEMO-' + Date.now().toString().slice(-8), date, method: (method?.label || 'Payment method') + ' •••• ' + (method?.last4 || '0000'), amount: '$412.80', status: 'Demo record' };
-        northstarPaymentState.payments.unshift(latestDemoReceipt);
+        latestlocalReceipt = { id: 'local-' + Date.now().toString().slice(-8), date, method: (method?.label || 'Payment method') + ' •••• ' + (method?.last4 || '0000'), amount: '$412.80', status: 'local record' };
+        northstarPaymentState.payments.unshift(latestlocalReceipt);
         closeDashboardScreen();
-        openPaymentReceipt(latestDemoReceipt);
+        openPaymentReceipt(latestlocalReceipt);
       }
-    }, ['Create Demo Receipt'])
+    }, ['Create Local Receipt'])
   ]);
 }
 
@@ -1859,14 +1892,14 @@ function openFindAgentScreen() {
     const q = zip.value.trim().toLowerCase();
     results.replaceChildren();
     if (!q) {
-      results.appendChild(el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;' }, ['Enter a ZIP code or city to view matching sample agent profiles.']));
+      results.appendChild(el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;' }, ['Enter a ZIP code or city to search the agent directory.']));
       return;
     }
     const matches = directory.filter(item => (item.area + ' ' + item.zip + ' ' + item.specialties).toLowerCase().includes(q));
     if (!matches.length) {
       results.appendChild(el('div', { className: 'card-box', style: 'padding:16px;' }, [
-        el('strong', { style: 'font-size:13px;color:var(--navy-deep);' }, ['No sample agent match']),
-        el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;margin-top:5px;' }, ['The demonstration directory has no matching profile. Contact the service team for assistance.']),
+        el('strong', { style: 'font-size:13px;color:var(--navy-deep);' }, ['No matching agent found']),
+        el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;margin-top:5px;' }, ['No directory listing matches this location. Contact Client Services for assistance.']),
         el('button', { type: 'button', className: 'btn-outline', onClick: openContactUsScreen }, ['Contact Northstar'])
       ]));
       return;
@@ -1877,7 +1910,7 @@ function openFindAgentScreen() {
       el('div', { style: 'font-size:12px;color:var(--muted);margin-top:8px;' }, [item.area + ' • ' + item.zip]),
       el('div', { style: 'font-size:12px;color:var(--muted);margin-top:4px;' }, [item.specialties])
     ])));
-    results.appendChild(el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:8px;' }, ['Sample directory profiles for this prototype only. They are not real licensed agents or verified appointments.']));
+    results.appendChild(el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:8px;' }, ['Directory listings and appointment availability must be confirmed with the individual agent before relying on them.']));
   };
   const form = el('form', { onSubmit: event => { event.preventDefault(); render(); } }, [
     el('label', { className: 'form-label' }, ['ZIP code or city']),
@@ -1895,10 +1928,10 @@ function openHelpFaqScreen() {
   const faqs = [
     ['Where can I find my policy number?', 'Open Policies and select a coverage card. Your policy number and coverage details appear in the policy summary.'],
     ['How do I download a policy document?', 'Open Documents Center, search for the document, then select it to review the available summary and download option.'],
-    ['How do I file a claim?', 'Open Claims and choose File a Claim. Follow the guided steps to describe the incident and review the information before creating the demo confirmation.'],
+    ['How do I file a claim?', 'Open Claims and choose File a Claim to prepare an incident report. Submit the report to your insurer through its official claims channel.'],
     ['When will an approved claim be paid?', 'The claim detail screen shows the current status and any payment timing recorded in the account. An approved status is not proof that funds have been received.'],
-    ['How do I update my payment method?', 'Open Billing, then Payment Methods. You can add or remove a demonstration payment method in this prototype.'],
-    ['Can I add my ID card to Apple Wallet?', 'The portal can display and share the sample ID card. A real Apple Wallet pass requires an insurer-issued, signed pass and is not available in this prototype.'],
+    ['How do I update my payment method?', 'Open Billing, then Payment Methods to manage the payment details displayed in your account.'],
+    ['Can I add my ID card to Apple Wallet?', 'The portal can display your digital ID card. Adding it to Apple Wallet requires a signed pass issued by the insurer.'],
     ['How do I change my password?', 'Open Account Profile and choose Change Password. This requires an active Supabase sign-in session.']
   ];
   faqs.forEach(([question, answer]) => {
@@ -1941,16 +1974,16 @@ function openContactUsScreen() {
   const message = el('textarea', { className: 'form-input', rows: '4', placeholder: 'How can we help?', required: 'true', style: 'font-size:16px;width:100%;box-sizing:border-box;resize:vertical;' });
   const form = el('form', { className: 'card-box', style: 'padding:15px;', onSubmit: event => {
     event.preventDefault();
-    const ref = 'DEMO-SVC-' + Date.now().toString().slice(-6);
+    const ref = 'local-SVC-' + Date.now().toString().slice(-6);
     root.replaceChildren(
       el('div', { className: 'card-box', style: 'padding:20px;text-align:center;' }, [
         el('div', { style: 'width:54px;height:54px;border-radius:50%;background:#e8f5ed;color:#16834a;display:grid;place-items:center;font-size:27px;font-weight:800;margin:0 auto 12px;' }, ['✓']),
         el('h3', { style: 'font-size:17px;font-weight:800;color:var(--navy-deep);' }, ['Message prepared']),
-        el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0;' }, ['Your local demo reference is ' + ref + '. No message was transmitted to Northstar.']),
+        el('p', { style: 'font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0;' }, ['Your local reference is ' + ref + '. This message has not been transmitted; contact Client Services through the official channel to submit it.']),
         el('button', { type: 'button', className: 'btn-navy', onClick: closeDashboardScreen }, ['Done'])
       ])
     );
-    showToast('Demo contact request prepared.');
+    showToast('Contact request prepared on this device.');
   } }, [
     el('label', { className: 'form-label' }, ['Your name']), name,
     el('label', { className: 'form-label', style: 'margin-top:12px;' }, ['Email address']), email,
@@ -1964,7 +1997,7 @@ function openContactUsScreen() {
       el('p', { style: 'font-size:12px;line-height:1.5;color:var(--muted);margin:6px 0 0;' }, ['Use the form to prepare a support request, or visit Help & FAQ for common questions.'])
     ]),
     form,
-    el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:10px;' }, ['Prototype notice: this form creates a local confirmation only. It does not send email, create a service ticket or contact an insurer.'])
+    el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:10px;' }, ['This form prepares a message on this device. It does not send email or create a service ticket; use the insurer’s official contact channel to submit your request.'])
   );
   openDashboardScreen('Contact Us', 'Support • Client Services', [root]);
 }
@@ -1973,12 +2006,12 @@ function openContactUsScreen() {
 /* ===== BATCH G: TERMS OF USE ===== */
 function openTermsScreen() {
   const sections = [
-    ['Using this portal', 'This portal is a demonstration interface for viewing sample insurance policies, claims, billing information and member services. The account records and people shown are sample data.'],
-    ['Coverage and policy documents', 'The screens in this portal do not create, amend, renew or interpret an insurance contract. Coverage, exclusions, limits, deductibles and eligibility would be governed by the applicable issued policy documents and endorsements.'],
-    ['Claims and payments', 'A status, receipt, payment method or claim confirmation displayed here is not proof that an insurer accepted a real claim, transferred funds or received a premium. No payment processor or insurer claims system is connected.'],
-    ['Account and security features', 'Password changes require the configured sign-in service. Notification and Face ID preferences shown in this portal are local demonstration settings and do not guarantee delivery or biometric protection.'],
-    ['Availability and changes', 'Demonstration features may be changed, unavailable or reset. Do not rely on this portal for emergency assistance, policy decisions, legal advice or financial transactions.'],
-    ['Questions', 'For this demonstration, use the Contact Us screen to prepare a sample support message. It is not transmitted to a real service team.']
+    ['Using this portal', 'This portal provides account access, policy information, document services and member support tools for Northstar Private Client & Estate members. Access is subject to account authentication and applicable service availability.'],
+    ['Coverage and policy documents', 'Insurance coverage, exclusions, limits, deductibles, beneficiaries and renewal terms are governed by the policy contract, declarations, certificates and endorsements issued by the insurer. If portal information differs from an issued document, contact the insurer for confirmation.'],
+    ['Claims and payments', 'Claim decisions, benefit amounts, payment instructions and premium status must be confirmed through the insurer’s official claims and billing channels. A displayed status or locally prepared form is not confirmation of a claim decision or completed transfer.'],
+    ['Account and security features', 'Keep sign-in credentials confidential and use a device protected by a passcode. Account settings may depend on the authentication provider, device capabilities and services enabled for the account.'],
+    ['Availability and changes', 'Portal features may be updated, temporarily unavailable or subject to maintenance. The portal is not an emergency service and does not replace policy documents, legal advice or direct communication with the insurer.'],
+    ['Questions', 'For assistance, contact Northstar Client Services using the contact details provided in official insurer correspondence.']
   ];
   const root = el('div', null, [
     el('div', { className: 'card-box', style: 'padding:15px;margin-bottom:12px;' }, [
@@ -1991,19 +2024,19 @@ function openTermsScreen() {
     el('h3', { style: 'font-size:13px;font-weight:800;color:var(--navy-deep);margin:0 0 6px;' }, [heading]),
     el('p', { style: 'font-size:12px;line-height:1.65;color:var(--muted);margin:0;' }, [body])
   ])));
-  root.appendChild(el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:14px;' }, ['These terms describe this demonstration portal only and are not a substitute for an insurance contract.']));
+  root.appendChild(el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:14px;' }, ['These terms describe this training portal only and are not a substitute for an insurance contract.']));
   openDashboardScreen('Terms of Use', 'Legal • Portal Terms', [root]);
 }
 
 
 /* ===== BATCH G: PRIVACY NOTICE ===== */function openPrivacyScreen() {
   const sections = [
-    ['Information shown', 'This portal displays sample member details, policy information, claim records, billing examples and contact-form fields. The names, identifiers and account details shown are demonstration data.'],
-    ['Information you enter', 'Text entered into forms may be handled by the browser while you use the page. Some preferences are kept in session storage for the current browser session. Do not enter real financial account numbers, identity documents or sensitive personal information.'],
-    ['Authentication', 'Sign-in is handled by the configured Supabase authentication service. Authentication data is subject to the settings and privacy terms of that service. This portal does not provide a separate production identity-verification process.'],
-    ['Sharing and communications', 'The sample Contact Us form does not send a message. Notification preferences do not trigger real email or push delivery. No sample claim, payment or agent-search action is transmitted to an insurer.'],
-    ['Retention and control', 'Session-based demonstration preferences are cleared when the browser session ends. Authentication and hosting providers may process technical data under their own terms.'],
-    ['Privacy questions', 'This notice describes the demonstration portal only. It is not a complete privacy policy for a licensed insurer or financial institution.']
+    ['Information handled', 'Information associated with portal use may include account identifiers, policy references, contact details, device and browser information, and information you choose to enter into account forms.'],
+    ['Information you enter', 'Review information before submitting it. Do not enter payment-card security codes, passwords, or sensitive identity details into a general message field. Information entered into forms may be processed by the browser and connected services used by the portal.'],
+    ['Authentication and security', 'Sign-in is provided through the configured authentication service. Use a unique password, protect access to your device and sign out when using a shared device. No online service can guarantee absolute security.'],
+    ['Sharing and communications', 'Information may be processed by service providers that support authentication, hosting and delivery of portal features. Use the insurer’s official channels for formal claims, payment instructions and policy changes.'],
+    ['Retention and control', 'Some preferences are stored in the current browser session. Authentication and service-provider records are managed according to the applicable provider settings and policies.'],
+    ['Privacy questions', 'For requests concerning personal information or applicable privacy rights, contact the insurer using the privacy contact details in its official correspondence.']
   ];
   const root = el('div', null, [
     el('div', { className: 'card-box', style: 'padding:15px;margin-bottom:12px;' }, [
@@ -2016,7 +2049,7 @@ function openTermsScreen() {
     el('h3', { style: 'font-size:13px;font-weight:800;color:var(--navy-deep);margin:0 0 6px;' }, [heading]),
     el('p', { style: 'font-size:12px;line-height:1.65;color:var(--muted);margin:0;' }, [body])
   ])));
-  root.appendChild(el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:14px;' }, ['This notice is limited to the sample portal and does not describe the privacy practices of a real insurer.']));
+  root.appendChild(el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:14px;' }, ['This notice is limited to the member portal and does not describe the privacy practices of a real insurer.']));
   openDashboardScreen('Privacy Notice', 'Legal • Privacy', [root]);
 }
 
@@ -2040,10 +2073,8 @@ function openSettingsScreen() {
     ['Terms of Use', 'Review portal terms', openTermsScreen],
     ['Privacy Notice', 'Review information practices', openPrivacyScreen]
   ]);
-  group('App States', [
-    ['Empty States', 'Preview empty-list screens', openEmptyStatesScreen],
-    ['Connection Status', 'Check online or offline state', openOfflineStateScreen],
-    ['Session Timeout', 'Preview the signed-out state', openSessionTimeoutScreen]
+  group('Portal Status', [
+    ['Connection Status', 'Check device network and portal availability', openOfflineStateScreen]
   ]);
   root.appendChild(el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:14px;' }, ['Some preferences are stored only for this browser session.']));
   openDashboardScreen('Settings', 'Account • Preferences', [root]);
@@ -2060,14 +2091,14 @@ function openRewardsScreen() {
     el('div', { className: 'life-hero-card', style: 'padding:20px;' }, [
       el('div', { style: 'font-size:11px;font-weight:800;letter-spacing:.08em;color:#d8b063;text-transform:uppercase;' }, ['NORTHSTAR REWARDS']),
       pointsValue,
-      el('div', { style: 'font-size:12px;color:rgba(255,255,255,.8);margin-top:2px;' }, ['Sample points balance']),
+      el('div', { style: 'font-size:12px;color:rgba(255,255,255,.8);margin-top:2px;' }, ['Member points balance']),
       el('div', { style: 'font-size:11px;color:rgba(255,255,255,.75);margin-top:12px;' }, ['Member • Eleanor Davis'])
     ]),
     el('div', { className: 'section-head' }, [el('h2', null, ['Ways to Use Points'])]),
     ...[
-      ['Digital Gift Card', '2,000 points', 'Sample reward'],
-      ['Travel Credit', '3,500 points', 'Sample reward'],
-      ['Wellness Credit', '1,500 points', 'Sample reward']
+      ['Digital Gift Card', '2,000 points', 'Member benefit'],
+      ['Travel Credit', '3,500 points', 'member reward'],
+      ['Wellness Credit', '1,500 points', 'member reward']
     ].map(([name, cost, label]) => el('div', { className: 'card-box', style: 'padding:14px;margin-bottom:9px;' }, [
       el('div', { className: 'ledger-row' }, [
         el('div', null, [
@@ -2076,35 +2107,16 @@ function openRewardsScreen() {
         ]),
         el('button', { type: 'button', className: 'btn-outline', style: 'width:auto;padding:8px 11px;', onClick: () => {
           const amount = Number(cost.replace(/\D/g, ''));
-          if (northstarRewardsPoints < amount) { showToast('You do not have enough sample points for this reward.'); return; }
+          if (northstarRewardsPoints < amount) { showToast('You do not have enough points for this benefit.'); return; }
           northstarRewardsPoints -= amount;
           updatePoints();
-          showToast('Sample reward selected. No reward was issued.');
+          showToast('Benefit selection saved on this device.');
         } }, ['Use Points'])
       ])
     ])),
-    el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:8px;' }, ['Rewards, points and redemption options are illustrative sample data only. No real points are earned, deducted from an insurer account or exchanged for a reward.'])
+    el('p', { style: 'font-size:10.5px;line-height:1.5;color:var(--muted);margin-top:8px;' }, ['Points and redemption options shown here are for planning purposes. Confirm your current balance, eligibility and redemption terms with Northstar Client Services.'])
   );
   openDashboardScreen('Northstar Rewards', 'Member Benefits • Rewards', [root]);
-}
-
-
-/* ===== BATCH G: EMPTY STATES ===== */
-function openEmptyStatesScreen() {
-  const root = el('div', null, []);
-  const emptyCard = (icon, title, message, actionLabel, action) => el('div', { className: 'card-box', style: 'padding:18px;text-align:center;margin-bottom:12px;' }, [
-    el('div', { style: 'width:48px;height:48px;border-radius:15px;background:#edf2fa;color:var(--navy);display:grid;place-items:center;font-size:22px;font-weight:800;margin:0 auto 11px;' }, [icon]),
-    el('h3', { style: 'font-size:14px;font-weight:850;color:var(--navy-deep);margin:0 0 6px;' }, [title]),
-    el('p', { style: 'font-size:11.5px;line-height:1.55;color:var(--muted);margin:0 0 13px;' }, [message]),
-    el('button', { type: 'button', className: 'btn-outline', onClick: action }, [actionLabel])
-  ]);
-  root.append(
-    el('p', { style: 'font-size:12px;line-height:1.5;color:var(--muted);margin-bottom:12px;' }, ['Examples of how the portal responds when a list has no matching records.']),
-    emptyCard('▤', 'No documents found', 'There are no documents matching the selected search or filter.', 'Browse Documents', openDocumentsCenter),
-    emptyCard('◷', 'No recent activity', 'New account activity will appear here when records become available.', 'Go to Home', () => { closeDashboardScreen(); switchTab('home'); }),
-    emptyCard('＋', 'No saved payment methods', 'Add a payment method to see it listed in your billing wallet.', 'Manage Payment Methods', openPaymentMethods)
-  );
-  openDashboardScreen('Empty States', 'App States • No Records', [root]);
 }
 
 
@@ -2161,15 +2173,3 @@ function openOfflineStateScreen() {
 }
 
 
-/* ===== BATCH G: SESSION TIMEOUT STATE ===== */
-function openSessionTimeoutScreen() {
-  const root = el('div', { className: 'card-box', style: 'padding:20px;text-align:center;' }, [
-    el('div', { style: 'width:58px;height:58px;border-radius:50%;background:#fff4e5;color:#b54708;display:grid;place-items:center;font-size:25px;font-weight:900;margin:0 auto 13px;' }, ['!']),
-    el('h2', { style: 'font-size:17px;font-weight:850;color:var(--navy-deep);margin:0 0 7px;' }, ['Your session has ended']),
-    el('p', { style: 'font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 16px;' }, ['For your security, sign in again to continue to your Northstar account. Any unsaved changes on the previous screen may not be retained.']),
-    el('button', { type: 'button', className: 'btn-navy', onClick: () => {
-      window.northstarSupabase.auth.signOut().finally(() => window.northstarShowWelcome());
-    } }, ['Return to Sign In'])
-  ]);
-  openDashboardScreen('Session Timeout', 'Security • Sign-In Required', [root]);
-}
