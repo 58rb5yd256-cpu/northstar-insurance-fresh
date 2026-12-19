@@ -231,7 +231,7 @@ const POLICIES = [
       ['Primary Beneficiary', 'Eleanor Davis (Daughter — 100%)'],
       ['Approved Benefit', '$5,000,000.00 (Tax-Free IRC §101)'],
       ['Deductible', '$0.00'],
-      ['Disbursement Status', 'Approved – Awaiting Payment (Dec 10–12, 2026)'],
+      ['Disbursement Status', 'Approved – Awaiting Payment (Dec 27–30, 2026)'],
       ['Payout Account', 'JPMorgan Private Client •••• 4829']
     ],
     benefits: [
@@ -538,7 +538,7 @@ function buildHomeTab() {
       el('span', { className: 'status-pill-pending' }, ['Approved – Awaiting Payment'])
     ]),
     el('div', { className: 'benefit-amount' }, ['$5,000,000.00']),
-    el('div', { className: 'benefit-sub' }, ['Approved Payable Benefit • Scheduled Fedwire Dec 10–12, 2026']),
+    el('div', { className: 'benefit-sub' }, ['Approved Payable Benefit • Scheduled Fedwire Dec 27–30, 2026']),
     el('div', { className: 'parties-box' }, [
       el('div', null, [el('div', { className: 'party-label' }, ['Deceased Insured']), el('strong', null, ['Ryan Davis (Father)'])]),
       el('div', null, [el('div', { className: 'party-label' }, ['Sole Beneficiary']), el('strong', null, ['Eleanor Davis (Daughter)'])])
@@ -581,7 +581,7 @@ function buildHomeTab() {
   ]);
 
   const recentActivity = el('div', { className: 'card-box' }, [
-    ['Nov 28, 2026', 'Life Claim #CLM-LF-88410 Approved ($5,000,000.00)'],
+    ['Dec 17, 2026', 'Life Claim #CLM-LF-88410 Approved ($5,000,000.00)'],
     ['Nov 20, 2026', 'Monthly Bundle Auto-Pay Processed ($412.80)'],
     ['Nov 15, 2026', 'Successor Trustee Access Activated (#NS-EST-9901)']
   ].map(([date, desc]) => el('div', { className: 'ledger-row' }, [
@@ -625,10 +625,10 @@ function buildPoliciesTab() {
 function openClaimDetail() {
   const steps = [
     ['First Notice of Loss Submitted', 'Oct 21, 2026 • Completed', 'Eleanor Davis initiated the death-benefit claim under Policy #NS-55108.'],
-    ['Certified Death Certificate Verified', 'Oct 29, 2026 • Completed', 'The supporting vital-record document was recorded as verified.'],
-    ['Beneficiary Identity & Form W-9 Cleared', 'Nov 12, 2026 • Completed', 'Eleanor Davis is recorded as the sole primary beneficiary (100%).'],
-    ['Senior Claims Committee Approval', 'Nov 28, 2026 • Approved', 'Approved payable benefit: $5,000,000.00.'],
-    ['Treasury Disbursement', 'Dec 10–12, 2026 • Awaiting Payment', 'Payment release is shown as pending; no completed payment is recorded.']
+    ['Certified Death Certificate Verified', 'Dec 12, 2026 • Completed', 'The supporting vital-record document was recorded as verified.'],
+    ['Beneficiary Identity & Form W-9 Cleared', 'Dec 15, 2026 • Completed', 'Eleanor Davis is recorded as the sole primary beneficiary (100%).'],
+    ['Senior Claims Committee Approval', 'Dec 17, 2026 • Approved', 'Approved payable benefit: $5,000,000.00.'],
+    ['Treasury Disbursement', 'Dec 27–30, 2026 • Awaiting Payment', 'Payment release is shown as pending; no completed payment is recorded.']
   ];
   const timeline = el('div', { className: 'timeline' }, steps.map((step, index) => el('div', { className: 'tl-item' }, [
     el('span', { className: index === steps.length - 1 ? 'tl-dot pending' : 'tl-dot' }),
@@ -648,7 +648,7 @@ function openClaimDetail() {
       el('div', { style: 'margin-top:16px;padding:14px;background:#f8fafc;border-radius:14px;' }, [
         el('div', { style: 'font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;' }, ['Approved payable benefit']),
         el('div', { style: 'font-size:27px;font-weight:800;color:var(--navy);margin-top:3px;' }, ['$5,000,000.00']),
-        el('div', { style: 'font-size:11.5px;color:#a16207;font-weight:700;margin-top:4px;' }, ['Payment is pending • Scheduled notice: Dec 10–12, 2026'])
+        el('div', { style: 'font-size:11.5px;color:#a16207;font-weight:700;margin-top:4px;' }, ['Payment is pending • Scheduled notice: Dec 27–30, 2026'])
       ])
     ]),
     el('div', { className: 'card-box' }, [
@@ -683,10 +683,10 @@ function openClaimDetail() {
 function buildClaimsTab() {
   const steps = [
     ['1. First Notice of Loss Submitted', 'Oct 21, 2026 • Completed', 'Eleanor Davis initiated death-benefit claim under Policy #NS-55108.', false],
-    ['2. Certified Death Certificate Verified', 'Oct 29, 2026 • Completed', 'Travis County Vital Statistics record authenticated.', false],
-    ['3. Beneficiary Identity & Form W-9 Cleared', 'Nov 12, 2026 • Completed', 'Eleanor Davis verified as sole primary beneficiary (100%).', false],
-    ['4. Senior Claims Committee Full Approval', 'Nov 28, 2026 • Approved ($5,000,000.00)', 'Full $5,000,000.00 benefit approved with zero deductions.', false],
-    ['5. Treasury Disbursement — Awaiting Payment', 'Scheduled: Dec 10–12, 2026 • Pending', 'Fedwire queued for JPMorgan Private Client (•••• 4829).', true]
+    ['2. Certified Death Certificate Verified', 'Dec 12, 2026 • Completed', 'Travis County Vital Statistics record authenticated.', false],
+    ['3. Beneficiary Identity & Form W-9 Cleared', 'Dec 15, 2026 • Completed', 'Eleanor Davis verified as sole primary beneficiary (100%).', false],
+    ['4. Senior Claims Committee Full Approval', 'Dec 17, 2026 • Approved ($5,000,000.00)', 'Full $5,000,000.00 benefit approved with zero deductions.', false],
+    ['5. Treasury Disbursement — Awaiting Payment', 'Scheduled: Dec 27–30, 2026 • Pending', 'Fedwire queued for JPMorgan Private Client (•••• 4829).', true]
   ].map(([t, d, desc, pend]) => el('div', { className: 'tl-item' }, [
     el('span', { className: pend ? 'tl-dot pending' : 'tl-dot' }),
     el('div', { className: 'tl-title' }, [t]),
@@ -722,7 +722,7 @@ function buildClaimsTab() {
       ]),
       el('div', { style: 'background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:12px 0;' }, [
         el('div', { style: 'display:flex;justify-content:space-between;' }, [el('span', null, ['Approved Benefit']), el('strong', { style: 'font-size:19px;color:var(--navy);' }, ['$5,000,000.00'])]),
-        el('div', { style: 'font-size:11.5px;color:#b45309;font-weight:700;margin-top:4px;' }, ['Fedwire Release: Dec 10–12, 2026 • JPMorgan •••• 4829'])
+        el('div', { style: 'font-size:11.5px;color:#b45309;font-weight:700;margin-top:4px;' }, ['Fedwire Release: Dec 27–30, 2026 • JPMorgan •••• 4829'])
       ]),
       el('div', { className: 'timeline' }, steps),
       el('button', { type: 'button', className: 'btn-navy', style: 'margin-top:12px;', onClick: openClaimDetail }, ['View Claim Details']),
@@ -1219,7 +1219,7 @@ function openPolicyDetail(id) {
 
 function openNotificationsModal() {
   const items = [
-    ['Fedwire Disbursement Notice', '$5,000,000.00 • Claim #CLM-LF-88410', 'Scheduled notice: Dec 10–12, 2026 • JPMorgan Private Client •••• 4829', 'PENDING'],
+    ['Fedwire Disbursement Notice', '$5,000,000.00 • Claim #CLM-LF-88410', 'Scheduled notice: Dec 27–30, 2026 • JPMorgan Private Client •••• 4829', 'PENDING'],
     ['Auto-Pay Confirmation', '$412.80 • Visa Private Client •••• 7741', 'Auto-Pay is scheduled for Dec 20, 2026; this notice does not indicate a completed payment.', 'SCHEDULED'],
     ['Trust Update', 'Davis Family Living Trust • #NS-EST-9901', 'Successor Trustee access update listed for Eleanor Davis • Nov 15, 2026.', 'UPDATED']
   ];
@@ -1739,7 +1739,7 @@ function openPayModal() {
 function generateAiReply(question) {
   const q = question.toLowerCase();
   if (q.includes('life') || q.includes('5,000,000') || q.includes('5m') || q.includes('ryan') || q.includes('payout') || q.includes('wire') || q.includes('claim')) {
-    return 'Ryan Davis’s Term Life Death-Benefit Claim (#CLM-LF-88410 under Policy #NS-55108) is Approved – Awaiting Payment for $5,000,000.00. Fedwire disbursement to JPMorgan Private Client (•••• 4829) is scheduled for Dec 10–12, 2026.';
+    return 'Ryan Davis’s Term Life Death-Benefit Claim (#CLM-LF-88410 under Policy #NS-55108) is Approved – Awaiting Payment for $5,000,000.00. Fedwire disbursement to JPMorgan Private Client (•••• 4829) is scheduled for Dec 27–30, 2026.';
   }
   if (q.includes('bill') || q.includes('pay') || q.includes('balance') || q.includes('due') || q.includes('autopay')) {
     return 'Your current statement balance is $412.80, scheduled for Auto-Pay on Dec 20, 2026 via Visa •••• 7741 (Auto $148.50, Home $132.00, Health/Dental $84.30, Umbrella/Travel/Pet $48.00, Life $0.00 waived).';
